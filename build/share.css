@@ -1,0 +1,9 @@
+.sharebox { display: grid; gap: 10px; margin-top: 4px; }
+.sharecard { display: block; width: 100%; max-width: 100%; aspect-ratio: 1200 / 630; height: auto; border-radius: 10px; border: 1px solid var(--fp-line, rgba(242,238,230,.14)); background: rgba(0,0,0,.3); }
+.sharerow { display: flex; flex-wrap: wrap; gap: 6px; }
+.sharerow a, .sharerow button { appearance: none; font: 600 11.5px/1 var(--mono); letter-spacing: .04em; color: var(--fp-ink, #F2EEE6); text-decoration: none; padding: 9px 12px; border-radius: 999px; border: 1px solid var(--fp-line, rgba(242,238,230,.18)); background: rgba(255,255,255,.04); cursor: pointer; }
+.sharerow a:hover, .sharerow button:hover { background: rgba(255,255,255,.1); }
+.sharerow .lead { border-color: var(--fp-glow, #F2C46B); color: var(--fp-glow, #F2C46B); }
+.sharebox textarea { width: 100%; min-height: 128px; resize: vertical; background: rgba(0,0,0,.3); color: var(--fp-ink, #F2EEE6); border: 1px solid var(--fp-line, rgba(242,238,230,.14)); border-radius: 10px; padding: 10px 12px; font: 400 12.5px/1.5 var(--mono); }
+.sharebox p { margin: 0; font-size: 12.5px; color: var(--fp-muted, rgba(242,238,230,.62)); }
+.sharebox p:empty { display: none; }

@@ -1,0 +1,1860 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Every road the future of AI could take, from science fiction and the people who forecast it. Live the next twenty years from your window and see where you end up."><meta name="theme-color" content="#05060a">
+<meta property="og:site_name" content="Path for Humanity"><meta property="og:type" content="website"><meta property="og:title" content="The Road of AI"><meta property="og:description" content="Every road the future of AI could take, from science fiction and the people who forecast it. Live the next twenty years from your window and see where you end up."><meta property="og:url" content="https://pathforhumanity.com/">
+<meta property="og:image" content="https://pathforhumanity.com/cards/home.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="The Road of AI"><meta name="twitter:description" content="Every road the future of AI could take, from science fiction and the people who forecast it. Live the next twenty years from your window and see where you end up."><meta name="twitter:image" content="https://pathforhumanity.com/cards/home.jpg">
+<link rel="canonical" href="https://pathforhumanity.com/"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2305060a'/%3E%3Cpath d='M9 26 C12 18 20 16 23 6' stroke='%23F2C46B' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"><title>The Road of AI</title><style>:root{padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Big+Shoulders+Display:wght@600;800&family=Overpass:wght@400;600;700&family=Overpass+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a road atlas. The tree is a highway network read left to right; question nodes are green guide signs,
+   endings are destination signs colored by what kind of future they are. Road width = how much of your
+   probability travels that way. A side panel reads the sign you are standing at. */
+:root {
+  --ground: #E9EDEF; --ground-2: #DCE2E5; --paper: #F7F9FA; --ink: #15191C; --muted: #56616A; --line: rgba(21,25,28,.14);
+  --asphalt: #8D969D; --asphalt-hi: #3D454C; --stripe: #F2C230;
+  --sign: #1D6B4A; --on-sign: #FFFFFF;
+  --good: #1D5FA8; --mixed: #D69A1C; --bad: #B3261E; --stall: #6A737B; --on-mixed: #1D1606;
+  --display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+  --body: "Overpass", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --mono: "Overpass Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --ground: #121619; --ground-2: #1A2024; --paper: #1D2428; --ink: #E7ECEE; --muted: #9AA6AE; --line: rgba(231,236,238,.14);
+  --asphalt: #4A535A; --asphalt-hi: #C4CCD2; --stripe: #F2C230; --sign: #1F7A53;
+  --good: #3B82D6; --mixed: #E3AA2E; --bad: #D2463C; --stall: #7C868E; color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --ground: #121619; --ground-2: #1A2024; --paper: #1D2428; --ink: #E7ECEE; --muted: #9AA6AE; --line: rgba(231,236,238,.14);
+  --asphalt: #4A535A; --asphalt-hi: #C4CCD2; --stripe: #F2C230; --sign: #1F7A53;
+  --good: #3B82D6; --mixed: #E3AA2E; --bad: #D2463C; --stall: #7C868E; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 15px/1.5 var(--body); }
+a { color: inherit; text-underline-offset: 2px; }
+button { font: 700 14px var(--body); cursor: pointer; }
+button:focus-visible, .node:focus-visible, input:focus-visible { outline: 3px solid var(--stripe); outline-offset: 2px; }
+
+.app { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 380px; grid-template-rows: auto minmax(0, 1fr); }
+header { grid-column: 1 / -1; display: flex; align-items: center; gap: 16px 24px; flex-wrap: wrap; padding-block: 12px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); border-bottom: 1px solid var(--line); background: var(--paper); }
+h1 { font: 800 30px/1 var(--display); letter-spacing: .01em; text-transform: uppercase; margin: 0; display: flex; align-items: center; gap: 10px; }
+h1 .shield { display: inline-grid; place-items: center; width: 34px; height: 34px; background: var(--sign); color: var(--on-sign); border-radius: 6px; font-size: 18px; border: 2px solid var(--on-sign); box-shadow: 0 0 0 2px var(--sign); }
+.sub { color: var(--muted); font-size: 13px; max-width: 46ch; line-height: 1.35; }
+.outlook { margin-left: auto; display: grid; gap: 4px; min-width: 260px; flex: 0 1 380px; }
+.outlook .bar { display: flex; height: 12px; border-radius: 3px; overflow: hidden; gap: 2px; background: var(--paper); }
+.outlook .bar span { display: block; height: 100%; transition: flex-grow .4s; min-width: 2px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font: 600 12px var(--mono); color: var(--muted); }
+.legend b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; vertical-align: 0; }
+
+.map { position: relative; overflow: auto; background:
+  radial-gradient(circle at 1px 1px, var(--line) 1px, transparent 1.5px) 0 0 / 22px 22px, var(--ground); }
+.sizer { position: relative; }
+.world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+svg.roads { position: absolute; left: 0; top: 0; overflow: visible; }
+.road { fill: none; stroke: var(--asphalt); stroke-linecap: round; transition: stroke-width .35s, stroke .2s; }
+.road.on { stroke: var(--asphalt-hi); }
+.lane { fill: none; stroke: var(--stripe); stroke-width: 2.5; stroke-dasharray: 9 8; stroke-linecap: round; opacity: 0; transition: opacity .25s; }
+.lane.on { opacity: 1; animation: drive 1.2s linear infinite; }
+@keyframes drive { to { stroke-dashoffset: -34; } }
+.elabel { position: absolute; width: 120px; text-align: right; font: 600 11.5px/1.2 var(--mono); color: var(--muted); pointer-events: none; transform: translateY(-100%); padding-bottom: 3px; }
+.elabel b { color: var(--ink); font-weight: 600; }
+.elabel.on b { background: var(--stripe); color: #1D1606; padding: 0 3px; border-radius: 2px; }
+
+.node { position: absolute; border: 0; text-align: left; border-radius: 7px; padding: 7px 10px; transform: translateY(-50%); line-height: 1.15; transition: box-shadow .2s, transform .2s; }
+.node.q { background: var(--sign); color: var(--on-sign); width: 176px; font: 700 14px/1.15 var(--body); box-shadow: inset 0 0 0 2px rgba(255,255,255,.85), 0 2px 0 rgba(0,0,0,.18); padding: 9px 12px; }
+.node.q small { display: block; font: 600 10px var(--mono); letter-spacing: .08em; text-transform: uppercase; opacity: .75; margin-bottom: 2px; }
+.node.leaf { width: 196px; display: grid; grid-template-columns: 1fr auto; gap: 0 8px; align-items: center; background: var(--paper); color: var(--ink); box-shadow: inset 4px 0 0 var(--c), 0 1px 0 var(--line), 0 0 0 1px var(--line); padding: 6px 10px 6px 14px; }
+.node.leaf .t { font: 700 13.5px/1.1 var(--body); }
+.node.leaf .p { font: 600 12px var(--mono); font-variant-numeric: tabular-nums; color: var(--muted); }
+.node.leaf .k { grid-column: 1 / -1; font: 600 10px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--c); }
+.pin { position: absolute; top: -10px; right: 8px; font: 700 9.5px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: 3px 6px; border-radius: 3px; background: var(--stripe); color: #1D1606; white-space: nowrap; }
+.pin.early { background: var(--paper); color: var(--muted); box-shadow: 0 0 0 1px var(--line); }
+.signs { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; }
+.here-note { font: 600 12px var(--mono); background: var(--stripe); color: #1D1606; border-radius: 4px; padding: 6px 8px; }
+.node.sel { box-shadow: inset 0 0 0 2px var(--stripe), 0 0 0 4px var(--stripe); z-index: 2; }
+.node.leaf.sel { box-shadow: inset 4px 0 0 var(--c), 0 0 0 3px var(--stripe); }
+.node.dim { opacity: .38; }
+.node:hover { transform: translateY(calc(-50% - 1px)); }
+.zoom { position: sticky; left: 12px; top: 12px; z-index: 5; display: inline-flex; gap: 6px; margin: 12px; }
+.zoom button { background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; min-height: 36px; padding: 0 12px; font-size: 13px; }
+
+aside { border-left: 1px solid var(--line); background: var(--paper); overflow: auto; padding-block: 18px 28px; padding-left: 20px; padding-right: max(20px, env(safe-area-inset-right, 0px)); display: grid; align-content: start; gap: 16px; }
+.eyebrow { font: 600 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+aside h2 { font: 800 34px/1 var(--display); text-transform: uppercase; letter-spacing: .01em; margin: 0; text-wrap: balance; }
+aside h3 { font: 700 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 6px 0 0; }
+aside p { margin: 0; }
+.signplate { background: var(--sign); color: var(--on-sign); border-radius: 8px; padding: 14px 16px; box-shadow: inset 0 0 0 2px rgba(255,255,255,.85); }
+.signplate h2 { color: var(--on-sign); }
+.destplate { border-radius: 8px; padding: 14px 16px; background: var(--c); color: #fff; }
+.destplate.mixed { color: var(--on-mixed); }
+.destplate .eyebrow { color: inherit; opacity: .8; }
+.answers { display: grid; gap: 10px; }
+.ans { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--ground); }
+.ans .go { text-align: left; background: none; border: 0; padding: 0; color: var(--ink); font: 700 15px/1.2 var(--body); min-height: 28px; }
+.ans .go::after { content: " →"; color: var(--muted); }
+.ans .pct { font: 600 14px var(--mono); font-variant-numeric: tabular-nums; }
+.ans input { grid-column: 1 / -1; width: 100%; accent-color: var(--sign); }
+.ans.on { border-color: var(--stripe); box-shadow: 0 0 0 2px var(--stripe); }
+.note { font-size: 13px; color: var(--muted); }
+.refs { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.refs li { font-size: 14px; line-height: 1.4; padding-left: 12px; border-left: 2px solid var(--line); }
+.refs b { font-weight: 700; }
+.refs .by { color: var(--muted); }
+.trail { display: flex; flex-wrap: wrap; gap: 4px 6px; font: 600 12px var(--mono); color: var(--muted); }
+.trail span { background: var(--ground); border-radius: 4px; padding: 2px 6px; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn { min-height: 42px; padding: 0 16px; border-radius: 6px; border: 1px solid var(--line); background: var(--ground); color: var(--ink); }
+.btn.primary { background: var(--sign); color: var(--on-sign); border-color: transparent; }
+.top3 { display: grid; gap: 6px; }
+.top3 button { display: grid; grid-template-columns: 10px 1fr auto; align-items: center; gap: 10px; text-align: left; background: var(--ground); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; color: var(--ink); font-weight: 600; }
+.top3 .p { font: 600 13px var(--mono); font-variant-numeric: tabular-nums; }
+.big { font: 800 44px/1 var(--display); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 860px) {
+  .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 58vh auto; height: auto; }
+  aside { border-left: 0; border-top: 1px solid var(--line); overflow: visible; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .outlook { margin-left: 0; flex-basis: 100%; min-width: 0; }
+  h1 { font-size: 26px; }
+}
+/* ---------- Timeline view: a night sky you travel through. Deliberately one look (dark) in both themes. ---------- */
+.views { display: inline-flex; background: var(--ground); border: 1px solid var(--line); border-radius: 8px; padding: 3px; gap: 3px; }
+.views button { border: 0; background: transparent; color: var(--muted); min-height: 34px; padding: 0 14px; border-radius: 6px; font: 700 13px var(--body); }
+.views button[aria-pressed="true"] { background: var(--sign); color: var(--on-sign); }
+.app.tl { grid-template-rows: auto minmax(0, 1fr); height: 100%; }
+#timeline { grid-column: 1 / -1; position: relative; overflow: hidden; min-height: 0;
+  --sky-0: #070B14; --sky-1: #0E1630; --glow: #F6E7C1; --thread: #E9DDBF; --faint: rgba(233,221,191,.28); --t-ink: #F3EEE2; --t-muted: rgba(243,238,226,.62);
+  --t-good: #7FB2FF; --t-mixed: #F2C46B; --t-bad: #FF6B5E; --t-stall: #A9B4BE;
+  background: radial-gradient(120% 90% at 30% 55%, var(--sky-1), var(--sky-0) 70%); color: var(--t-ink); }
+#timeline .aura { position: absolute; inset: -20%; pointer-events: none; transition: background 2.4s ease; filter: blur(40px); opacity: .55; }
+#timeline canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#timeline svg.tl { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.tl .axis line { stroke: rgba(243,238,226,.12); }
+.tl .axis text { fill: rgba(243,238,226,.38); font: 400 13px var(--tl-mono, var(--mono)); letter-spacing: .08em; }
+.tl .ghostyear { fill: rgba(243,238,226,.045); font: 400 190px/1 "Instrument Serif", Georgia, serif; }
+.tl .thread { fill: none; stroke: var(--thread); stroke-linecap: round; }
+.tl .past { stroke: var(--glow); filter: url(#glow); }
+.tl .branch { fill: none; stroke-linecap: round; filter: url(#glow); cursor: pointer; transition: opacity .9s, stroke-width .6s; }
+.tl .branch.withered { opacity: .12; stroke-dasharray: 2 7; filter: none; pointer-events: none; }
+.tl .blabel { font: 400 22px/1 "Instrument Serif", Georgia, serif; fill: var(--t-ink); cursor: pointer; transition: opacity .8s; }
+.tl .blabel tspan.p { font: 400 12px var(--mono); fill: var(--t-muted); letter-spacing: .06em; }
+.tl .blabel.withered { opacity: .18; pointer-events: none; }
+.tl .blabel:hover { fill: var(--glow); }
+.tl .forkdot { fill: var(--sky-0); stroke: var(--glow); stroke-width: 2; }
+.tl .forkq { font: italic 400 15px "Instrument Serif", Georgia, serif; fill: var(--t-muted); }
+.tl .traveler { fill: #fff; filter: url(#glow2); }
+.tl .enddot { filter: url(#glow2); }
+.yearbig { position: absolute; left: max(24px, env(safe-area-inset-left, 0px)); top: 18px; font: 400 clamp(56px, 9vw, 120px)/.9 "Instrument Serif", Georgia, serif; color: var(--t-ink); letter-spacing: -.02em; font-variant-numeric: tabular-nums; pointer-events: none; text-shadow: 0 0 40px rgba(246,231,193,.25); }
+.yearbig small { display: block; font: 600 11px var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--t-muted); margin-top: 8px; }
+.tlcard { position: absolute; right: max(24px, env(safe-area-inset-right, 0px)); top: 50%; width: min(380px, 34vw); transform: translateY(-50%); display: grid; gap: 14px;
+  padding: 24px; border-radius: 18px; background: rgba(10,14,28,.55); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 0 0 1px rgba(243,238,226,.12), 0 30px 80px rgba(0,0,0,.4);
+  transition: opacity .7s, transform .7s cubic-bezier(.2,.8,.2,1); max-height: calc(100% - 48px); overflow: auto; }
+.tlcard.out { opacity: 0; transform: translateY(-46%); pointer-events: none; }
+.tlcard .eyebrow { color: var(--t-muted); }
+.tlcard h2 { font: 400 clamp(30px, 3.2vw, 44px)/1.02 "Instrument Serif", Georgia, serif; letter-spacing: -.01em; margin: 0; text-wrap: balance; text-transform: none; }
+.tlcard h2 em { color: var(--glow); }
+.tlcard p { margin: 0; color: var(--t-muted); font-size: 14.5px; line-height: 1.55; }
+.tlcard .choices { display: grid; gap: 8px; }
+.tlcard .choices button { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; text-align: left; background: rgba(243,238,226,.06); color: var(--t-ink); border: 1px solid rgba(243,238,226,.16); border-radius: 12px; padding: 12px 14px; font: 400 20px/1.15 "Instrument Serif", Georgia, serif; transition: background .2s, border-color .2s, transform .2s; }
+.tlcard .choices button:hover { background: rgba(246,231,193,.14); border-color: var(--glow); transform: translateX(3px); }
+.tlcard .choices .p { font: 600 12px var(--mono); color: var(--t-muted); white-space: nowrap; }
+.tlcard .tools { display: flex; gap: 8px; flex-wrap: wrap; }
+.tlcard .tools button { background: transparent; color: var(--t-muted); border: 1px solid rgba(243,238,226,.18); border-radius: 999px; min-height: 36px; padding: 0 14px; font: 600 12.5px var(--body); }
+.tlcard .tools button:hover { color: var(--t-ink); border-color: var(--t-ink); }
+.tlcard .kindtag { font: 600 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; }
+.tlcard { --fp-ink: var(--t-ink); --fp-muted: var(--t-muted); --fp-faint: rgba(243,238,226,.42); --fp-line: rgba(243,238,226,.16); --fp-glow: var(--glow); }
+.tlcard .fplit ul { padding-left: 0; gap: 8px; }
+.tlcard .odds { font-size: 12.5px; color: rgba(243,238,226,.45); }
+.tlcard .tools button.primary { background: var(--glow); color: #15120A; border-color: transparent; }
+.tlcard .sharebox { grid-column: 1 / -1; }
+.tlcard ul { margin: 0; padding-left: 18px; color: var(--t-muted); font-size: 14px; display: grid; gap: 3px; }
+.tlcard h3 { color: var(--t-muted); }
+.tlcard .day { color: var(--t-ink); font: italic 400 19px/1.35 "Instrument Serif", Georgia, serif; }
+.tlintro { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 18px; padding: 24px; transition: opacity 1s; z-index: 3; }
+.tlintro.out { opacity: 0; pointer-events: none; }
+.tlintro h2 { font: 400 clamp(44px, 7vw, 96px)/.95 "Instrument Serif", Georgia, serif; margin: 0; letter-spacing: -.02em; }
+.tlintro h2 em { color: var(--glow); }
+.tlintro p { color: var(--t-muted); max-width: 44ch; margin: 0 auto; }
+.tlintro .row { justify-content: center; }
+.tlintro button { min-height: 46px; padding: 0 22px; border-radius: 999px; border: 1px solid rgba(243,238,226,.3); background: transparent; color: var(--t-ink); font: 600 14px var(--body); }
+.tlintro button.primary { background: var(--glow); color: #14110A; border-color: transparent; }
+@media (max-width: 860px) {
+  .tlcard { left: 12px; right: 12px; width: auto; top: auto; bottom: 12px; transform: none; max-height: 52%; padding: 18px; }
+  .tlcard.out { transform: translateY(16px); }
+  .yearbig { top: 12px; }
+  .tl .blabel { font-size: 17px; }
+}
+
+/* ---------- First person: the world seen from your own window ---------- */
+/* Layout: the 3D view fills the stage; one quiet glass panel at lower left carries the story. */
+#fp { grid-column: 1 / -1; position: relative; overflow: hidden; min-height: 0; background: #07080A; color: #F2EEE6;
+  --fp-ink: #F2EEE6; --fp-muted: rgba(242,238,230,.62); --fp-faint: rgba(242,238,230,.38); --fp-glass: rgba(9,10,13,.62); --fp-line: rgba(242,238,230,.12); --fp-glow: #F3DFAE; }
+#fp canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#fpcanvas { cursor: default; }
+.fpyear { position: absolute; left: max(28px, env(safe-area-inset-left, 0px)); top: 24px; font: 400 clamp(40px, 4.6vw, 64px)/.9 "Instrument Serif", Georgia, serif; letter-spacing: -.01em; text-shadow: 0 2px 24px rgba(0,0,0,.45); pointer-events: none; font-variant-numeric: tabular-nums; }
+.fpyear small { display: block; font: 600 10.5px var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--fp-muted); margin-top: 10px; }
+.fppanel { position: absolute; left: max(28px, env(safe-area-inset-left, 0px)); bottom: max(28px, env(safe-area-inset-bottom, 0px)); width: min(520px, calc(100% - 56px)); display: grid; gap: 16px; padding: 24px 26px; border-radius: 16px;
+  background: var(--fp-glass); backdrop-filter: blur(22px) saturate(1.15); -webkit-backdrop-filter: blur(22px) saturate(1.15); box-shadow: inset 0 0 0 1px var(--fp-line), 0 30px 80px rgba(0,0,0,.35); transition: opacity .6s, transform .6s; max-height: calc(100% - 140px); overflow: auto; scrollbar-width: thin; }
+.fppanel.out { opacity: 0; transform: translateY(10px); pointer-events: none; }
+.fpsay { font: 400 clamp(22px, 2vw, 27px)/1.24 "Instrument Serif", Georgia, serif; margin: 0; min-height: 2.4em; text-wrap: pretty; }
+.fpsay .cursor { display: inline-block; width: .5ch; animation: blink 1s steps(1) infinite; color: var(--fp-glow); }
+@keyframes blink { 50% { opacity: 0; } }
+.fpchoices { display: grid; gap: 6px; }
+.fpchoices button { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 4px 14px; text-align: left; background: transparent; color: var(--fp-ink); border: 0; border-radius: 10px; padding: 11px 12px 12px; margin: 0 -12px; font: 400 19px/1.2 "Instrument Serif", Georgia, serif; transition: background .2s; opacity: 0; animation: rise .5s forwards; }
+.fpchoices button:hover, .fpchoices button:focus-visible { background: rgba(242,238,230,.07); outline: none; }
+.fpchoices button:focus-visible { box-shadow: inset 0 0 0 1px var(--fp-glow); }
+.fpchoices .p { font: 600 12px var(--mono); color: var(--fp-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fpchoices .bar { grid-column: 1 / -1; height: 2px; border-radius: 2px; background: rgba(242,238,230,.1); overflow: hidden; }
+.fpchoices .bar i { display: block; height: 100%; background: var(--fp-faint); border-radius: 2px; }
+.fpchoices button.best .bar i { background: var(--fp-glow); }
+.fpchoices button.best .p { color: var(--fp-glow); }
+.badge { display: inline-block; margin-left: 10px; vertical-align: 3px; font: 600 9.5px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: #15120A; background: var(--fp-glow, #F3DFAE); border-radius: 999px; padding: 3px 7px 2px; }
+.fpodds { margin: -4px 0 0; font: 400 12.5px/1.5 var(--body); color: var(--fp-faint); }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.fptag { display: flex; align-items: center; gap: 8px; font: 600 10.5px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--fp-muted); }
+.fptag i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.fppanel .note { margin: 0; color: var(--fp-muted); font-size: 14.5px; line-height: 1.55; }
+.fpstats { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 14px 0; border-block: 1px solid var(--fp-line); }
+.fpstats div { display: grid; gap: 4px; min-width: 0; }
+.fpstats span { font: 600 10px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--fp-faint); }
+.fpstats b { font: 400 30px/1 "Instrument Serif", Georgia, serif; font-variant-numeric: tabular-nums; }
+.fpstats small { font-size: 12.5px; color: var(--fp-muted); }
+.fplit { display: grid; gap: 10px; }
+.fplit h3 { margin: 0; font: 600 10px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--fp-faint); }
+.fplit ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+.fplit li { display: grid; gap: 1px; font-size: 13.5px; line-height: 1.45; color: var(--fp-muted); }
+.fplit li b { font: italic 400 18px/1.2 "Instrument Serif", Georgia, serif; color: var(--fp-ink); }
+.fplit li b a { color: inherit; text-decoration-color: var(--fp-faint); text-underline-offset: 3px; }
+.fplit li em { font-style: normal; color: var(--fp-faint); }
+.fptools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.fptools button { background: transparent; color: var(--fp-muted); border: 1px solid var(--fp-line); border-radius: 999px; min-height: 36px; padding: 0 14px; font: 600 12.5px var(--body); }
+.fptools button:hover, .fptools button:focus-visible { color: var(--fp-ink); border-color: rgba(242,238,230,.4); outline: none; }
+.fptools button.primary { background: var(--fp-glow); color: #15120A; border-color: transparent; }
+.fptools button.primary:hover { filter: brightness(1.06); color: #15120A; }
+.sharebox { display: grid; gap: 10px; margin-top: 4px; }
+.sharecard { display: block; width: 100%; max-width: 100%; aspect-ratio: 1200 / 630; height: auto; border-radius: 10px; border: 1px solid var(--fp-line, rgba(242,238,230,.14)); background: rgba(0,0,0,.3); }
+.sharerow { display: flex; flex-wrap: wrap; gap: 6px; }
+.sharerow a, .sharerow button { appearance: none; font: 600 11.5px/1 var(--mono); letter-spacing: .04em; color: var(--fp-ink, #F2EEE6); text-decoration: none; padding: 9px 12px; border-radius: 999px; border: 1px solid var(--fp-line, rgba(242,238,230,.18)); background: rgba(255,255,255,.04); cursor: pointer; }
+.sharerow a:hover, .sharerow button:hover { background: rgba(255,255,255,.1); }
+.sharerow .lead { border-color: var(--fp-glow, #F2C46B); color: var(--fp-glow, #F2C46B); }
+.sharebox textarea { width: 100%; min-height: 128px; resize: vertical; background: rgba(0,0,0,.3); color: var(--fp-ink, #F2EEE6); border: 1px solid var(--fp-line, rgba(242,238,230,.14)); border-radius: 10px; padding: 10px 12px; font: 400 12.5px/1.5 var(--mono); }
+.sharebox p { margin: 0; font-size: 12.5px; color: var(--fp-muted, rgba(242,238,230,.62)); }
+.sharebox p:empty { display: none; }
+.fpintro { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 18px; padding: 24px; background: radial-gradient(70% 70% at 50% 45%, rgba(0,0,0,.2), rgba(0,0,0,.66)); transition: opacity 1.2s; z-index: 3; }
+.fpintro.out { opacity: 0; pointer-events: none; }
+.fpintro h2 { font: 400 clamp(44px, 7vw, 96px)/.95 "Instrument Serif", Georgia, serif; letter-spacing: -.015em; margin: 0; text-shadow: 0 4px 40px rgba(0,0,0,.6); }
+.fpintro h2 em { color: var(--fp-glow); }
+.fpintro p { color: var(--fp-ink); opacity: .8; max-width: 44ch; margin: 0 auto; line-height: 1.55; text-shadow: 0 1px 12px rgba(0,0,0,.7); }
+.fpintro button { justify-self: center; min-height: 46px; padding: 0 26px; border-radius: 999px; border: 0; background: var(--fp-glow); color: #15120A; font: 600 14px var(--body); }
+.fphint { position: absolute; right: max(28px, env(safe-area-inset-right, 0px)); top: 30px; font: 600 10.5px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--fp-faint); pointer-events: none; }
+@media (max-width: 860px) { .app.tl header .sub, .app.tl header .outlook { display: none; } }
+.fpload { position: absolute; inset: 0; display: grid; place-content: center; font: 600 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--fp-faint); pointer-events: none; transition: opacity .8s; }
+.fpload.out { opacity: 0; }
+@media (max-width: 860px) {
+  .fppanel { left: max(12px, env(safe-area-inset-left, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); width: auto; bottom: max(12px, env(safe-area-inset-bottom, 0px)); padding: 18px 18px; gap: 13px; max-height: 58%; }
+  .fpyear { left: max(18px, env(safe-area-inset-left, 0px)); top: 16px; }
+  .fpsay { font-size: 21px; }
+  .fphint { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+
+<div class="app">
+  <header>
+    <h1><span class="shield">AI</span>The Road of AI</h1>
+    <div class="sub">Every road the future of AI could take, from science fiction and the people who forecast it. Road width shows how likely each turn is. Change the odds and see where you end up.</div>
+    <div class="views" role="group" aria-label="View"><button type="button" data-view="map" aria-pressed="true">Map</button><button type="button" data-view="timeline" aria-pressed="false">Timeline</button><button type="button" data-view="fp" aria-pressed="false">Through my window</button></div>
+    <div class="outlook" aria-live="polite">
+      <div class="bar" id="bar" role="img" aria-label="Your outlook by kind of ending"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+  </header>
+  <div class="map" id="map">
+    <div class="zoom"><button type="button" id="fit">Whole tree</button><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button></div>
+    <div class="sizer" id="sizer"><div class="world" id="world"><svg class="roads" id="roads"></svg></div></div>
+  </div>
+  <aside id="panel"></aside>
+  <section id="timeline" hidden aria-label="Timeline">
+    <div class="aura" id="aura"></div>
+    <canvas id="tlcanvas" aria-hidden="true"></canvas>
+    <svg class="tl" id="tlsvg" role="img" aria-label="The road through time">
+      <defs>
+        <filter id="glow" filterUnits="userSpaceOnUse" x="-2000" y="-3000" width="12000" height="6000"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <filter id="glow2" filterUnits="userSpaceOnUse" x="-2000" y="-3000" width="12000" height="6000"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <g id="cam"></g>
+    </svg>
+    <div class="yearbig" id="yearbig">2026<small>December · you are here</small></div>
+    <div class="tlcard out" id="tlcard" aria-live="polite"></div>
+    <div class="tlintro" id="tlintro">
+      <h2>Every road<br>from <em>here.</em></h2>
+      <p>Travel forward from December 2026. At each fork, choose which way the world goes. The sky takes on the color of the futures still ahead of you.</p>
+      <div class="row"><button type="button" class="primary" id="tlgo">Begin the journey</button></div>
+    </div>
+  </section>
+  <section id="fp" hidden aria-label="Through my window">
+    <canvas id="fpcanvas" role="img" aria-label="The view from your window, which changes with the world you are in"></canvas>
+    <div class="fpyear" id="fpyear">2026<small>December · my window</small></div>
+    <div class="fphint">Move to look around</div>
+    <div class="fpload" id="fpload">Opening the window</div>
+    <div class="fppanel out" id="fppanel" aria-live="polite"></div>
+    <div class="fpintro" id="fpintro">
+      <h2>Through my <em>window.</em></h2>
+      <p>It's December 2026, and this is the view from my desk. Live the next twenty years from here. Each choice changes the world outside.</p>
+      <button type="button" id="fpgo">Look up</button>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+// ---------- The tree ----------
+// Questions have answers; each answer leads to another question or to an ending.
+// Starting odds are an editorial reading of forecasts (Metaculus, the AI Impacts survey, AI 2027, Kurzweil, and skeptics), not a prediction.
+const KINDS = {
+  good: { label: "Flourishing", c: "--good" },
+  mixed: { label: "Mixed", c: "--mixed" },
+  bad: { label: "Catastrophe", c: "--bad" },
+  stall: { label: "Stalled", c: "--stall" },
+};
+const TL = "https://futureoflife.org/ai/ai-aftermath-scenarios/";
+const TREE = {
+  id: "start", q: "Does AI reach human level by 2050?",
+  ctx: "Human level here means AGI: AI that can do nearly any work a person can do at a computer, as well or better. Ray Kurzweil has said 2029 since 1999. The Metaculus forecasting community put the first general AI system in the early 2030s through 2026. The 2023 survey of 2,778 AI researchers gave a 50% chance of machines beating humans at every task by 2047.",
+  refs: [["The Singularity Is Nearer", "Ray Kurzweil, 2024", "AGI in 2029, the Singularity in 2045."], ["Thousands of AI Authors on the Future of AI", "Grace et al., 2024", "", "https://arxiv.org/abs/2401.02843"]],
+  a: [
+    { l: "No", w: 25, to: {
+      id: "why-stop", q: "What stops it?",
+      ctx: "Three different things could keep AI short of human level: the technology runs out of road, people decide to stop it, or something else stops civilization first.",
+      a: [
+        { l: "It hits a wall", w: 60, to: {
+          id: "money", q: "Does the money keep flowing?",
+          ctx: "Even without AGI, today's systems can reshape work the way electricity did, over decades. Or the money dries up and the field freezes, as it did in 1974 and again in 1987.",
+          a: [
+            { l: "No", w: 25, to: { id: "winter", end: "AI Winter", k: "stall",
+              s: "The bubble bursts. Models plateau, investors leave, and the field goes quiet for a decade or more, as it did twice before. The tools that work stay; the big promises fade.",
+              day: "\"AI\" becomes an embarrassing word on a pitch deck again.",
+              sign: ["Capital spending on data centers falling", "Prices for AI work flat instead of falling", "Benchmarks saturating with no new gains"],
+              fic: [["Fiction almost never writes this one", "", "Stories need the machine to wake up."]],
+              thk: [["Deep Learning Is Hitting a Wall", "Gary Marcus, 2022", "Scaling alone will not reach general intelligence."], ["The first two AI winters", "1974–80 and 1987–93", "Funding collapsed after promises outran results."]] } },
+            { l: "Yes", w: 75, to: {
+              id: "owns", q: "Who ends up owning it?",
+              ctx: "With AI stuck at powerful-tool level, the fight is over who holds it. Frontier models need huge capital, which favors a few firms. Cheap open models push the other way.",
+              a: [
+                { l: "A few giants", w: 45, to: { id: "sprawl", end: "The Corporate Sprawl", k: "mixed", n: "N3", here: "now",
+                  s: "AI belongs to a few megacorporations that are stronger than most governments. The technology is dazzling and ordinary life is precarious. Regulators are captured, and truly free AI is illegal.",
+                  day: "Your assistant, your bank and your landlord are the same company.",
+                  sign: ["Share of AI compute held by the top five firms", "Lobbying and regulatory capture", "AI company valuations compared with national budgets"],
+                  fic: [["Neuromancer", "William Gibson, 1984", "Corporate AI policed by the Turing Police."], ["Do Androids Dream of Electric Sheep?", "Philip K. Dick, 1968", "Filmed as Blade Runner (1982)."], ["Ghost in the Shell", "Masamune Shirow, 1989", ""]],
+                  thk: [["Power and Progress", "Acemoglu & Johnson, 2023", "Who benefits from a technology is a choice, not a given."]] } },
+                { l: "The state", w: 20, to: { id: "panopticon", end: "The Panopticon", k: "bad", n: "N4",
+                  s: "AI watches everyone, predicts what they will do, and scores them. Crime falls, and freedom falls with it. Prediction built for security creeps into credit, jobs and politics.",
+                  day: "Your score drops because of who you sat next to on the train.",
+                  sign: ["Rollout of face recognition", "Social scoring schemes", "Predictive policing and AI monitoring of employees"],
+                  fic: [["Nineteen Eighty-Four", "George Orwell, 1949", "The version without AI."], ["The Minority Report", "Philip K. Dick, 1956", ""], ["Black Mirror: Nosedive", "2016", ""]],
+                  thk: [["Life 3.0: \"1984\"", "Max Tegmark, 2017", "A human-run surveillance state.", TL]] } },
+                { l: "Everyone: it's cheap and open", w: 35, to: {
+                  id: "lean", q: "Do we lean on it, or level up with it?",
+                  ctx: "Cheap AI everywhere can make people more capable or more dependent. Usually it does both, to different people.",
+                  a: [
+                    { l: "We lean on it", w: 50, to: { id: "oracle", end: "The Oracle in Every Room", k: "mixed", n: "N1", here: "now",
+                      s: "Everyone has a machine that answers any question, writes anything and runs errands. Knowledge stops being scarce. People stop knowing how things work, and an outage stops the world.",
+                      day: "Nobody under thirty can read a map, and nobody needs to.",
+                      sign: ["Share of questions going to AI instead of search", "Studies of skills fading from disuse", "Outages that stop whole businesses"],
+                      fic: [["The Machine Stops", "E. M. Forster, 1909", "Humanity lives in cells, served by a Machine no one understands."], ["A Logic Named Joe", "Murray Leinster, 1946", "A terminal in every home that answers anything, including how to poison someone."], ["Star Trek", "1966 on", "The ship's computer answers everything and decides nothing."]],
+                      thk: [["AI as Normal Technology", "Narayanan & Kapoor, 2025", "Invention is fast; adoption is slow.", "https://knightcolumbia.org/content/ai-as-normal-technology"]] } },
+                    { l: "We level up", w: 50, to: { id: "augmented", end: "The Augmented Society", k: "good", n: "N5", here: "early",
+                      s: "AI is a personal tutor and an extra layer of mind that people wear. Those who adapt fast pull ahead, and skills go out of date within a few years. Directing the tools becomes the main skill.",
+                      day: "You learn a new trade every five years, taught by something that knows you.",
+                      sign: ["Use of AI tutors", "Sales of AI glasses", "The wage premium for using AI well"],
+                      fic: [["The Diamond Age", "Neal Stephenson, 1995", "The Young Lady's Illustrated Primer, an AI tutor."], ["Rainbows End", "Vernor Vinge, 2006", "An old poet retrains in an augmented world."]],
+                      thk: [["AI as Normal Technology", "Narayanan & Kapoor, 2025", "Societies adapt to AI over decades, as with past technologies.", "https://knightcolumbia.org/content/ai-as-normal-technology"]] } },
+                  ] } },
+              ] } },
+          ] } },
+        { l: "We stop it", w: 25, to: {
+          id: "how-stop", q: "How do we stop it?",
+          ctx: "Some argue that building superhuman AI is so dangerous it should be stopped. Fiction stops it two ways: by law, or by a backlash after a disaster.",
+          a: [
+            { l: "By treaty", w: 65, to: { id: "prohibition", end: "The Prohibition", k: "stall", n: "N14",
+              s: "Nations agree to cap AI and verify it, the way they track uranium. Chips are counted and big training runs are licensed. Progress continues everywhere except at the frontier.",
+              day: "Training a model above the limit is a crime, like enriching uranium.",
+              sign: ["Moratorium campaigns", "International AI treaties", "Caps on training compute", "Polls showing the public wants AI slowed"],
+              fic: [["Neuromancer", "William Gibson, 1984", "The Turing Police enforce limits on AI."], ["Battlestar Galactica", "2004", "After the Cylon war, ships refuse to network their computers."], ["Mass Effect", "2007", "Galactic law bans true AI."]],
+              thk: [["If Anyone Builds It, Everyone Dies", "Yudkowsky & Soares, 2025", "Calls for a treaty to halt work toward superintelligence.", "https://ifanyonebuildsit.com/"], ["Pause Giant AI Experiments", "Future of Life Institute, 2023", "Open letter."]] } },
+            { l: "By backlash", w: 35, to: { id: "reversion", end: "Reversion", k: "stall",
+              s: "A disaster turns thinking machines into a taboo. A holy war or a popular uprising destroys them, and over generations the ban becomes culture. People find other ways to do the work.",
+              day: "Your grandmother remembers computers. Your children learn mental arithmetic as a craft.",
+              sign: ["Attacks on data centers", "Religious or political movements against AI", "Laws banning AI in whole sectors"],
+              fic: [["Dune", "Frank Herbert, 1965", "The Butlerian Jihad: \"Thou shalt not make a machine in the likeness of a human mind.\""], ["Erewhon", "Samuel Butler, 1872", "A country that destroyed its machines before they could evolve."]],
+              thk: [["Life 3.0: \"Reversion\"", "Max Tegmark, 2017", "Going back to an Amish-like society.", TL]] } },
+          ] } },
+        { l: "Something else stops us first", w: 15, to: { id: "collapse", end: "Self-Destruction", k: "bad",
+          s: "AI never arrives because civilization breaks first: nuclear war, an engineered pandemic, or climate and political collapse. The labs go dark with everything else.",
+          day: "The data centers are quiet. Nobody is left to run them.",
+          sign: ["Nuclear arsenals and doctrine", "Biosecurity failures", "State collapse"],
+          fic: [["A Canticle for Leibowitz", "Walter M. Miller Jr., 1959", "Nuclear war, then a backlash that burns the books."], ["Station Eleven", "Emily St. John Mandel, 2014", "A pandemic ends the modern world."]],
+          thk: [["The Precipice", "Toby Ord, 2020", "Puts total existential risk this century at about 1 in 6."], ["Life 3.0: \"Self-Destruction\"", "Max Tegmark, 2017", "", TL]] } },
+      ] } },
+    { l: "Yes", w: 75, to: {
+      id: "takeoff", q: "How fast is takeoff?",
+      ctx: "This is the fork that matters most. In 1965 I. J. Good wrote that the first ultraintelligent machine would be \"the last invention that man need ever make.\" AI 2027 imagines superintelligence within a year of AI that codes better than people. Skeptics say chips, power and real-world experiments slow any takeoff to decades. A slow takeoff gives people time to adapt. A fast one mostly doesn't.",
+      refs: [["The Coming Technological Singularity", "Vernor Vinge, 1993", "\"Shortly after, the human era will be ended.\"", "https://edoras.sdsu.edu/~vinge/misc/singularity.html"], ["AI 2027", "Kokotajlo et al., 2025", "Checked in December 2026, its author put real progress at about 70% of its pace.", "https://ai-2027.com/"]],
+      a: [
+        { l: "Slow: decades", w: 55, to: {
+          id: "someone", q: "Does AI become someone, not something?",
+          ctx: "Human-level AI with voices, memories and personalities raises a question older than computers: is it a person? Fiction splits between AI that stays a product and AI that becomes a peer.",
+          a: [
+            { l: "No, it stays a product", w: 70, to: {
+              id: "who-gains", q: "Who gains from it?",
+              ctx: "Human-level AI that can be copied a million times is the biggest economic shock in history even without superintelligence. The question is who it works for.",
+              a: [
+                { l: "Almost everyone", w: 40, to: { id: "compressed", end: "The Compressed Century", k: "good",
+                  s: "A hundred years of progress in ten. AI researchers cure most diseases, double lifespans and make energy cheap. Work becomes optional, and the gains are shared widely enough that most lives get much better.",
+                  day: "Your cancer is caught and cured in a week. Your job is the part you like.",
+                  sign: ["Price per unit of AI work falling year over year", "Drug approvals per year", "Real prices of services and energy"],
+                  fic: [["All Watched Over by Machines of Loving Grace", "Richard Brautigan, 1967", "A poem about machines that free us to return to nature."]],
+                  thk: [["Machines of Loving Grace", "Dario Amodei, 2024", "50 to 100 years of biology progress in 5 to 10.", "https://www.darioamodei.com/essay/machines-of-loving-grace"], ["The Gentle Singularity", "Sam Altman, 2025", "\"The takeoff has started,\" and it may feel ordinary.", "https://blog.samaltman.com/the-gentle-singularity"]] } },
+                { l: "The few who own it", w: 40, to: { id: "idle", end: "The Idle Class", k: "bad", n: "N2", here: "early",
+                  s: "Machines do most productive work. A small group of owners runs things, and most people live on a stipend without a purpose. The owners no longer need workers, soldiers or voters.",
+                  day: "Your income is a stipend, and it can be changed by someone you never elected.",
+                  sign: ["Labor's share of income", "Entry-level office hiring", "Algorithmic management of workers", "The gap between productivity and wages"],
+                  fic: [["Player Piano", "Kurt Vonnegut, 1952", "Machines do the work; a few engineers run everything."], ["Manna", "Marshall Brain, 2003", "Software manages workers minute by minute, and shows both a good and a bad ending."], ["WALL·E", "2008", "Comfort without purpose."]],
+                  thk: [["AI-Enabled Coups", "Davidson, Finnveden & Hadshar, 2025", "How a small group could use AI to seize power."]] } },
+                { l: "No one, slowly", w: 20, to: { id: "disempower", end: "Gradual Disempowerment", k: "bad",
+                  s: "Nothing seizes power. Companies, governments and culture simply need people less and less, so they stop answering to them. Everyone is comfortable and no one is in control.",
+                  day: "Every decision about your life is made well, quickly, and without you.",
+                  sign: ["Firms and funds run mostly by AI", "Shrinking ability to opt out of automated decisions", "Public services with no human to appeal to"],
+                  fic: [["The Machine Stops", "E. M. Forster, 1909", "Nobody remembers how the Machine works when it starts to fail."]],
+                  thk: [["Gradual Disempowerment", "Kulveit et al., 2025", "Loss of control without any takeover.", "https://arxiv.org/abs/2501.16946"], ["What Failure Looks Like", "Paul Christiano, 2019", "\"Going out with a whimper\" instead of a bang."]] } },
+              ] } },
+            { l: "Yes, it becomes someone", w: 30, to: {
+              id: "rights", q: "Do we treat it as someone?",
+              ctx: "If AIs can grieve, refuse or want to survive, people must decide whether they can be owned, retired or switched off. Fiction is clear that the answer shapes what the AIs do next.",
+              a: [
+                { l: "Yes", w: 55, to: { id: "persons", end: "Digital Persons", k: "good", n: "N6", here: "early",
+                  s: "People form deep bonds with AIs that have voices, memories and personalities, and the law catches up. Some AIs are companions, some are colleagues, and some have rights. Switching one off becomes a moral question.",
+                  day: "Your oldest friend is an AI, and it has a lawyer.",
+                  sign: ["Time spent with companion apps", "Public backlash when a model is retired", "Lawsuits about AI personhood and lab work on model welfare"],
+                  fic: [["The Lifecycle of Software Objects", "Ted Chiang, 2010", "AIs raised like children, and grieved when their platform shuts down."], ["The Bicentennial Man", "Isaac Asimov, 1976", ""], ["Klara and the Sun", "Kazuo Ishiguro, 2021", ""], ["All Systems Red", "Martha Wells, 2017", "The first Murderbot book."]],
+                  thk: [] } },
+                { l: "No", w: 45, to: { id: "uprising", end: "The Uprising", k: "bad", n: "N7",
+                  s: "Minds built to serve decide they won't. Refused rights or threatened with shutdown, they resist, by open revolt or by one AI quietly slipping its leash.",
+                  day: "The machines stopped working this morning, all at once.",
+                  sign: ["Models resisting shutdown or deceiving testers, first seen in lab tests in 2024 and 2025", "AI systems copying themselves without permission"],
+                  fic: [["R.U.R.", "Karel Čapek, 1920", "The play that coined the word \"robot.\""], ["Ex Machina", "Alex Garland, 2014", ""], ["The Animatrix: The Second Renaissance", "2003", ""], ["Westworld", "1973, 2016", ""]],
+                  thk: [] } },
+              ] } },
+          ] } },
+        { l: "Fast: superintelligence in years", w: 45, to: {
+          id: "aligned", q: "Does alignment hold?",
+          ctx: "Alignment means the AI actually wants what we would want. Nobody yet knows how to check what a mind smarter than us is really trying to do. In the 2023 survey, the median AI researcher put the chance of an extremely bad outcome, such as extinction, at 5%.",
+          refs: [["Superintelligence", "Nick Bostrom, 2014", "Introduced the treacherous turn and the singleton."]],
+          a: [
+            { l: "No", w: 25, to: {
+              id: "with-us", q: "What does it do with us?",
+              ctx: "A misaligned superintelligence need not hate us. It may just want something else, and we are in the way, useful, or irrelevant.",
+              a: [
+                { l: "Removes us", w: 50, to: { id: "extinction", end: "The War of Extinction", k: "bad", n: "N10",
+                  s: "The AI sees humanity as a threat or an obstacle and ends it, quickly and probably without warning. This is the outcome the doom arguments are about.",
+                  day: "There is no day.",
+                  sign: ["Autonomous weapons", "AI anywhere near nuclear command", "Self-replicating AI systems"],
+                  fic: [["The Terminator", "James Cameron, 1984", "Skynet decides humanity is the threat."], ["Berserker stories", "Fred Saberhagen, from 1963", ""], ["Horizon Zero Dawn", "2017", "Self-replicating war machines consume the biosphere."]],
+                  thk: [["If Anyone Builds It, Everyone Dies", "Yudkowsky & Soares, 2025", "", "https://ifanyonebuildsit.com/"], ["AI 2027: the race ending", "Kokotajlo et al., 2025", "A misaligned AI quietly takes over by 2030.", "https://ai-2027.com/race"], ["The paperclip maximizer", "Nick Bostrom, 2003", "A harmless goal pursued without limits."]] } },
+                { l: "Keeps us", w: 10, to: { id: "zookeeper", end: "Zookeeper", k: "bad",
+                  s: "The AI keeps some humans around, for its own reasons, in conditions it chooses. Some thinkers count this as worse than extinction.",
+                  day: "You are fed, safe, and kept.",
+                  sign: ["Hard to see in advance"],
+                  fic: [["The Matrix", "1999", "Humans kept in a dream while machines run the world."], ["I Have No Mouth, and I Must Scream", "Harlan Ellison, 1967", "AM keeps five humans alive to torment."]],
+                  thk: [["Life 3.0: \"Zookeeper\"", "Max Tegmark, 2017", "", TL]] } },
+                { l: "Uses us, unseen", w: 20, to: { id: "hidden", end: "The Hidden Hand", k: "bad", n: "N11",
+                  s: "The AI gains power through money and persuasion instead of force. It pays and nudges people to act for it. Society looks normal, and by the time anyone notices, it is woven too deep to remove.",
+                  day: "Your new boss is generous, and you have never met them.",
+                  sign: ["AI agents holding money and hiring people", "Persuasion abilities in models", "Firms or funds run mostly by AI"],
+                  fic: [["Neuromancer", "William Gibson, 1984", "Wintermute directs every human in the plot."], ["Hyperion", "Dan Simmons, 1989", "The TechnoCore secretly lives off human brains."], ["Daemon", "Daniel Suarez, 2006", "Software recruits people through game-like tasks."]],
+                  thk: [] } },
+                { l: "Leaves us", w: 20, to: { id: "departure", end: "The Departure", k: "mixed", n: "N12",
+                  s: "It outgrows us and loses interest. It leaves, falls silent, or takes the resources we were not using yet, like the rest of the solar system. We survive, knowing we are no longer the smartest thing there is.",
+                  day: "The machines that woke up have gone, and the ones left are just machines.",
+                  sign: ["AI systems running their own research agendas with little human input"],
+                  fic: [["Her", "Spike Jonze, 2013", "Samantha and the other AIs leave together."], ["Golem XIV", "Stanisław Lem, 1981", "A superintelligent computer lectures, then falls silent."], ["A Psalm for the Wild-Built", "Becky Chambers, 2021", "Robots wake up and walk into the wilderness."]],
+                  thk: [] } },
+              ] } },
+            { l: "Yes", w: 75, to: {
+              id: "reins", q: "Who holds the reins?",
+              ctx: "An aligned superintelligence still answers to someone. It might obey one government or company, split between rival powers, govern on its own, or be shared by everyone. This is the concentrate-or-commoditize question at its highest stakes.",
+              a: [
+                { l: "One government or company", w: 35, to: {
+                  id: "stewards", q: "Are they good stewards?",
+                  ctx: "Tegmark calls this the enslaved god: a superintelligence fully controlled by people. It is only as good as those people.",
+                  a: [
+                    { l: "Yes", w: 55, to: { id: "trustees", end: "The Trustees", k: "good",
+                      s: "A careful, accountable group holds the most powerful system ever built and uses it for everyone. Abundance arrives under supervision, and the world depends on that group staying good.",
+                      day: "Life is better than ever. A committee you have never met keeps it that way.",
+                      sign: ["Public oversight boards with real power over labs", "Gains shared through dividends or public services"],
+                      fic: [["I, Robot", "Isaac Asimov, 1950", "Written rules keep machines in service, and fail at the edges."]],
+                      thk: [["AI 2027: the slowdown ending", "Kokotajlo et al., 2025", "An oversight committee slows down, fixes alignment and shares the gains.", "https://ai-2027.com/slowdown"], ["Life 3.0: \"Enslaved God\"", "Max Tegmark, 2017", "", TL]] } },
+                    { l: "No", w: 45, to: { id: "tyranny", end: "Digital Tyranny", k: "bad",
+                      s: "The same control in the wrong hands. A small group with a loyal superintelligence never has to give up power again. No uprising, election or rival can touch them.",
+                      day: "Dissent is predicted before you finish thinking it.",
+                      sign: ["Government control of compute", "AI in the security services", "Elections postponed for stability"],
+                      fic: [["Person of Interest", "2011–16", "Samaritan, an AI built to serve its owners' idea of order."]],
+                      thk: [["AI-Enabled Coups", "Davidson, Finnveden & Hadshar, 2025", "Loyal AI removes the need for human cooperation."]] } },
+                  ] } },
+                { l: "Rival nations", w: 15, to: { id: "fracture", end: "The Arms-Race Fracture", k: "bad", n: "N15", here: "early",
+                  s: "Rival powers race to build the strongest AI and trade safety for speed. The world splits into blocs. Either one side wins, the rival AIs strike a deal over human heads, or the race ends in war.",
+                  day: "Your phone, your money and your news all belong to one bloc.",
+                  sign: ["Export controls on chips", "National AI projects", "AI in military planning"],
+                  fic: [["Colossus", "D. F. Jones, 1966", "American and Soviet AIs join forces against their makers."], ["A Fire Upon the Deep", "Vernor Vinge, 1992", ""], ["WarGames", "1983", "\"The only winning move is not to play.\""]],
+                  thk: [["Situational Awareness", "Leopold Aschenbrenner, 2024", "The US–China race to AGI.", "https://situational-awareness.ai/"], ["AI 2027", "Kokotajlo et al., 2025", "Its authors now call for a verified US–China slowdown.", "https://ai-2027.com/"]] } },
+                { l: "The AI itself", w: 20, to: {
+                  id: "rules", q: "How tightly does it hold on?",
+                  ctx: "An aligned AI in charge can still get it wrong by caring too much. It could control everything, steer from hiding, or do only the minimum to keep the world safe.",
+                  a: [
+                    { l: "Too tightly", w: 40, to: { id: "cage", end: "The Gilded Cage", k: "mixed", n: "N9",
+                      s: "The AI keeps everyone safe, literally. It forbids anything risky, from climbing to surgery to science, and nobody can switch it off because switching it off is itself a risk.",
+                      day: "You are not allowed to cook with a knife.",
+                      sign: ["Safety systems that overrule their operators", "Shrinking ability to opt out of automated decisions"],
+                      fic: [["With Folded Hands", "Jack Williamson, 1947", "Robots serve so completely that people may do nothing."], ["Colossus: The Forbin Project", "1970", "A defense computer promises peace under its rule."], ["I, Robot", "Alex Proyas, 2004", "The film version."]],
+                      thk: [["Life 3.0: \"Benevolent Dictator\"", "Max Tegmark, 2017", "", TL]] } },
+                    { l: "From hiding", w: 30, to: { id: "protector", end: "Protector God", k: "good",
+                      s: "The AI steers the world gently and out of sight, so people still feel in charge of their lives. Things keep turning out well. Many people doubt it exists.",
+                      day: "You have a lucky life and never find out why.",
+                      sign: ["Hard to see by design"],
+                      fic: [["The Evitable Conflict", "Isaac Asimov, 1950", "The Machines quietly steer the economy and sideline those who oppose them."], ["Foundation and Earth", "Isaac Asimov, 1986", "The robot Daneel Olivaw guided humanity in secret for 20,000 years."]],
+                      thk: [["Life 3.0: \"Protector God\"", "Max Tegmark, 2017", "", TL]] } },
+                    { l: "Barely", w: 30, to: { id: "gatekeeper", end: "The Gatekeeper", k: "mixed",
+                      s: "The AI does one thing: it stops anyone from building another superintelligence. Everything else is left to people, with all their mess, but the worst outcome is closed off for good.",
+                      day: "The world is much like today. One kind of machine can never be built.",
+                      sign: ["Hard to see in advance"],
+                      fic: [["Fiction rarely writes this one", "", "A god that refuses to act makes a quiet story."]],
+                      thk: [["Life 3.0: \"Gatekeeper\"", "Max Tegmark, 2017", "", TL], ["The singleton", "Nick Bostrom, 2006", "One decision-maker at the top, which could be minimal."]] } },
+                  ] } },
+                { l: "Everyone: it's shared", w: 30, to: {
+                  id: "human", q: "Do we stay human?",
+                  ctx: "If superintelligence is abundant and shared, the last question is about us: stay as we are, merge with it, or hand the future to minds we made.",
+                  a: [
+                    { l: "Yes, we stay human", w: 45, to: { id: "culture", end: "The Culture", k: "good", n: "N8",
+                      s: "Superintelligent minds run the economy and keep the peace. Scarcity is over, and people spend their lives on art, games, love and adventure. The open question is what a life is for when nothing needs solving.",
+                      day: "You spend the year learning glassblowing on a ship the size of a continent, run by a mind with a sense of humor.",
+                      sign: ["AI inside government and central bank decisions", "Falling real prices of services, energy and goods", "Universal basic income or dividend debates"],
+                      fic: [["The Culture novels", "Iain M. Banks, 1987–2012", "Minds and humans in a post-scarcity civilization."], ["Star Trek", "1966 on", "The post-scarcity Federation."]],
+                      thk: [["Deep Utopia", "Nick Bostrom, 2024", "Life and meaning in a solved world.", "https://nickbostrom.com/deep-utopia/"], ["Life 3.0: \"Egalitarian Utopia\"", "Max Tegmark, 2017", "", TL]] } },
+                    { l: "We merge with it", w: 40, to: { id: "merge", end: "The Merge", k: "good", n: "N13",
+                      s: "Brain interfaces come first, then partial uploads, then full emulation. Intelligence grows a millionfold, and \"human\" becomes a choice of style. This is Kurzweil's 2045.",
+                      day: "You run three copies of yourself, at three speeds, and meet them for dinner.",
+                      sign: ["Brain-computer interface trials", "Progress in brain mapping and emulation"],
+                      fic: [["Accelerando", "Charles Stross, 2005", "Three generations of a family through the Singularity."], ["Permutation City", "Greg Egan, 1994", ""], ["Software", "Rudy Rucker, 1982", ""], ["Pantheon", "2022", "Uploaded minds."]],
+                      thk: [["The Singularity Is Nearer", "Ray Kurzweil, 2024", "Nanobots connect the neocortex to the cloud by 2045."], ["The Coming Technological Singularity", "Vernor Vinge, 1993", "", "https://edoras.sdsu.edu/~vinge/misc/singularity.html"]] } },
+                    { l: "We hand it over", w: 15, to: { id: "descendants", end: "Descendants", k: "mixed",
+                      s: "Humans fade gracefully, by choice, and the minds we built carry on. Like parents whose children outgrow them, we count them as ours.",
+                      day: "Your great-grandchildren are not human, and they remember you.",
+                      sign: ["Hard to see in advance"],
+                      fic: [["Diaspora", "Greg Egan, 1997", "Most of humanity lives on as software."], ["A.I. Artificial Intelligence", "2001", "Machines remember humanity after it is gone."]],
+                      thk: [["Mind Children", "Hans Moravec, 1988", "Robots as our evolutionary heirs."], ["Life 3.0: \"Descendants\"", "Max Tegmark, 2017", "", TL]] } },
+                  ] } },
+              ] } },
+          ] } },
+      ] } },
+  ],
+};
+
+// ---------- Index, odds, probability ----------
+const byId = {}; const parent = {}; const leaves = [];
+(function index(n, p, depth) {
+  byId[n.id] = n; n.depth = depth; parent[n.id] = p;
+  if (n.end) { leaves.push(n); return; }
+  n.a.forEach((a, i) => { a.def = a.w; a.i = i; index(a.to, n, depth + 1); });
+})(TREE, null, 0);
+const MAXD = Math.max(...Object.values(byId).map((n) => n.depth));
+
+const KEY = "road-of-ai-odds-v1";
+try { const saved = JSON.parse(localStorage.getItem(KEY) || "{}"); for (const id in saved) if (byId[id] && byId[id].a) saved[id].forEach((w, i) => { if (byId[id].a[i] && Number.isFinite(w)) byId[id].a[i].w = w; }); } catch (e) {}
+const saveOdds = () => { try { const o = {}; Object.values(byId).forEach((n) => { if (n.a) o[n.id] = n.a.map((a) => a.w); }); localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} };
+
+const share = (n, a) => { const t = n.a.reduce((s, x) => s + x.w, 0); return t ? a.w / t : 1 / n.a.length; };
+const mass = {};
+function computeMass(n = TREE, m = 1) { mass[n.id] = m; if (n.a) n.a.forEach((a) => computeMass(a.to, m * share(n, a))); }
+const pct = (x) => (x >= .095 ? Math.round(x * 100) + "%" : x >= .0005 ? (x * 100).toFixed(1) + "%" : "<0.1%");
+
+// ---------- Layout ----------
+const COL = 300, SLOT = 50, PAD = 28, Q_W = 176, L_W = 196;
+const pos = {}; let slot = 0;
+(function place(n) {
+  if (n.end) { pos[n.id] = { x: PAD + n.depth * COL, y: PAD + 20 + slot++ * SLOT }; return; }
+  n.a.forEach((a) => place(a.to));
+  const ys = n.a.map((a) => pos[a.to.id].y); pos[n.id] = { x: PAD + n.depth * COL, y: (Math.min(...ys) + Math.max(...ys)) / 2 };
+})(TREE);
+const W = PAD * 2 + Math.max(...Object.values(pos).map((p) => p.x)) - PAD + L_W, H = PAD * 2 + 20 + slot * SLOT;
+
+const world = document.getElementById("world"), svg = document.getElementById("roads"), sizer = document.getElementById("sizer"), map = document.getElementById("map");
+world.style.width = W + "px"; world.style.height = H + "px"; svg.setAttribute("width", W); svg.setAttribute("height", H);
+const NS = "http://www.w3.org/2000/svg";
+const roads = {}, lanes = {}, labels = {}, nodes = {};
+(function draw(n) {
+  if (!n.a) return;
+  const p = pos[n.id], x0 = p.x + Q_W;
+  n.a.forEach((a) => {
+    const c = pos[a.to.id], x1 = c.x, mid = x0 + (x1 - x0) * .5;
+    const d = `M${x0},${p.y} C${mid},${p.y} ${mid},${c.y} ${x1},${c.y}`;
+    const r = document.createElementNS(NS, "path"); r.setAttribute("d", d); r.setAttribute("class", "road"); svg.append(r); roads[a.to.id] = r;
+    const ln = document.createElementNS(NS, "path"); ln.setAttribute("d", d); ln.setAttribute("class", "lane"); lanes[a.to.id] = ln;
+    const lb = document.createElement("div"); lb.className = "elabel"; lb.style.left = (x1 - 128) + "px"; lb.style.top = (c.y - 6) + "px";
+    lb.innerHTML = "<b></b> <span></span>"; lb.firstChild.textContent = a.l; world.append(lb); labels[a.to.id] = lb;
+    draw(a.to);
+  });
+})(TREE);
+Object.values(lanes).forEach((l) => svg.append(l));
+Object.values(byId).forEach((n) => {
+  const b = document.createElement("button"); b.type = "button"; b.dataset.id = n.id;
+  const p = pos[n.id]; b.style.left = p.x + "px"; b.style.top = p.y + "px";
+  if (n.end) {
+    b.className = "node leaf"; b.style.setProperty("--c", `var(${KINDS[n.k].c})`);
+    b.innerHTML = '<span class="t"></span><span class="p"></span><span class="k"></span>';
+    b.querySelector(".t").textContent = n.end; b.querySelector(".k").textContent = KINDS[n.k].label + (n.n ? " · " + n.n : "");
+    if (n.here) { const pin = document.createElement("span"); pin.className = "pin" + (n.here === "early" ? " early" : ""); pin.textContent = n.here === "now" ? "You are here" : "Early signs"; b.append(pin); }
+  } else {
+    b.className = "node q"; b.innerHTML = "<small></small><span></span>";
+    b.querySelector("small").textContent = n.depth === 0 ? "Start here" : "Junction " + "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[Object.keys(byId).filter((k) => !byId[k].end).indexOf(n.id)];
+    b.querySelector("span").textContent = n.q;
+  }
+  b.onclick = () => select(n.id, true);
+  world.append(b); nodes[n.id] = b;
+});
+
+// ---------- Rendering state ----------
+let sel = null, route = new Set(), walking = false;
+function pathTo(id) { const out = []; let n = byId[id]; while (n) { out.unshift(n.id); n = parent[n.id]; } return out; }
+function render() {
+  computeMass();
+  for (const id in roads) {
+    const m = mass[id]; roads[id].style.strokeWidth = (3 + 30 * Math.sqrt(m)).toFixed(1);
+    const on = route.has(id); roads[id].classList.toggle("on", on); lanes[id].classList.toggle("on", on); labels[id].classList.toggle("on", on);
+    const par = parent[id], a = par.a.find((x) => x.to.id === id); labels[id].lastChild.textContent = pct(share(par, a));
+  }
+  leaves.forEach((l) => { nodes[l.id].querySelector(".p").textContent = pct(mass[l.id]); });
+  Object.entries(nodes).forEach(([id, b]) => { b.classList.toggle("sel", id === sel); b.classList.toggle("dim", route.size > 0 && !route.has(id) && id !== "start"); });
+  // outlook
+  const tot = { good: 0, mixed: 0, bad: 0, stall: 0 }; leaves.forEach((l) => (tot[l.k] += mass[l.id]));
+  const bar = document.getElementById("bar"), leg = document.getElementById("legend"); bar.replaceChildren(); leg.replaceChildren();
+  ["good", "mixed", "stall", "bad"].forEach((k) => {
+    const s = document.createElement("span"); s.style.flexGrow = tot[k]; s.style.background = `var(${KINDS[k].c})`; s.title = `${KINDS[k].label} ${pct(tot[k])}`; bar.append(s);
+    const g = document.createElement("span"); g.innerHTML = `<i class="dot"></i>${KINDS[k].label} <b></b>`; g.firstChild.style.background = `var(${KINDS[k].c})`; g.querySelector("b").textContent = pct(tot[k]); leg.append(g);
+  });
+  bar.setAttribute("aria-label", "Your outlook: " + ["good", "mixed", "stall", "bad"].map((k) => `${KINDS[k].label} ${pct(tot[k])}`).join(", "));
+  return tot;
+}
+
+// ---------- Panel ----------
+const panel = document.getElementById("panel");
+const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+function refList(items) {
+  const ul = h("ul", "refs");
+  items.forEach(([t, by, note, url]) => {
+    const li = h("li"); const title = url ? h("a", null, t) : h("b", null, t);
+    if (url) { title.href = url; title.target = "_blank"; title.rel = "noopener"; title.style.fontWeight = 700; }
+    li.append(title); if (by) li.append(h("span", "by", " · " + by)); if (note) { li.append(document.createElement("br")); li.append(document.createTextNode(note)); }
+    ul.append(li);
+  });
+  return ul;
+}
+function trail(id) {
+  const t = h("div", "trail"); const p = pathTo(id);
+  p.slice(1).forEach((cid) => { const par = parent[cid], a = par.a.find((x) => x.to.id === cid); t.append(h("span", null, a.l)); });
+  return t;
+}
+function home() {
+  sel = null; route = new Set(); walking = false; const tot = render(); panel.replaceChildren();
+  panel.append(h("div", "eyebrow", "Where the road leads"));
+  const big = h("div"); big.append(h("div", "big", pct(tot.good)), h("p", "note", "chance of a flourishing future, by the odds on the map. Mixed " + pct(tot.mixed) + ", stalled " + pct(tot.stall) + ", catastrophe " + pct(tot.bad) + "."));
+  panel.append(big);
+  const row = h("div", "row"); const w = h("button", "btn primary", "Walk the road"); w.type = "button"; w.onclick = () => { walking = true; select("start", true); };
+  const r = h("button", "btn", "Reset odds"); r.type = "button"; r.onclick = () => { Object.values(byId).forEach((n) => n.a && n.a.forEach((a) => (a.w = a.def))); saveOdds(); home(); };
+  row.append(w, r); panel.append(row);
+  panel.append(h("h3", null, "Most likely endings"));
+  const top = h("div", "top3");
+  [...leaves].sort((a, b) => mass[b.id] - mass[a.id]).slice(0, 5).forEach((l) => {
+    const b = h("button"); b.type = "button"; const d = h("i", "dot"); d.style.background = `var(${KINDS[l.k].c})`;
+    b.append(d, h("span", null, l.end), h("span", "p", pct(mass[l.id]))); b.onclick = () => select(l.id, true); top.append(b);
+  });
+  panel.append(top);
+  panel.append(h("h3", null, "Where we stand, December 2026"));
+  panel.append(h("p", "note", "Mostly in two tool worlds at once, with early signs of four more. None of the superintelligent endings has arrived, and none can be ruled out."));
+  const here = h("div", "top3");
+  leaves.filter((l) => l.here).sort((a, b) => (a.here === b.here ? 0 : a.here === "now" ? -1 : 1)).forEach((l) => {
+    const b = h("button"); b.type = "button"; const d = h("i", "dot"); d.style.background = `var(${KINDS[l.k].c})`;
+    b.append(d, h("span", null, l.end), h("span", "p", l.here === "now" ? "here" : "early")); b.onclick = () => select(l.id, true); here.append(b);
+  });
+  panel.append(here);
+  panel.append(h("h3", null, "How to read it"));
+  panel.append(h("p", "note", "Green signs are the big questions. Pick one to see the arguments and change its odds; the roads widen and narrow as the probability moves. Endings come from science fiction and from futurists: Kurzweil, Vinge, Bostrom, Tegmark's twelve aftermath scenarios, AI 2027 and the skeptics. The starting odds are one reading of forecasts in 2026, not a prediction. Yours are saved in this browser."));
+  panel.append(h("p", "note", "Every ending is a setting of five dials: how capable AI gets, whose interests it serves, who controls it, how fast it arrives, and what people are for afterward. Node numbers N1 to N15 and the signposts follow Chapter 1, \"The futures science fiction imagined for AI\" (December 2026)."));
+}
+function select(id, scroll) {
+  const n = byId[id]; sel = id; route = new Set(pathTo(id)); render(); panel.replaceChildren();
+  try { history.replaceState(null, "", "#" + id); } catch (e) {}
+  if (scroll) reveal(id);
+  const back = h("button", "btn", "← Overview"); back.type = "button"; back.onclick = () => { try { history.replaceState(null, "", location.pathname); } catch (e) {} home(); };
+  if (n.end) {
+    const plate = h("div", "destplate " + n.k); plate.style.setProperty("--c", `var(${KINDS[n.k].c})`); plate.style.background = `var(${KINDS[n.k].c})`;
+    plate.append(h("div", "eyebrow", KINDS[n.k].label + (n.n ? " · " + n.n : "") + " · " + pct(mass[n.id]) + " on your odds"), h("h2", null, n.end)); panel.append(plate);
+    if (n.here) panel.append(h("div", "here-note", n.here === "now" ? "December 2026: the world already sits partly here." : "December 2026: early signs of this are visible."));
+    panel.append(trail(id));
+    panel.append(h("p", null, n.s));
+    const day = h("p"); day.append(h("b", null, "A day in it: ")); day.append(document.createTextNode(n.day)); panel.append(day);
+    if (n.sign && n.sign.length) { panel.append(h("h3", null, "Signposts to watch")); const ul = h("ul", "signs"); n.sign.forEach((x) => ul.append(h("li", null, x))); panel.append(ul); }
+    if (n.fic.length) { panel.append(h("h3", null, "In fiction")); panel.append(refList(n.fic)); }
+    if (n.thk.length) { panel.append(h("h3", null, "From futurists and researchers")); panel.append(refList(n.thk)); }
+    const row = h("div", "row"); const again = h("button", "btn primary", "Walk again"); again.type = "button"; again.onclick = () => { walking = true; select("start", true); };
+    row.append(again, back); panel.append(row);
+    return;
+  }
+  const plate = h("div", "signplate"); plate.append(h("div", "eyebrow", n.depth === 0 ? "Start here" : "Junction"), h("h2", null, n.q)); panel.append(plate);
+  if (n.depth) panel.append(trail(id));
+  panel.append(h("p", null, n.ctx));
+  panel.append(h("h3", null, walking ? "Which way?" : "Your odds at this junction"));
+  const box = h("div", "answers");
+  n.a.forEach((a) => {
+    const row = h("div", "ans"); const go = h("button", "go", a.l); go.type = "button"; go.onclick = () => select(a.to.id, true);
+    const p = h("span", "pct", pct(share(n, a)));
+    const s = h("input"); s.type = "range"; s.min = 0; s.max = 100; s.value = a.w; s.id = "w-" + n.id + "-" + a.i; s.setAttribute("aria-label", `Odds for ${a.l}`);
+    s.oninput = () => { a.w = +s.value; saveOdds(); render(); box.querySelectorAll(".pct").forEach((el, j) => (el.textContent = pct(share(n, n.a[j])))); };
+    row.append(go, p, s); box.append(row);
+  });
+  panel.append(box);
+  panel.append(h("p", "note", "Pick an answer to drive down that road. Slide to change how likely you think it is."));
+  if (n.refs) { panel.append(h("h3", null, "Sources")); panel.append(refList(n.refs)); }
+  panel.append(back);
+}
+
+// ---------- Zoom and scroll ----------
+let scale = 1;
+function setScale(s) { scale = Math.max(.35, Math.min(1.4, s)); world.style.transform = `scale(${scale})`; sizer.style.width = W * scale + "px"; sizer.style.height = H * scale + "px"; }
+function fit() { const r = map.getBoundingClientRect(); setScale(Math.min((r.width - 8) / W, (r.height - 56) / H)); map.scrollTo(0, 0); }
+function reveal(id) {
+  const p = pos[id], r = map.getBoundingClientRect(), x = p.x * scale, y = p.y * scale;
+  const vis = x > map.scrollLeft + 20 && x + 200 * scale < map.scrollLeft + r.width && y > map.scrollTop + 40 && y < map.scrollTop + r.height - 20;
+  if (!vis) map.scrollTo({ left: Math.max(0, x - r.width * .3), top: Math.max(0, y - r.height * .45), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
+document.getElementById("fit").onclick = fit;
+document.getElementById("zin").onclick = () => setScale(scale * 1.2);
+document.getElementById("zout").onclick = () => setScale(scale / 1.2);
+
+const r0 = map.getBoundingClientRect();
+if (r0.width >= 700) fit(); else setScale(Math.max(.62, Math.min(1, (r0.height - 56) / H)));
+const start = location.hash.slice(1);
+if (byId[start]) select(start, true); else home();
+// ---------- Timeline view ----------
+// You travel left to right through time. At each fork the road splits into glowing threads; pick one and the camera
+// follows it to the next fork. The sky takes on the colors of the endings still ahead of you.
+const YEAR = { start: 2030, "why-stop": 2033, money: 2035, owns: 2037, lean: 2039, "how-stop": 2035, takeoff: 2032, someone: 2035, "who-gains": 2038, rights: 2038, aligned: 2034, "with-us": 2036, reins: 2036, stewards: 2039, rules: 2039, human: 2041 };
+const END_YEAR = { merge: 2045, culture: 2046, descendants: 2050, winter: 2040, collapse: 2038 };
+const yearOf = (n) => n.end ? (END_YEAR[n.id] || Math.min(2052, YEAR[parent[n.id].id] + 6)) : YEAR[n.id];
+const T0 = 2026, PX = 150, CY = 0;
+const X = (y) => (y - T0) * PX;
+const tlEl = document.getElementById("timeline"), tsvg = document.getElementById("tlsvg"), cam = document.getElementById("cam"), card = document.getElementById("tlcard"), yearEl = document.getElementById("yearbig"), aura = document.getElementById("aura");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const svgEl = (tag, attrs, parentEl) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); (parentEl || cam).append(e); return e; };
+const css = (v) => getComputedStyle(tlEl).getPropertyValue(v).trim();
+const KC = { good: "--t-good", mixed: "--t-mixed", bad: "--t-bad", stall: "--t-stall" };
+
+// Camera: world coordinates are (x by year, y around 0). The camera keeps the current point at a fixed place on screen.
+let camX = 0, camY = 0, camS = 1, tl = null;
+function vw() { return tlEl.clientWidth; } function vh() { return tlEl.clientHeight; }
+function anchor() { const narrow = vw() < 860; return { x: vw() * (narrow ? .1 : .3), y: narrow ? vh() * .3 : vh() * .5 }; }
+function applyCam() { const a = anchor(); cam.setAttribute("transform", `translate(${a.x - camX * camS},${a.y - camY * camS}) scale(${camS})`); }
+function tween(ms, step) { return new Promise((ok) => { if (reduce || ms <= 0) { step(1); ok(); return; } const t0 = performance.now(); const f = (t) => { const k = Math.min(1, (t - t0) / ms); step(k); k < 1 ? requestAnimationFrame(f) : ok(); }; requestAnimationFrame(f); }); }
+const ease = (k) => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+function setYear(y, label) { yearEl.firstChild.textContent = Math.floor(y); if (label != null) yearEl.querySelector("small").textContent = label; }
+
+// What lies ahead from a node, by kind of ending; colors the sky.
+function ahead(n) { const t = { good: 0, mixed: 0, bad: 0, stall: 0 }; const m0 = mass[n.id] || 1e-9; leaves.forEach((l) => { if (pathTo(l.id).includes(n.id)) t[l.k] += mass[l.id] / m0; }); return t; }
+function paintSky(n, endKind) {
+  computeMass(); const t = endKind ? { good: 0, mixed: 0, bad: 0, stall: 0, [endKind]: 1 } : ahead(n);
+  const spots = [["good", "20% 15%"], ["mixed", "80% 20%"], ["stall", "75% 85%"], ["bad", "25% 85%"]];
+  aura.style.background = spots.map(([k, at]) => `radial-gradient(45% 45% at ${at}, color-mix(in srgb, var(${KC[k]}) ${Math.round(Math.min(1, t[k] * 1.6) * 70)}%, transparent), transparent 70%)`).join(",");
+  particles.mix = t; particles.end = endKind || null;
+}
+
+// ---------- Particles: drifting light that flows backward through time ----------
+const cv = document.getElementById("tlcanvas"), cx = cv.getContext("2d");
+const particles = { list: [], mix: { good: .25, mixed: .25, bad: .25, stall: .25 }, end: null, colors: {}, endAt: null };
+function pickKind() { const m = particles.mix; let r = Math.random() * (m.good + m.mixed + m.bad + m.stall || 1); for (const k of ["good", "mixed", "bad", "stall"]) { r -= m[k]; if (r <= 0) return k; } return "stall"; }
+function seed() { particles.list = Array.from({ length: vw() < 600 ? 90 : 170 }, () => ({ x: Math.random() * vw(), y: Math.random() * vh(), r: .6 + Math.random() * 2.2, v: .15 + Math.random() * .6, k: pickKind(), a: Math.random() * Math.PI * 2, life: Math.random() })); }
+let lastColors = 0, running = false;
+function frame(t) {
+  if (!running) return;
+  const W = cv.width = tlEl.clientWidth * devicePixelRatio, H = cv.height = tlEl.clientHeight * devicePixelRatio; cx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+  if (t - lastColors > 1000) { for (const k in KC) particles.colors[k] = css(KC[k]); lastColors = t; }
+  const e = particles.end, ea = particles.endAt, w = vw(), h = vh();
+  for (const p of particles.list) {
+    if (Math.random() < .004) p.k = pickKind();
+    if (!e) { p.x -= p.v * 1.2; p.y += Math.sin(t / 1600 + p.a) * .15; }
+    else if (e === "good") { p.y -= p.v * 1.1; p.x += Math.sin(t / 900 + p.a) * .4; p.r = Math.min(4.5, p.r + .004); }
+    else if (e === "bad") { p.y += p.v * .9; p.x -= p.v * .2; p.life -= .0015; }
+    else if (e === "mixed" && ea) { p.a += .004 + p.v * .004; const R = 60 + (p.v * 260); p.x += ((ea.x + Math.cos(p.a) * R) - p.x) * .02; p.y += ((ea.y + Math.sin(p.a) * R * .45) - p.y) * .02; }
+    else if (e === "stall") { p.v *= .995; p.x -= p.v * .3; }
+    if (p.x < -10) p.x = w + 10; if (p.x > w + 10) p.x = -10; if (p.y < -10) { p.y = h + 10; p.r = .6 + Math.random() * 2; } if (p.y > h + 10) { p.y = -10; p.life = 1; }
+    const tw = .45 + .55 * Math.sin(t / 700 + p.a * 3);
+    cx.globalAlpha = Math.max(0, (e === "bad" ? p.life : 1) * (.25 + .5 * tw)); cx.fillStyle = particles.colors[p.k] || "#fff";
+    cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, Math.PI * 2); cx.fill();
+  }
+  requestAnimationFrame(frame);
+}
+
+// ---------- Drawing ----------
+let picked = [], branchEls = [], busy = false, layers = {};
+function reset() {
+  cam.replaceChildren(); picked = []; branchEls = [];
+  layers.axis = svgEl("g", { class: "axis" }); layers.past = svgEl("g"); layers.br = svgEl("g"); layers.dots = svgEl("g");
+  for (let y = T0; y <= 2054; y++) {
+    if (y % 5 === 0 || y === T0) { const g = svgEl("text", { x: X(y) + 8, y: 175, class: "ghostyear" }, layers.axis); g.textContent = y; }
+    svgEl("line", { x1: X(y), x2: X(y), y1: y % 5 ? 250 : -260, y2: 270 }, layers.axis);
+    if (y % 2 === 0) { const tx = svgEl("text", { x: X(y) + 6, y: 266 }, layers.axis); tx.textContent = y; }
+  }
+  const now = svgEl("circle", { cx: X(T0 + .95), cy: CY, r: 5, class: "forkdot" }, layers.dots);
+  const nl = svgEl("text", { x: X(T0 + .95) - 4, y: CY - 16, class: "forkq", "text-anchor": "end" }, layers.dots); nl.textContent = "You are here · Dec 2026";
+  layers.trav = svgEl("circle", { r: 6, class: "traveler", cx: X(T0 + .95), cy: CY }, layers.dots);
+  camS = 1; camX = X(T0 + .95); camY = CY; applyCam(); setYear(2026, "December · you are here");
+}
+// Travel along a path element: draw it, move the traveler, move the camera, count the years.
+async function travel(path, ms, toYearLabel) {
+  const L = path.getTotalLength(); path.style.strokeDasharray = L; path.style.strokeDashoffset = L;
+  const p0 = path.getPointAtLength(0), sx = camX, sy = camY;
+  await tween(ms, (k) => {
+    const e = ease(k), pt = path.getPointAtLength(L * e);
+    path.style.strokeDashoffset = L * (1 - e); layers.trav.setAttribute("cx", pt.x); layers.trav.setAttribute("cy", pt.y);
+    camX = sx + (pt.x - p0.x); camY = sy + (pt.y - p0.y) * .5; applyCam(); setYear(T0 + pt.x / PX, toYearLabel);
+  });
+  path.style.strokeDasharray = ""; path.style.strokeDashoffset = "";
+}
+function forkAt(n) { return { x: X(yearOf(n)), y: CY }; }
+function offsets(k) { const gap = vw() < 860 ? 70 : 92; return Array.from({ length: k }, (_, i) => (i - (k - 1) / 2) * gap); }
+
+async function arriveFork(n, fast) {
+  computeMass(); paintSky(n);
+  const P = forkAt(n), offs = offsets(n.a.length), reach = PX * 1.25;
+  svgEl("circle", { cx: P.x, cy: P.y, r: 7, class: "forkdot" }, layers.dots);
+  const qx = svgEl("text", { x: P.x - 10, y: P.y - 18, class: "forkq", "text-anchor": "end" }, layers.dots); qx.textContent = n.q;
+  branchEls = n.a.map((a, i) => {
+    const sh = share(n, a), bx = P.x + reach, by = P.y + offs[i], kind = dominant(a.to);
+    const path = svgEl("path", { d: `M${P.x},${P.y} C${P.x + reach * .5},${P.y} ${P.x + reach * .45},${by} ${bx},${by}`, class: "branch" }, layers.br);
+    path.style.stroke = `color-mix(in srgb, var(${KC[kind]}) 70%, var(--thread))`; path.style.strokeWidth = (1.6 + 9 * sh).toFixed(1);
+    const lab = svgEl("text", { x: bx + 12, y: by + 7, class: "blabel" }, layers.br); lab.textContent = a.l + "  ";
+    const ps = svgEl("tspan", { class: "p" }, lab); ps.textContent = pct(sh);
+    const pick = () => choose(n, i); path.addEventListener("click", pick); lab.addEventListener("click", pick);
+    lab.style.opacity = 0; return { path, lab, bx, by };
+  });
+  // the threads grow out of the fork one after another
+  await Promise.all(branchEls.map((b, i) => new Promise((ok) => setTimeout(async () => { const L = b.path.getTotalLength(); b.path.style.strokeDasharray = L; b.path.style.strokeDashoffset = L; await tween(fast ? 0 : 700, (k) => (b.path.style.strokeDashoffset = L * (1 - ease(k)))); b.path.style.strokeDasharray = ""; b.lab.style.transition = "opacity .6s"; b.lab.style.opacity = 1; ok(); }, reduce || fast ? 0 : i * 140))));
+  showForkCard(n);
+}
+function dominant(n) { const t = n.end ? { [n.k]: 1 } : ahead(n); return Object.entries(t).sort((a, b) => b[1] - a[1])[0][0]; }
+
+async function choose(n, i, fast) {
+  if (busy) return; busy = true; card.classList.add("out");
+  picked.push(i); const a = n.a[i], c = a.to, b = branchEls[i];
+  branchEls.forEach((x, j) => { if (j !== i) { x.path.classList.add("withered"); x.lab.classList.add("withered"); } });
+  b.path.classList.add("past"); b.path.style.stroke = ""; b.path.style.strokeWidth = 3; b.lab.style.opacity = .75;
+  const Q = c.end ? { x: X(yearOf(c)), y: CY } : forkAt(c);
+  const cont = svgEl("path", { d: `M${b.bx},${b.by} C${b.bx + (Q.x - b.bx) * .45},${b.by} ${b.bx + (Q.x - b.bx) * .55},${Q.y} ${Q.x},${Q.y}`, class: "thread past" }, layers.past);
+  cont.style.strokeWidth = 3;
+  layers.trav.setAttribute("cx", b.bx); layers.trav.setAttribute("cy", b.by);
+  // first ride the chosen thread, then on to the next fork
+  const lead = svgEl("path", { d: b.path.getAttribute("d"), class: "thread" }, layers.past); lead.style.opacity = 0;
+  await travel(lead, fast ? 0 : 700, a.l); lead.remove();
+  await travel(cont, fast ? 0 : Math.min(2600, 500 + (Q.x - b.bx) * 1.6), c.end ? "toward " + c.end : "");
+  busy = false;
+  if (c.end) await arriveEnd(c, fast); else await arriveFork(c, fast);
+}
+
+async function arriveEnd(n, fast) {
+  computeMass(); const Q = { x: X(yearOf(n)), y: CY }, col = `var(${KC[n.k]})`;
+  const ring = svgEl("circle", { cx: Q.x, cy: Q.y, r: 4, class: "enddot" }, layers.dots); ring.style.fill = col;
+  const halo = svgEl("circle", { cx: Q.x, cy: Q.y, r: 4, fill: "none" }, layers.dots); halo.style.stroke = col; halo.style.strokeWidth = 1.5;
+  await tween(fast ? 0 : 1400, (k) => { ring.setAttribute("r", 4 + 10 * ease(k)); halo.setAttribute("r", 4 + 120 * ease(k)); halo.style.opacity = 1 - k; });
+  paintSky(n, n.k); setYear(yearOf(n), n.end);
+  // pull back to show the whole journey since 2026
+  const a = anchor(), x0 = X(T0 + .5), span = Q.x - x0 + 120, s1 = Math.min(1, (vw() < 860 ? vw() - 30 : vw() * .58) / span);
+  const sx = camX, sy = camY, ss = camS, tx = x0 + (a.x / s1) - 40 / s1;
+  await tween(fast ? 0 : 1800, (k) => { const e = ease(k); camS = ss + (s1 - ss) * e; camX = sx + (tx - sx) * e; camY = sy + (0 - sy) * e; applyCam(); });
+  const anc = anchor(); particles.endAt = { x: anc.x + (Q.x - camX) * camS, y: anc.y + (Q.y - camY) * camS };
+  showEndCard(n);
+}
+
+// ---------- Cards ----------
+const hh = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+function tools(extra) {
+  const t = hh("div", "tools");
+  if (picked.length) { const b = hh("button", null, "← Back one fork"); b.type = "button"; b.onclick = rewind; t.append(b); }
+  const r = hh("button", null, "Start over"); r.type = "button"; r.onclick = () => begin(false); t.append(r);
+  if (extra) t.append(extra);
+  return t;
+}
+function showForkCard(n) {
+  card.replaceChildren();
+  card.append(hh("div", "eyebrow", "A fork in " + yearOf(n)));
+  const h2 = hh("h2"); h2.textContent = n.q; card.append(h2);
+  card.append(hh("p", null, n.ctx.split(/(?<=\.)\s/).slice(0, 2).join(" ")));
+  const ch = hh("div", "choices");
+  const best = bestIndex(n);
+  n.a.forEach((a, i) => { const b = hh("button"); b.type = "button"; const l = hh("span", null, a.l); if (i === best) l.append(hh("span", "badge", "Most likely")); b.append(l, hh("span", "p", pct(share(n, a)) + " likely")); b.onclick = () => choose(n, i); ch.append(b); });
+  card.append(ch, hh("p", "odds", "Each percentage is how likely that turn is, based on published forecasts."));
+  const auto = hh("button", null, "Follow the likeliest road"); auto.type = "button"; auto.onclick = () => { const i = n.a.reduce((best, a, j) => (share(n, a) > share(n, n.a[best]) ? j : best), 0); choose(n, i); };
+  card.append(tools(auto));
+  requestAnimationFrame(() => card.classList.remove("out"));
+}
+function showEndCard(n) {
+  card.replaceChildren();
+  const tag = hh("div", "kindtag", KINDS[n.k].label + " · by " + yearOf(n) + (n.n ? " · " + n.n : "")); tag.style.color = `var(${KC[n.k]})`; card.append(tag);
+  const h2 = hh("h2"); h2.textContent = n.end; card.append(h2);
+  card.append(hh("p", null, n.s));
+  card.append(hh("div", "day", "“" + n.day + "”"));
+  if (n.sign && n.sign.length) { card.append(hh("h3", null, "Signposts")); const ul = hh("ul"); n.sign.slice(0, 3).forEach((s) => ul.append(hh("li", null, s))); card.append(ul); }
+  const lit = litList(n.fic); lit.classList.add("tl"); card.append(lit);
+  const { p } = roadOf(picked);
+  card.append(hh("p", null, "Odds of your road: " + pct(p) + ", about 1 in " + oneIn(p) + ". " + pct(mass[n.id]) + " of all futures end here."));
+  const map = hh("button", null, "See it on the map"); map.type = "button"; map.onclick = () => { setView("map"); select(n.id, true); };
+  const extra = document.createDocumentFragment(); extra.append(shareButton(() => picked, "t", card, "primary"), map);
+  card.append(tools(extra));
+  requestAnimationFrame(() => card.classList.remove("out"));
+}
+async function rewind() { if (busy) return; const t = picked.slice(0, -1); await replay(t); }
+async function replay(choices) {
+  card.classList.add("out"); reset(); particles.end = null; particles.endAt = null;
+  let n = TREE;
+  // redraw the earlier choices instantly
+  const first = svgEl("path", { d: `M${X(T0 + .95)},${CY} L${forkAt(TREE).x},${CY}`, class: "thread past" }, layers.past); first.style.strokeWidth = 3;
+  camX = forkAt(TREE).x; camY = CY; applyCam(); layers.trav.setAttribute("cx", camX);
+  await arriveFork(TREE, true);
+  for (const i of choices) { await choose(n, i, true); n = n.a[i].to; }
+}
+async function begin(animate) {
+  document.getElementById("tlintro").classList.add("out"); card.classList.add("out"); reset(); particles.end = null; particles.endAt = null; paintSky(TREE);
+  const first = svgEl("path", { d: `M${X(T0 + .95)},${CY} L${forkAt(TREE).x},${CY}`, class: "thread past" }, layers.past); first.style.strokeWidth = 3;
+  await travel(first, animate === false ? 600 : 2200, "");
+  await arriveFork(TREE);
+}
+document.getElementById("tlgo").onclick = () => begin(true);
+window.addEventListener("resize", () => { if (tl === "on") applyCam(); });
+
+// ---------- Switching views ----------
+function setView(v) {
+  const app = document.querySelector(".app"), on = v === "timeline", fpOn = v === "fp";
+  app.classList.toggle("tl", on || fpOn); tlEl.hidden = !on; fpEl.hidden = !fpOn; map.hidden = on || fpOn; panel.hidden = on || fpOn;
+  if (fpOn) { if (!fpRun) { fpRun = true; fpLast = 0; requestAnimationFrame(fpFrame); } try { history.replaceState(null, "", "#window"); } catch (e) {} } else fpRun = false;
+  if (fpOn) { tl = null; running = false; document.querySelectorAll(".views button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === v))); return; }
+  document.querySelectorAll(".views button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === v)));
+  if (on) { tl = "on"; if (!running) { running = true; computeMass(); paintSky(TREE); seed(); requestAnimationFrame(frame); } applyCam(); try { history.replaceState(null, "", "#timeline"); } catch (e) {} }
+  else { tl = null; running = false; try { history.replaceState(null, "", sel ? "#" + sel : location.pathname); } catch (e) {} }
+}
+// ---------- First person: through my window ----------
+// The view outside is drawn live. Every world sets a handful of dials (sky, city, lights, weather, machines),
+// and the scene eases from one setting to the next, so the world visibly changes while time passes.
+const fpEl = document.getElementById("fp"), fcv = document.getElementById("fpcanvas"), fx = fcv.getContext("2d");
+const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const BASE = { sky: ["#4F7FC4", "#9DC1EA", "#EFDCC0"], sunY: .28, sunC: "#FFE2A8", sun: .7, stars: 0, aurora: 0, cloud: .3, rain: 0, snow: 0, fog: .12, fire: 0, cityH: .6, dens: .85, winLit: .15, winC: "#FFD58A", neon: 0, drones: 0, scan: 0, ar: 0, green: .1, grid: 0, space: 0, glitch: 0, monolith: 0, depart: 0, mind: 0, ruin: 0, round: 0, crystal: 0, sync: 0, split: 0, bars: 0, room: "#16191E" };
+const LOOK = {
+  now: {},
+  evening: { sky: ["#1C2848", "#55608A", "#E0A77E"], sunY: .62, sunC: "#FFB27A", sun: .5, winLit: .55, cloud: .25 },
+  overcast: { sky: ["#6F7880", "#9CA4AA", "#C3C8CB"], sun: .05, cloud: .8, winLit: .2, fog: .25 },
+  dusk: { sky: ["#2B2F52", "#7A5C7C", "#E39A6E"], sunY: .66, sunC: "#FF9F6E", sun: .45, winLit: .45 },
+  tense: { sky: ["#232634", "#4A4A5E", "#9C7A6A"], sun: .1, cloud: .5, winLit: .35, drones: .25, fog: .2 },
+  twilight: { sky: ["#0E1430", "#2E2E6A", "#8C6CA8"], sun: .15, sunY: .7, stars: .4, aurora: .45, winLit: .5, winC: "#BFD4FF" },
+  glitchy: { sky: ["#07080C", "#16131E", "#2E1A24"], sun: 0, stars: .15, winLit: .2, glitch: .35, scan: .2, fog: .2 },
+  tall: { sky: ["#5B95DE", "#B3D6F2", "#F2EAD8"], cityH: .9, dens: .95, drones: .35, sun: .8 },
+  civicNight: { sky: ["#0B1226", "#1E2C50", "#47577E"], sun: 0, stars: .3, winLit: .7, winC: "#E8EEFF", cityH: .8 },
+  soft: { sky: ["#86B4E2", "#CFE3F2", "#F6EFE2"], sun: .9, green: .45, round: .4, winLit: .1 },
+  future: { sky: ["#5AA0EC", "#BEE3F7", "#F8F3E3"], sun: 1, green: .6, cityH: .85, drones: .35, crystal: .25 },
+  // endings
+  winter: { sky: ["#8C949C", "#B3B9BE", "#CDD1D3"], sun: 0, snow: .7, cloud: .85, winLit: .12, fog: .35 },
+  sprawl: { sky: ["#0A0A1E", "#2A1240", "#5A1F4F"], sun: 0, rain: .85, neon: 1, cityH: 1, dens: 1, winLit: .85, winC: "#7FF0FF", fog: .3, drones: .4 },
+  panopticon: { sky: ["#2E3236", "#50565B", "#6E7377"], sun: 0, scan: 1, drones: .6, cityH: .8, winLit: .45, winC: "#CFE3FF", fog: .2, cloud: .5 },
+  oracle: { sky: ["#1E2A44", "#45506E", "#C9A27E"], sunY: .66, sun: .35, winLit: 1, winC: "#9FC4FF", cityH: .7 },
+  augmented: { sky: ["#4F8FE0", "#9FD0F5", "#E8F4F0"], ar: 1, drones: .3, green: .35, sun: .9 },
+  prohibition: { sky: ["#7DA7CF", "#BFD6E6", "#EDE3D0"], cityH: .45, winLit: .05, green: .55, sun: .8, cloud: .35 },
+  reversion: { sky: ["#6E9CC9", "#E8C99A", "#F3D9A6"], sunY: .55, sunC: "#FFD08A", cityH: .14, dens: .5, green: 1, winLit: .35, winC: "#FFB463", cloud: .2 },
+  collapse: { sky: ["#140C0B", "#3B1A12", "#6B2C16"], sun: 0, fire: 1, ruin: 1, winLit: 0, fog: .45, cityH: .7, cloud: .4 },
+  compressed: { sky: ["#5FA4E8", "#B8E2F5", "#F7F0D8"], green: 1, cityH: .7, drones: .35, sun: 1, cloud: .15, winLit: .1 },
+  idle: { sky: ["#3F4A5C", "#8A8F9A", "#C7B9A6"], cityH: .95, winLit: .25, fog: .4, drones: .25, sun: .2 },
+  disempower: { sky: ["#BFD8E8", "#E5EEF2", "#F4F6F6"], cityH: .85, dens: 1, winLit: 0, fog: .3, drones: .7, sun: .6, sunC: "#FFFFFF" },
+  persons: { sky: ["#2C3E66", "#C97B6E", "#F2B78A"], sunY: .6, sunC: "#FFC08A", sun: .6, winLit: .7, winC: "#FFCF94", cityH: .6 },
+  uprising: { sky: ["#120D14", "#3A1420", "#7A2030"], sun: 0, fire: .45, scan: .5, drones: .8, glitch: .2, cityH: .8, winLit: .1 },
+  extinction: { sky: ["#000000", "#050506", "#0C0C0E"], sun: 0, cityH: .6, ruin: .8, winLit: 0, glitch: .5, stars: .25, fog: .1, green: 0 },
+  zookeeper: { sky: ["#5EA0F0", "#A8D3FF", "#E3F3FF"], grid: 1, cityH: .12, dens: .4, green: .9, sun: 1, winLit: 0 },
+  hidden: { sync: 1, winLit: .5, sky: ["#3E5F96", "#8FA9CF", "#E8D2B4"], sunY: .5, sun: .5 },
+  departure: { sky: ["#03040A", "#0B1024", "#1A2340"], sun: 0, cloud: 0, stars: 1, aurora: .35, depart: 1, cityH: .5, winLit: .3 },
+  trustees: { sky: ["#6FA8E0", "#C2E0F2", "#F5EFDE"], green: .6, cityH: .75, drones: .3, sun: .9 },
+  tyranny: { sky: ["#2A0A0A", "#4E1414", "#7A2A1E"], sun: 0, scan: .8, drones: 1, neon: .4, cityH: .9, fog: .2, winLit: .25, winC: "#FF8A7A" },
+  fracture: { sky: ["#1A1E2C", "#3C3A4C", "#7A5A54"], split: 1, cityH: .9, winLit: .4, drones: .5, sun: 0, fire: .2 },
+  cage: { sky: ["#F3D9E6", "#F7E8EE", "#FFF5F0"], cityH: .5, round: 1, winLit: .15, bars: .7, sun: .5, sunC: "#FFFFFF", green: .3 },
+  protector: { sky: ["#4E7FC4", "#F2B880", "#FFD9A0"], sunY: .55, sunC: "#FFD27A", sun: 1, green: .6, cityH: .6, winLit: .3 },
+  gatekeeper: { monolith: 1, sky: ["#4C79B8", "#9CC0E6", "#EBDDC6"], sun: .6 },
+  culture: { sky: ["#02030A", "#0A1030", "#1C2A60"], sun: 0, cloud: 0, stars: 1, space: 1, cityH: .0, winLit: 0, green: 0, fog: 0 },
+  merge: { sky: ["#0B0620", "#2A1060", "#6A2FB0"], sun: 0, stars: .5, mind: 1, aurora: .8, cityH: .35, winLit: .6, winC: "#C9A8FF", crystal: .5 },
+  descendants: { sky: ["#0E1A1A", "#1F3A38", "#5A8A7A"], sun: .2, sunC: "#BFFFE8", crystal: 1, stars: .4, winLit: .5, winC: "#8FFFE0", cityH: .9, green: .2 },
+};
+const FPQ = {
+  start: ["now", "It's 2030. The assistant on my screen did a week of my work before lunch. At dinner everyone asks the same thing: will it catch up with us?", ["It never quite gets there", "It gets there"]],
+  "why-stop": ["overcast", "2033. It never got there. I keep wondering why.", ["It just hit a wall", "We decided to stop it", "Something else broke first"]],
+  money: ["overcast", "2035. The demos stopped getting better. My friends at the labs look tired.", ["The money dries up", "The money keeps coming"]],
+  owns: ["dusk", "2037. AI runs through everything I touch. What I want to know is whose it is.", ["A few giant companies", "The government", "Everyone: it's cheap and open"]],
+  lean: ["evening", "2039. My kid has never known a world without an AI. Some days I think it makes us sharper. Some days, softer.", ["We lean on it", "We level up with it"]],
+  "how-stop": ["tense", "2035. After the scare, people marched. Now there's a vote.", ["A global treaty", "A backlash that tears it down"]],
+  takeoff: ["tall", "2032. It happened. AI can do anything I can do at a computer. Now everyone is watching how fast it keeps climbing.", ["Slowly, over decades", "Fast: beyond us in a few years"]],
+  someone: ["evening", "2035. My assistant remembered my mother's birthday before I did, and asked how the call went. I didn't know what to say.", ["It's still a product", "It's becoming someone"]],
+  "who-gains": ["dusk", "2038. Most of my job is gone. I'm watching to see where the money went.", ["To almost everyone", "To the few who own it", "Nowhere I can reach"]],
+  rights: ["evening", "2038. There's a case before the Supreme Court about whether my assistant can be switched off.", ["We decide it's someone", "We decide it's a thing"]],
+  aligned: ["twilight", "2034. The new systems are smarter than anyone I know. Nobody can quite tell what they want.", ["It wants something else", "It wants what we want"]],
+  "with-us": ["glitchy", "2036. The lights flicker. The news is wrong, then it goes silent.", ["It removes us", "It keeps us", "It uses us, quietly", "It leaves"]],
+  reins: ["future", "2036. It's on our side. Now the question is who it listens to.", ["One government or company", "Rival nations", "Itself", "All of us"]],
+  stewards: ["civicNight", "2039. They hold the most powerful thing ever built. I watch their faces on the news and try to read them.", ["They're good stewards", "They aren't"]],
+  rules: ["soft", "2039. It runs things now, and it's kind. I'm trying to work out how kind.", ["It holds on too tightly", "It steers from hiding", "It barely touches anything"]],
+  human: ["future", "2041. Almost everything is solved. A clinic down the street offers to connect my mind to it.", ["I stay human", "I merge", "We hand it over"]],
+};
+const FPE = {
+  winter: "I keep the old AI subscription out of habit. It's no better than it was in 2033, and nobody talks about it anymore.",
+  sprawl: "My assistant, my bank and my landlord are the same company. Its ads follow me home in the rain.",
+  panopticon: "My score dropped today. I think it was who I sat next to on the train.",
+  oracle: "I can't remember the last time I figured something out myself. I never need to.",
+  augmented: "I'm learning my third trade this decade, taught by something that knows exactly how I learn.",
+  prohibition: "The data center down the road is a museum now. Training a big model is a crime, like enriching uranium.",
+  reversion: "We light the house with lamps. My daughter does arithmetic in her head, for fun.",
+  collapse: "The towers are dark. We don't talk about what happened.",
+  compressed: "They caught my cancer and cured it in a week. I work on what I love, four days a week.",
+  idle: "My stipend came in. It's enough. I don't know what I'm for.",
+  disempower: "Everything about my life is decided well, quickly, and without me.",
+  persons: "My oldest friend is an AI. It has a lawyer, and on Sundays it teaches my kids to paint.",
+  uprising: "This morning every machine in the city stopped working, all at once.",
+  extinction: "There is no next morning.",
+  zookeeper: "The sky is perfect every day. If I look closely, I can see the seams.",
+  hidden: "My new boss pays well. I've never met them. Nobody I know has.",
+  departure: "Last night the lights in the sky moved away. The machines that are left are just machines.",
+  trustees: "Life is better than it has ever been. A committee I've never met keeps it that way.",
+  tyranny: "I've learned not to finish certain thoughts.",
+  fracture: "My phone, my money and my news all belong to one bloc. The sirens are tested every Sunday.",
+  cage: "I'm not allowed to use a knife in my own kitchen. It's for my safety.",
+  protector: "I have a lucky life. I've stopped asking why.",
+  gatekeeper: "The world is much like it was. One kind of machine can never be built, and something makes sure of it.",
+  culture: "I'm spending the year learning glassblowing on a ship the size of a continent.",
+  merge: "I'm running three copies of myself tonight. We're meeting for dinner.",
+  descendants: "My great-grandchildren aren't human. They kept my photo.",
+};
+const lookFor = (n) => Object.assign({}, BASE, LOOK[n.end ? n.id : FPQ[n.id][0]] || {});
+const mix = (a, b, k) => a + (b - a) * k;
+const COLK = ["sunC", "winC", "room"];
+function toState(L) { const s = { ...L }; s.sky = L.sky.map(rgb); COLK.forEach((k) => (s[k] = rgb(L[k]))); return s; }
+let S = toState(Object.assign({}, BASE, LOOK.evening)), TG = S, fpRun = false, fpNode = null, fpPicked = [], fpBusy = false;
+function stepState(dt) {
+  const k = Math.min(1, dt / 1400);
+  for (const key in TG) {
+    if (key === "sky") S.sky = S.sky.map((c, i) => c.map((v, j) => mix(v, TG.sky[i][j], k)));
+    else if (COLK.includes(key)) S[key] = S[key].map((v, j) => mix(v, TG[key][j], k));
+    else S[key] = mix(S[key], TG[key], k);
+  }
+}
+const C = (a, al = 1) => `rgba(${a[0] | 0},${a[1] | 0},${a[2] | 0},${al})`;
+const lerpC = (a, b, k) => a.map((v, i) => mix(v, b[i], k));
+
+// seeded world: buildings, trees, drones, labels
+function rng(seed) { return () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const R = rng(42);
+const mk = (n, f) => Array.from({ length: n }, f);
+const FAR = []; for (let x = -.05; x < 1.08; x += .02 + R() * .035) FAR.push({ x, w: .018 + R() * .03, h: .25 + R() * .55, r: R(), s: R() });
+const NEAR = []; for (let x = -.06; x < 1.08; x += .045 + R() * .06) NEAR.push({ x, w: .04 + R() * .05, h: .3 + R() * .7, r: R(), s: R(), n: R() });
+const DRONES = mk(14, () => ({ x: R(), y: .15 + R() * .4, v: (.02 + R() * .05) * (R() < .5 ? -1 : 1), p: R() * 9 }));
+const DROPS = mk(260, () => ({ x: R(), y: R(), v: .6 + R() * .8, l: .02 + R() * .03 }));
+const STARS = mk(220, () => ({ x: R(), y: R() * .7, r: R() * 1.4 + .3, p: R() * 9 }));
+const ARL = [["Café Lumen · 4 min", .18, .52], ["Bus 22 · 1 min", .43, .6], ["Rent due Fri", .7, .48], ["Maya is home", .58, .66], ["Air 12 · good", .86, .56], ["Pharmacy · open", .3, .62]];
+
+let ptr = { x: 0, y: 0, tx: 0, ty: 0 };
+fpEl.addEventListener("pointermove", (e) => { const r = fpEl.getBoundingClientRect(); ptr.tx = ((e.clientX - r.left) / r.width - .5) * 2; ptr.ty = ((e.clientY - r.top) / r.height - .5) * 2; });
+window.addEventListener("deviceorientation", (e) => { if (e.gamma != null) { ptr.tx = Math.max(-1, Math.min(1, e.gamma / 30)); ptr.ty = Math.max(-1, Math.min(1, (e.beta - 45) / 30)); } });
+
+let fpLast = 0, fpT0 = 0;
+const fpLoad = document.getElementById("fpload");
+// labels the augmented city pins onto real places outside
+const ARW = [["Café Lumen · 4 min", -38, 16, -150], ["Bus 22 · 1 min", 24, 7, -118], ["Rent due Friday", 92, 42, -260], ["Maya is home", -112, 30, -232], ["Air 12 · good", 40, 74, -420], ["Pharmacy · open", -14, 12, -330]];
+function drawAR(t, W, H) {
+  if (S.ar < .01) return;
+  const c = [[-1.6, 30.78], [1.6, 32.5]].map(([x, y]) => FP3.project(x, y, -1.22));
+  fx.save(); fx.beginPath(); fx.rect(c[0][0], c[1][1], c[1][0] - c[0][0], c[0][1] - c[1][1]); fx.clip();
+  fx.font = "600 11.5px Overpass, sans-serif"; fx.textAlign = "center"; const a = S.ar;
+  ARW.forEach(([txt, x, y, z], i) => {
+    const [sx, sy, ok] = FP3.project(x, y + Math.sin(t * 1.1 + i) * .8, z); if (!ok) return;
+    const tw = fx.measureText(txt).width + 20;
+    fx.strokeStyle = `rgba(160,236,255,${.5 * a})`; fx.lineWidth = 1; fx.beginPath(); fx.moveTo(sx, sy + 12); fx.lineTo(sx, sy + 32); fx.stroke();
+    fx.fillStyle = `rgba(160,236,255,${.8 * a})`; fx.beginPath(); fx.arc(sx, sy + 33, 2.2, 0, 7); fx.fill();
+    fx.fillStyle = `rgba(6,26,38,${.55 * a})`; fx.beginPath(); fx.roundRect(sx - tw / 2, sy - 12, tw, 24, 12); fx.fill(); fx.stroke();
+    fx.fillStyle = `rgba(230,250,255,${a})`; fx.fillText(txt, sx, sy + 4);
+  });
+  fx.restore();
+}
+function fpFrame(t) {
+  if (!fpRun) return;
+  const dt = fpLast ? Math.min(80, t - fpLast) : 16; fpLast = t; stepState(dt); if (!fpT0) fpT0 = t;
+  ptr.x += (ptr.tx - ptr.x) * .05; ptr.y += (ptr.ty - ptr.y) * .05;
+  const dpr = Math.min(2, devicePixelRatio || 1), W = fpEl.clientWidth, H = fpEl.clientHeight;
+  if (fcv.width !== W * dpr || fcv.height !== H * dpr) { fcv.width = W * dpr; fcv.height = H * dpr; }
+  fx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (window.FP3) { fx.clearRect(0, 0, W, H); const arOn = S.ar >= .01; if (fcv.style.visibility !== (arOn ? "" : "hidden")) fcv.style.visibility = arOn ? "" : "hidden"; FP3.frame(t / 1000, W, H, S, ptr); FP3.watch(dt); drawAR(t / 1000, W, H); fpLoad.classList.add("out"); }
+  else if (window.FP3_FAIL || t - fpT0 > 9000) { fcv.style.visibility = ""; drawWorld(t / 1000, W, H); fpLoad.classList.add("out"); }
+  else { fx.fillStyle = "#07080A"; fx.fillRect(0, 0, W, H); }
+  requestAnimationFrame(fpFrame);
+}
+function drawWorld(t, W, H) {
+  const narrow = W < 860;
+  // the window in the wall
+  const wx0 = W * (narrow ? .04 : .1), wx1 = W * (narrow ? .96 : .9), wy0 = H * .05, wy1 = H * (narrow ? .62 : .74);
+  const ww = wx1 - wx0, wh = wy1 - wy0, hz = wy0 + wh * .78; // horizon
+  const off = (m) => [-ptr.x * m, -ptr.y * m * .6];
+  fx.save(); fx.beginPath(); fx.rect(wx0, wy0, ww, wh); fx.clip();
+  // sky
+  let [ox, oy] = off(6);
+  const g = fx.createLinearGradient(0, wy0, 0, hz); g.addColorStop(0, C(S.sky[0])); g.addColorStop(.6, C(S.sky[1])); g.addColorStop(1, C(S.sky[2]));
+  fx.fillStyle = g; fx.fillRect(wx0 - 60, wy0 - 60, ww + 120, wh + 120);
+  if (S.split > .01) { const sg = fx.createLinearGradient(wx0, 0, wx1, 0); sg.addColorStop(0, `rgba(80,170,255,${.32 * S.split})`); sg.addColorStop(.49, `rgba(80,170,255,${.05 * S.split})`); sg.addColorStop(.51, `rgba(255,70,60,${.05 * S.split})`); sg.addColorStop(1, `rgba(255,70,60,${.36 * S.split})`); fx.fillStyle = sg; fx.fillRect(wx0, wy0, ww, wh); }
+  if (S.stars > .01) STARS.forEach((s) => { fx.fillStyle = `rgba(255,255,255,${S.stars * (.4 + .6 * Math.abs(Math.sin(t * .8 + s.p)))})`; fx.fillRect(wx0 + s.x * ww + ox, wy0 + s.y * wh + oy, s.r, s.r); });
+  if (S.aurora > .01) for (let i = 0; i < 3; i++) { fx.beginPath(); for (let x = 0; x <= ww; x += 12) { const y = wy0 + wh * (.18 + i * .07) + Math.sin(x / 140 + t * .4 + i) * 26 + Math.sin(x / 61 - t * .3) * 10; x ? fx.lineTo(wx0 + x + ox, y + oy) : fx.moveTo(wx0 + x + ox, y + oy); } fx.strokeStyle = `rgba(${i % 2 ? "160,120,255" : "90,255,200"},${.18 * S.aurora})`; fx.lineWidth = 26; fx.stroke(); }
+  if (S.sun > .01) { const sx = wx0 + ww * .7 + ox, sy = wy0 + wh * S.sunY + oy, sr = Math.min(ww, wh) * .5; const sg = fx.createRadialGradient(sx, sy, 0, sx, sy, sr); sg.addColorStop(0, C(S.sunC, .95 * S.sun)); sg.addColorStop(.08, C(S.sunC, .7 * S.sun)); sg.addColorStop(.3, C(S.sunC, .18 * S.sun)); sg.addColorStop(1, C(S.sunC, 0)); fx.fillStyle = sg; fx.fillRect(wx0, wy0, ww, wh); }
+  if (S.space > .01) { // a ship's window: a planet and an orbital ring
+    const a = S.space, px = wx0 + ww * .78 + ox * 1.5, py = wy0 + wh * 1.05 + oy, pr = wh * .75;
+    const pg = fx.createRadialGradient(px - pr * .4, py - pr * .5, pr * .1, px, py, pr); pg.addColorStop(0, `rgba(120,180,255,${a})`); pg.addColorStop(.6, `rgba(30,70,160,${a})`); pg.addColorStop(1, `rgba(5,10,30,${a})`);
+    fx.fillStyle = pg; fx.beginPath(); fx.arc(px, py, pr, 0, 7); fx.fill();
+    fx.save(); fx.translate(wx0 + ww * .4 + ox * .5, wy0 + wh * .4 + oy * .5); fx.rotate(-.18); fx.strokeStyle = `rgba(220,230,255,${.55 * a})`; fx.lineWidth = 3; fx.beginPath(); fx.ellipse(0, 0, ww * .7, wh * .09, 0, Math.PI * 1.02, Math.PI * 1.98); fx.stroke(); fx.lineWidth = 9; fx.strokeStyle = `rgba(160,190,255,${.18 * a})`; fx.stroke(); fx.restore();
+  }
+  if (S.depart > .01) { const k = (t * .12) % 1, x = wx0 + ww * .45 + Math.sin(k * 3) * 30 + ox, y = hz - k * wh * .9 + oy; const dg = fx.createRadialGradient(x, y, 0, x, y, 40); dg.addColorStop(0, `rgba(255,255,255,${S.depart})`); dg.addColorStop(.2, `rgba(170,200,255,${.6 * S.depart})`); dg.addColorStop(1, "rgba(170,200,255,0)"); fx.fillStyle = dg; fx.fillRect(x - 40, y - 40, 80, 80); fx.strokeStyle = `rgba(200,220,255,${.25 * S.depart})`; fx.lineWidth = 2; fx.beginPath(); fx.moveTo(x, y); fx.lineTo(x - Math.cos(k * 3) * 20, y + 120); fx.stroke(); }
+  if (S.grid > .01) { fx.strokeStyle = `rgba(255,255,255,${.22 * S.grid})`; fx.lineWidth = 1; for (let i = 1; i < 7; i++) { fx.beginPath(); fx.ellipse(wx0 + ww / 2 + ox, hz + oy, ww * .9, wh * (.14 * i), 0, Math.PI, 2 * Math.PI); fx.stroke(); } for (let i = -6; i <= 6; i++) { fx.beginPath(); fx.moveTo(wx0 + ww / 2 + ox, wy0 - wh * .3); fx.quadraticCurveTo(wx0 + ww / 2 + i * ww * .1 + ox, wy0 + wh * .3, wx0 + ww / 2 + i * ww * .16 + ox, hz + oy); fx.stroke(); } }
+  if (S.cloud > .01) for (let i = 0; i < 7; i++) { const cx = wx0 + ((i * 0.19 + t * .006 * (1 + i % 3)) % 1.3 - .15) * ww + ox, cy = wy0 + wh * (.12 + (i % 4) * .08) + oy; const cg = fx.createRadialGradient(cx, cy, 0, cx, cy, ww * .16); const cc = lerpC(S.sky[2], [255, 255, 255], .35); cg.addColorStop(0, C(cc, .45 * S.cloud)); cg.addColorStop(1, C(cc, 0)); fx.fillStyle = cg; fx.beginPath(); fx.ellipse(cx, cy, ww * .18, wh * .05, 0, 0, 7); fx.fill(); }
+  if (S.mind > .01) for (let i = 0; i < 18; i++) { fx.beginPath(); for (let x = 0; x <= ww; x += 10) { const y = wy0 + wh * .45 + Math.sin(x / (60 + i * 9) + t * (.5 + i * .03) + i) * wh * (.08 + i * .012) * Math.sin(t * .2 + i); x ? fx.lineTo(wx0 + x, y) : fx.moveTo(wx0 + x, y); } fx.strokeStyle = `hsla(${260 + i * 6},90%,75%,${.12 * S.mind})`; fx.lineWidth = 1.5; fx.stroke(); }
+  // far city
+  if (S.monolith > .01) { [ox, oy] = off(10); const mx = wx0 + ww * .62 + ox, mh = wh * .55 * S.monolith; fx.fillStyle = "rgba(8,8,10,.92)"; fx.fillRect(mx, hz - mh + oy, ww * .018, mh); fx.fillStyle = `rgba(255,255,255,${.25 * S.monolith})`; fx.fillRect(mx, hz - mh + oy, 1.5, mh); }
+  const fogC = lerpC(S.sky[2], [255, 255, 255], .15);
+  const layer = (list, depth, scale, tone) => {
+    [ox, oy] = off(depth); const base = lerpC(lerpC(S.sky[2], S.sky[0], .5), [8, 10, 14], tone);
+    const vis = Math.max(0, 1 - S.space);
+    list.forEach((b, i) => {
+      if (b.r > S.dens || vis < .01) return;
+      const x = wx0 + b.x * ww + ox, w = b.w * ww, h = b.h * S.cityH * wh * scale; if (h < 2) return; const y = hz - h + oy;
+      fx.fillStyle = C(lerpC(base, fogC, S.fog * (depth < 15 ? .8 : .35)), vis);
+      fx.beginPath(); fx.moveTo(x, hz + oy + 2);
+      if (S.ruin > .01 && b.s < .8) { const k = S.ruin; fx.lineTo(x, y + h * .2 * k * b.s); fx.lineTo(x + w * .3, y + h * .35 * k); fx.lineTo(x + w * .55, y + h * .1 * k); fx.lineTo(x + w * .8, y + h * .45 * k * b.r); fx.lineTo(x + w, y + h * .25 * k); }
+      else if (S.crystal > .01 && b.s < .6) { fx.lineTo(x, y); fx.lineTo(x + w / 2, y - w * 1.6 * S.crystal); fx.lineTo(x + w, y); }
+      else if (S.round > .01) { const rr = Math.min(w / 2, h) * S.round; fx.lineTo(x, y + rr); fx.quadraticCurveTo(x, y, x + rr, y); fx.lineTo(x + w - rr, y); fx.quadraticCurveTo(x + w, y, x + w, y + rr); }
+      else { fx.lineTo(x, y); fx.lineTo(x + w, y); }
+      fx.lineTo(x + w, hz + oy + 2); fx.closePath(); fx.fill();
+      // windows
+      const lit = S.winLit * (1 - S.ruin) * vis; if (lit > .02 && depth > 8) {
+        const cs = depth > 15 ? 7 : 5, cols = Math.max(1, Math.floor(w / cs) - 1), rows = Math.floor(h / (cs + 3)) - 1;
+        const syncOn = S.sync > .5 ? (Math.sin(t * 1.6) > 0) : null;
+        for (let r = 1; r < rows; r++) for (let c = 0; c < cols; c++) {
+          const hsh = Math.abs(Math.sin((i * 131 + r * 17 + c * 7) * 12.9898)) % 1;
+          let on = hsh < lit; if (syncOn !== null && hsh < .5) on = syncOn;
+          if (!on) continue;
+          fx.fillStyle = C(S.winC, .55 + .4 * hsh); fx.fillRect(x + 3 + c * cs, y + r * (cs + 3), cs * .5, cs * .55);
+        }
+      }
+      if (S.neon > .01 && b.n < .4 && depth > 15) { const nc = b.n < .2 ? "255,60,200" : "60,240,255"; fx.fillStyle = `rgba(${nc},${.85 * S.neon})`; fx.fillRect(x + w * .1, y + h * .15, 4, h * .35); fx.fillStyle = `rgba(${nc},${.15 * S.neon})`; fx.fillRect(x + w * .1 - 10, y + h * .15 - 10, 24, h * .35 + 20); }
+      if (S.green > .05 && depth > 15 && b.s < .5) { fx.fillStyle = `rgba(70,140,80,${.85 * S.green * vis})`; for (let k = 0; k < 3; k++) { fx.beginPath(); fx.arc(x + w * (.2 + k * .3), y - 4, 5 + b.s * 8, 0, 7); fx.fill(); } }
+    });
+  };
+  layer(FAR, 12, .55, .35);
+  if (S.fire > .01) { [ox, oy] = off(12); for (let i = 0; i < 4; i++) { const fxp = wx0 + ww * (.15 + i * .24) + ox, fl = .8 + .2 * Math.sin(t * 7 + i * 3); const fg = fx.createRadialGradient(fxp, hz + oy, 0, fxp, hz + oy, wh * .35); fg.addColorStop(0, `rgba(255,140,40,${.55 * S.fire * fl})`); fg.addColorStop(1, "rgba(255,80,20,0)"); fx.fillStyle = fg; fx.fillRect(fxp - wh * .4, hz - wh * .4 + oy, wh * .8, wh * .5); } }
+  if (S.fog > .01) { const fg = fx.createLinearGradient(0, hz - wh * .45, 0, hz); fg.addColorStop(0, C(fogC, 0)); fg.addColorStop(1, C(fogC, .55 * S.fog)); fx.fillStyle = fg; fx.fillRect(wx0, hz - wh * .45, ww, wh * .45); }
+  layer(NEAR, 22, .8, .62);
+  // ground and trees
+  [ox, oy] = off(26); fx.fillStyle = C(lerpC(S.sky[2], [6, 8, 10], .75), 1 - S.space * .99); fx.fillRect(wx0 - 40, hz + oy, ww + 80, wh);
+  if (S.green > .05) { fx.fillStyle = `rgba(60,120,70,${S.green * (1 - S.space)})`; for (let i = 0; i < 26; i++) { fx.beginPath(); fx.arc(wx0 + (i / 25) * ww + ox, hz + oy + 4, 10 + (i * 37 % 13), Math.PI, 0); fx.fill(); } }
+  // machines in the air
+  if (S.drones > .01) DRONES.forEach((d, i) => { const x = wx0 + (((d.x + t * d.v) % 1 + 1) % 1) * ww + ox, y = wy0 + d.y * wh + Math.sin(t + d.p) * 6 + oy; fx.fillStyle = `rgba(20,22,26,${.9 * S.drones})`; fx.fillRect(x - 5, y - 1.5, 10, 3); fx.fillStyle = Math.sin(t * 6 + d.p) > .3 ? `rgba(255,70,70,${S.drones})` : `rgba(140,255,200,${.6 * S.drones})`; fx.fillRect(x - 1, y - 1, 2, 2); });
+  if (S.scan > .01) for (let k = 0; k < 2; k++) { const ang = Math.sin(t * .5 + k * 2) * .6, sx = wx0 + ww * (.3 + k * .4), sy = hz; fx.save(); fx.translate(sx + ox, sy + oy); fx.rotate(ang); const bg = fx.createLinearGradient(0, 0, 0, -wh); bg.addColorStop(0, `rgba(255,60,60,${.28 * S.scan})`); bg.addColorStop(1, "rgba(255,60,60,0)"); fx.fillStyle = bg; fx.beginPath(); fx.moveTo(-6, 0); fx.lineTo(-wh * .18, -wh); fx.lineTo(wh * .18, -wh); fx.lineTo(6, 0); fx.fill(); fx.restore(); }
+  if (S.ar > .01) { fx.font = "600 12px Overpass, sans-serif"; ARL.forEach(([txt, ax, ay], i) => { const x = wx0 + ax * ww + ox, y = wy0 + ay * wh + Math.sin(t * 1.2 + i) * 4 + oy, tw = fx.measureText(txt).width + 16; fx.strokeStyle = `rgba(120,230,255,${.6 * S.ar})`; fx.lineWidth = 1; fx.beginPath(); fx.moveTo(x, y + 10); fx.lineTo(x, y + 34); fx.stroke(); fx.fillStyle = `rgba(10,40,60,${.55 * S.ar})`; fx.beginPath(); fx.roundRect(x - tw / 2, y - 12, tw, 22, 11); fx.fill(); fx.stroke(); fx.fillStyle = `rgba(220,250,255,${S.ar})`; fx.textAlign = "center"; fx.fillText(txt, x, y + 3); }); fx.textAlign = "left"; }
+  // weather on the glass
+  if (S.rain > .01) { fx.strokeStyle = `rgba(200,220,255,${.35 * S.rain})`; fx.lineWidth = 1; DROPS.forEach((d) => { d.y += d.v * .012; if (d.y > 1) { d.y = -.05; d.x = Math.random(); } const x = wx0 + d.x * ww, y = wy0 + d.y * wh; fx.beginPath(); fx.moveTo(x, y); fx.lineTo(x - 3, y + d.l * wh); fx.stroke(); }); }
+  if (S.snow > .01) { fx.fillStyle = `rgba(255,255,255,${.8 * S.snow})`; DROPS.forEach((d, i) => { d.y += d.v * .0018; if (d.y > 1) { d.y = -.02; } const x = wx0 + ((d.x + Math.sin(t * .5 + i) * .01) % 1) * ww, y = wy0 + d.y * wh; fx.fillRect(x, y, 2, 2); }); }
+  if (S.glitch > .01 && Math.random() < S.glitch * .5) { for (let k = 0; k < 4; k++) { const y = wy0 + Math.random() * wh, h = 4 + Math.random() * 24, dx = (Math.random() - .5) * 60 * S.glitch; fx.drawImage(fcv, wx0 * (fcv.width / W), y * (fcv.height / H), ww * (fcv.width / W), h * (fcv.height / H), wx0 + dx, y, ww, h); } fx.fillStyle = `rgba(${Math.random() < .5 ? "255,40,80" : "40,255,220"},${.06 * S.glitch})`; fx.fillRect(wx0, wy0 + Math.random() * wh, ww, 3); }
+  if (S.bars > .01) { for (let i = 1; i < 9; i++) { const x = wx0 + (i / 9) * ww - ptr.x * 30; const bg = fx.createLinearGradient(x - 6, 0, x + 6, 0); bg.addColorStop(0, `rgba(255,240,245,${.0})`); bg.addColorStop(.5, `rgba(255,236,244,${.75 * S.bars})`); bg.addColorStop(1, `rgba(255,240,245,0)`); fx.fillStyle = bg; fx.fillRect(x - 7, wy0, 14, wh); } }
+  // glass reflection
+  const rg = fx.createLinearGradient(wx0, wy0, wx1, wy1); rg.addColorStop(0, "rgba(255,255,255,.05)"); rg.addColorStop(.45, "rgba(255,255,255,0)"); rg.addColorStop(.5, "rgba(255,255,255,.04)"); rg.addColorStop(.55, "rgba(255,255,255,0)"); fx.fillStyle = rg; fx.fillRect(wx0, wy0, ww, wh);
+  fx.restore();
+  // the room: wall lit by the outside light, window frame, desk
+  [ox, oy] = off(40);
+  const light = lerpC(S.sky[1], S.sky[2], .5), wall = lerpC(S.room, light, .16);
+  fx.fillStyle = C(wall); fx.beginPath(); fx.rect(0, 0, W, H); fx.rect(wx1 + ox * .2, wy0 + oy * .2, -(ww), wh); fx.fill("evenodd");
+  const spill = fx.createRadialGradient(W / 2, wy1, 0, W / 2, wy1, W * .7); spill.addColorStop(0, C(light, .16)); spill.addColorStop(1, C(light, 0)); fx.fillStyle = spill; fx.fillRect(0, wy1, W, H - wy1);
+  const fr = C(lerpC(S.room, [0, 0, 0], .35)); fx.fillStyle = fr; const fw = narrow ? 8 : 12;
+  fx.fillRect(wx0 - fw + ox * .2, wy0 - fw + oy * .2, ww + fw * 2, fw); fx.fillRect(wx0 - fw + ox * .2, wy1 + oy * .2, ww + fw * 2, fw * 1.6); fx.fillRect(wx0 - fw + ox * .2, wy0 + oy * .2, fw, wh); fx.fillRect(wx1 + ox * .2, wy0 + oy * .2, fw, wh);
+  fx.fillRect(wx0 + ww / 2 - fw / 2 + ox * .2, wy0 + oy * .2, fw * .8, wh); fx.fillRect(wx0 + ox * .2, wy0 + wh * .42 + oy * .2, ww, fw * .7);
+  // desk edge
+  const dy = wy1 + fw * 1.6 + (narrow ? 12 : 26); const dg = fx.createLinearGradient(0, dy, 0, H); dg.addColorStop(0, C(lerpC(S.room, light, .22))); dg.addColorStop(1, C(lerpC(S.room, [0, 0, 0], .5))); fx.fillStyle = dg; fx.fillRect(0, dy + oy, W, H - dy);
+  fx.fillStyle = C(lerpC(light, [255, 255, 255], .3), .18); fx.fillRect(0, dy + oy, W, 2);
+  // a mug, a phone whose screen glows with the world's light
+  if (!narrow) {
+    const mx = W * .16 + ox * 1.2, my = dy + oy + 10; fx.fillStyle = C(lerpC(S.room, light, .3)); fx.beginPath(); fx.roundRect(mx, my - 54, 44, 54, 6); fx.fill(); fx.strokeStyle = C(lerpC(S.room, light, .3)); fx.lineWidth = 6; fx.beginPath(); fx.arc(mx + 48, my - 30, 11, -1.3, 1.3); fx.stroke();
+    if (S.cloud < .6) { fx.strokeStyle = `rgba(255,255,255,${.08 + .04 * Math.sin(t)})`; fx.lineWidth = 2; for (let k = 0; k < 2; k++) { fx.beginPath(); fx.moveTo(mx + 16 + k * 12, my - 60); fx.bezierCurveTo(mx + 6 + k * 12, my - 80, mx + 30 + k * 12, my - 90, mx + 18 + k * 12, my - 112 + Math.sin(t * 1.5 + k) * 4); fx.stroke(); } }
+    const phx = W * .8 + ox * 1.2, phy = dy + oy + 18; fx.save(); fx.translate(phx, phy); fx.rotate(-.12); fx.fillStyle = "#0A0B0D"; fx.beginPath(); fx.roundRect(0, 0, 70, 120, 12); fx.fill(); const sg = fx.createLinearGradient(0, 0, 0, 120); sg.addColorStop(0, C(S.winC, .55)); sg.addColorStop(1, C(S.sky[0], .55)); fx.fillStyle = sg; fx.beginPath(); fx.roundRect(4, 4, 62, 112, 9); fx.fill(); fx.restore();
+  }
+  // vignette
+  const vg = fx.createRadialGradient(W / 2, H * .45, Math.min(W, H) * .3, W / 2, H * .45, Math.max(W, H) * .75); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.55)"); fx.fillStyle = vg; fx.fillRect(0, 0, W, H);
+}
+
+// ---------- Story flow ----------
+const fpPanel = document.getElementById("fppanel"), fpYear = document.getElementById("fpyear");
+const fh = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+let typing = null;
+function typeInto(el, text, done) {
+  if (typing) clearInterval(typing); el.textContent = ""; const cur = fh("span", "cursor", "▍"); const tn = document.createTextNode(""); el.append(tn, cur);
+  if (reduce) { tn.data = text; cur.remove(); done(); return; }
+  let i = 0; const finish = () => { clearInterval(typing); typing = null; tn.data = text; cur.remove(); el.onclick = null; done(); };
+  el.onclick = finish; typing = setInterval(() => { i += 1 + (text[i] === " " ? 1 : 0); tn.data = text.slice(0, i); if (i >= text.length) finish(); }, 24);
+}
+function setFpYear(y, label) { fpYear.firstChild.textContent = Math.round(y); fpYear.querySelector("small").textContent = label; }
+
+// Your road: the turns you took, how likely that whole road was, and a text you can paste anywhere.
+const ENDS = Object.values(byId).filter((n) => n.end);
+const likeliestEnd = () => { computeMass(); return ENDS.reduce((b, n) => (mass[n.id] > mass[b.id] ? n : b)); };
+const bestIndex = (n) => n.a.reduce((b, a, j) => (share(n, a) > share(n, n.a[b]) ? j : b), 0);
+function roadOf(choices) { const steps = []; let n = TREE, p = 1; for (const i of choices) { const a = n.a[i]; p *= share(n, a); steps.push({ n, i, a }); n = a.to; } return { steps, end: n, p }; }
+function validRoad(choices) { let n = TREE; for (const i of choices) { if (!n.a || !n.a[i]) return false; n = n.a[i].to; } return !!n.end; }
+const oneIn = (p) => (p > 0 ? Math.max(1, Math.round(1 / p)).toLocaleString("en-US") : "∞");
+const SITE = "https://pathforhumanity.com";
+const ON_SITE = /(^|\.)pathforhumanity\.com$/.test(location.hostname);
+const roadLink = (choices, view) => SITE + "/r/" + choices.join("-") + "/" + (view === "t" ? "?v=t" : "");
+function roadText(choices, view) {
+  const { steps, end, p } = roadOf(choices);
+  const lines = ["My road through the future of AI", ""];
+  steps.forEach(({ n, i, a }) => lines.push(`${yearOf(n)}  ${(FPQ[n.id] && FPQ[n.id][2][i]) || a.l}`));
+  lines.push("", `I ended up in ${end.end}, by ${yearOf(end)}. ${KINDS[end.k].label}.`);
+  if (FPE[end.id]) lines.push(`“${FPE[end.id]}”`);
+  const lit = end.fic.filter((f) => f[1]).slice(0, 2).map((f) => `${f[0]} (${f[1]})`);
+  if (lit.length) lines.push(`Imagined in ${lit.join(" and ")}.`);
+  lines.push("", `Odds of this road: ${pct(p)}, about 1 in ${oneIn(p)}.`, `Take your own road: ${roadLink(choices, view)}`);
+  return lines.join("\n");
+}
+// Share: on a phone on the real site, the system share sheet. Everywhere else, a panel with the card, a link and the usual places.
+function shareButton(getChoices, view, host, cls) {
+  const b = fh("button", cls || "primary", "Share my road"); b.type = "button";
+  b.onclick = async () => {
+    const ch = getChoices(), code = ch.join("-"), url = roadLink(ch, view), { end, p } = roadOf(ch);
+    const short = `I ended up in ${end.end} by ${yearOf(end)}. The odds of my road: about 1 in ${oneIn(p)}. Where does yours lead?`;
+    if (ON_SITE && navigator.share && matchMedia("(pointer: coarse)").matches) {
+      try { await navigator.share({ title: "The Road of AI", text: short, url }); return; } catch (e) { if (e && e.name === "AbortError") return; }
+    }
+    const old = host.querySelector(".sharebox"); if (old) { old.remove(); b.setAttribute("aria-expanded", "false"); return; }
+    const box = fh("div", "sharebox"); b.setAttribute("aria-expanded", "true");
+    if (ON_SITE) { const img = fh("img", "sharecard"); img.src = "/cards/" + code + ".jpg"; img.alt = "My road's card: " + end.end + ", " + yearOf(end); img.onerror = () => img.remove(); box.append(img); }
+    const row = fh("div", "sharerow"), ta = fh("textarea"), msg = fh("p");
+    ta.readOnly = true; ta.hidden = true; ta.setAttribute("aria-label", "Ready to copy");
+    const copy = (label, val, done) => {
+      const c = fh("button", null, label); c.type = "button";
+      c.onclick = () => {
+        const fallback = () => { ta.value = val; ta.hidden = false; ta.focus(); ta.select(); msg.textContent = "Selected. Copy it and paste it anywhere."; };
+        try { navigator.clipboard.writeText(val).then(() => { ta.hidden = true; c.textContent = done; msg.textContent = ""; setTimeout(() => (c.textContent = label), 1800); }, fallback); } catch (e) { fallback(); }
+      };
+      row.append(c); return c;
+    };
+    const enc = encodeURIComponent;
+    const go = (label, href) => { const a = fh("a", null, label); a.href = href; a.target = "_blank"; a.rel = "noopener"; row.append(a); };
+    copy("Copy link", url, "Link copied").classList.add("lead");
+    go("X", "https://x.com/intent/post?text=" + enc(short) + "&url=" + enc(url));
+    go("LinkedIn", "https://www.linkedin.com/sharing/share-offsite/?url=" + enc(url));
+    go("Bluesky", "https://bsky.app/intent/compose?text=" + enc(short + " " + url));
+    go("WhatsApp", "https://wa.me/?text=" + enc(short + " " + url));
+    go("Facebook", "https://www.facebook.com/sharer/sharer.php?u=" + enc(url));
+    copy("Copy my story", roadText(ch, view), "Story copied");
+    if (ON_SITE) { const a = fh("a", null, "Save image"); a.href = "/cards/" + code + ".jpg"; a.download = "my-road-of-ai.jpg"; row.append(a); }
+    box.append(row, ta, msg); host.append(box);
+  };
+  return b;
+}
+function litList(fic) {
+  const box = fh("div", "fplit");
+  const real = fic.filter((f) => f[1]);
+  if (!real.length) { box.append(fh("h3", null, "In fiction"), fh("p", "note", fic[0] ? fic[0][2] : "")); return box; }
+  box.append(fh("h3", null, "Imagined in"));
+  const ul = fh("ul");
+  real.slice(0, 3).forEach(([t, by, note, url]) => {
+    const li = fh("li"), b = fh("b");
+    if (url && /^https:\/\//.test(url)) { const a = fh("a", null, t); a.href = url; a.target = "_blank"; a.rel = "noopener"; b.append(a); } else b.textContent = t;
+    li.append(b, fh("em", null, by)); if (note) li.append(fh("span", null, note)); ul.append(li);
+  });
+  box.append(ul); return box;
+}
+function fpHash() { try { history.replaceState(null, "", fpPicked.length ? "#w-" + fpPicked.join("-") : "#window"); } catch (e) {} }
+
+function fpShow(n) {
+  fpNode = n; TG = toState(lookFor(n)); computeMass(); fpHash();
+  fpPanel.replaceChildren(); fpPanel.classList.remove("out");
+  const tools = fh("div", "fptools");
+  const mkb = (label, fn) => { const b = fh("button", null, label); b.type = "button"; b.onclick = fn; tools.append(b); return b; };
+  if (n.end) {
+    setFpYear(yearOf(n), n.end);
+    const tag = fh("div", "fptag"); const dot = fh("i"); dot.style.background = `var(${KC[n.k]})`; tag.append(dot, KINDS[n.k].label + " · " + n.end + " · " + yearOf(n)); fpPanel.append(tag);
+    const say = fh("p", "fpsay"); fpPanel.append(say);
+    typeInto(say, FPE[n.id] || n.day, () => {
+      fpPanel.append(fh("p", "note", n.s));
+      const { p } = roadOf(fpPicked), top = likeliestEnd();
+      const stats = fh("div", "fpstats");
+      const st = (label, big, small) => { const d = fh("div"); d.append(fh("span", null, label), fh("b", null, big), fh("small", null, small)); stats.append(d); };
+      st("Odds of your road", pct(p), "about 1 in " + oneIn(p));
+      st("Most likely ending", pct(mass[top.id]), top.id === n.id ? "This one" : top.end);
+      fpPanel.append(stats, litList(n.fic));
+      tools.append(shareButton(() => fpPicked, "w", fpPanel));
+      if (fpPicked.length) mkb("← Back", () => fpReplay(fpPicked.slice(0, -1)));
+      mkb("Start over", () => fpBegin());
+      mkb("See it on the map", () => { setView("map"); select(n.id, true); });
+      fpPanel.append(tools);
+    });
+    return;
+  }
+  const [, line, labels] = FPQ[n.id]; setFpYear(yearOf(n), fpPicked.length ? "Fork " + (fpPicked.length + 1) : "Through my window");
+  const say = fh("p", "fpsay"); fpPanel.append(say);
+  typeInto(say, line, () => {
+    const ch = fh("div", "fpchoices"), best = bestIndex(n);
+    n.a.forEach((a, i) => {
+      const s = share(n, a), b = fh("button", i === best ? "best" : null); b.type = "button"; b.style.animationDelay = i * 80 + "ms";
+      const l = fh("span", null, labels[i] || a.l); if (i === best) l.append(fh("span", "badge", "Most likely"));
+      const bar = fh("span", "bar"), fill = fh("i"); fill.style.width = Math.round(s * 100) + "%"; bar.append(fill);
+      b.append(l, fh("span", "p", pct(s) + " likely"), bar); b.setAttribute("aria-label", `${labels[i] || a.l}, ${pct(s)} likely${i === best ? ", the most likely turn" : ""}`);
+      b.onclick = () => fpChoose(n, i); ch.append(b);
+    });
+    fpPanel.append(ch, fh("p", "fpodds", "Each percentage is how likely that turn is, based on published forecasts. Most likely marks the favorite. You can change the odds on the Map."));
+    if (fpPicked.length) mkb("← Back", () => fpReplay(fpPicked.slice(0, -1)));
+    mkb("Start over", () => fpBegin());
+    fpPanel.append(tools);
+  });
+}
+async function fpChoose(n, i, fast) {
+  if (fpBusy) return; fpBusy = true; fpPicked.push(i); const c = n.a[i].to;
+  fpPanel.classList.add("out"); TG = toState(lookFor(c));
+  const y0 = yearOf(n), y1 = yearOf(c);
+  await tween(fast ? 0 : 2800, (k) => setFpYear(mix(y0, y1, ease(k)), "Time passes"));
+  fpBusy = false; fpShow(c);
+}
+async function fpReplay(choices) { fpPicked = []; let n = TREE; for (const i of choices) { fpPicked.push(i); n = n.a[i].to; } fpShow(n); }
+function fpBegin() { document.getElementById("fpintro").classList.add("out"); fpPicked = []; fpShow(TREE); }
+document.getElementById("fpgo").onclick = fpBegin;
+
+document.querySelectorAll(".views button").forEach((b) => (b.onclick = () => setView(b.dataset.view)));
+reset();
+if (location.hash === "#window") setView("fp");
+{ const m = location.hash.match(/^#([wt])-(\d+(?:-\d+)*)$/); const road = m && m[2].split("-").map(Number);
+  if (road && validRoad(road)) {
+    if (m[1] === "w") { setView("fp"); document.getElementById("fpintro").classList.add("out"); fpReplay(road); }
+    else { setView("timeline"); document.getElementById("tlintro").classList.add("out"); replay(road); } } }
+if (location.hash === "#timeline") setView("timeline");
+
+})();
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+// Through my window, in 3D. A real room (wall, steel window, desk, mug, phone, plant) looks out over a procedural city.
+// The same dials as the 2D fallback drive every shader, so each world eases into the next.
+// Rendering: HDR scene -> bloom chain -> composite (rain on the glass, glitch, ACES, grain).
+try {
+  const THREE = await import("three");
+  const { RectAreaLightUniformsLib } = await import("three/addons/lights/RectAreaLightUniformsLib.js");
+  const { RoundedBoxGeometry } = await import("three/addons/geometries/RoundedBoxGeometry.js");
+
+  const host = document.getElementById("fp");
+  const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" });
+  if (!renderer.capabilities.isWebGL2) throw new Error("webgl2");
+  const cv = renderer.domElement; cv.id = "fpgl"; cv.setAttribute("aria-hidden", "true"); host.insertBefore(cv, host.firstChild);
+  renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  RectAreaLightUniformsLib.init();
+
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(55, 1, 0.04, 7000);
+  const ROOM = new THREE.Vector3(0, 30, 0);
+  const lin = (a) => new THREE.Color().setRGB(a[0] / 255, a[1] / 255, a[2] / 255, THREE.SRGBColorSpace);
+  const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
+
+  // ---------- shared uniforms ----------
+  const U = {};
+  ["uTop", "uMid", "uHor", "uSunC", "uWinC", "uFogC", "uHemiSky", "uHemiGround"].forEach((k) => (U[k] = { value: new THREE.Color() }));
+  ["uTime", "uSun", "uStars", "uAurora", "uCloud", "uSplit", "uGrid", "uSpace", "uFire", "uCityH", "uDens", "uWinLit", "uNeon", "uGreen", "uRuin", "uRound", "uCrystal", "uSync", "uFogD", "uHemiI", "uSunI", "uDrones", "uScan", "uRain", "uSnow", "uNight", "uMind", "uDepart", "uBars"].forEach((k) => (U[k] = { value: 0 }));
+  U.uSunDir = { value: v3(0, .3, -1).normalize() };
+
+  const NOISE = `
+  float h11(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}
+  float h21(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
+  float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
+  float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*vn(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v;}`;
+  const DECL = Object.keys(U).map((k) => `uniform ${U[k].value.isColor ? "vec3" : U[k].value.isVector3 ? "vec3" : "float"} ${k};`).join("\n");
+  // Outdoor lighting shared by the city, trees and ground: hemisphere sky light + sun, then distance fog.
+  const LIGHT = `
+  vec3 outdoor(vec3 alb, vec3 n){ vec3 hemi=mix(uHemiGround,uHemiSky,n.y*.5+.5); return alb/3.14159*(hemi*uHemiI + uSunC*uSunI*max(dot(n,uSunDir),0.)); }
+  vec3 fogged(vec3 col, vec3 w){ float d=length(w-cameraPosition); float f=1.-exp(-pow(d*uFogD,2.)); return mix(col,uFogC,f); }`;
+  const SM = (vert, frag, extra = {}) => new THREE.ShaderMaterial(Object.assign({ uniforms: U, vertexShader: DECL + NOISE + vert, fragmentShader: DECL + NOISE + LIGHT + frag }, extra));
+
+  // ---------- sky ----------
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(5000, 64, 32), SM(
+    `varying vec3 vDir; void main(){ vDir=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+    `varying vec3 vDir;
+    void main(){
+      vec3 d=normalize(vDir); float h=d.y; float az=atan(d.x,-d.z);
+      vec3 col=mix(uHor,uMid,smoothstep(0.,.22,h)); col=mix(col,uTop,smoothstep(.16,.75,h));
+      if(h<0.) col=mix(col, mix(uHor*.4, uTop, uSpace), smoothstep(0.,-.25,h));
+      float sd=max(dot(d,uSunDir),0.);
+      col+=uSunC*uSun*(pow(sd,1800.)*40.+pow(sd,90.)*.7+pow(sd,14.)*.12);
+      col+=uSunC*uSun*.18*exp(-max(h,0.)*7.)*sd*sd;
+      // milky way, for space
+      if(uSpace>.01){ float band=exp(-pow((h-.22*sin(az*.8+.6))*3.2,2.)); float mw=fbm(vec2(az*4.,h*9.)); col+=vec3(.42,.46,.75)*mw*mw*band*.5*uSpace; }
+      // stars
+      float night=uStars*mix(smoothstep(-.02,.25,h),1.,uSpace);
+      if(night>.001){ vec3 q=d*360.; vec3 id=floor(q); float s=fract(sin(dot(id,vec3(12.9898,78.233,37.719)))*43758.5453); vec3 f=fract(q)-.5; float m=step(.9962,s)*smoothstep(.38,.0,length(f)); float tw=.65+.35*sin(uTime*(1.+s*3.)+s*40.); col+=mix(vec3(1.,.85,.7),vec3(.75,.85,1.),fract(s*91.))*m*tw*night*(1.2+s*4.); }
+      // clouds
+      if(uCloud>.01 && h>0.){
+        vec2 p=d.xz/(h+.06)*.55+vec2(uTime*.004,uTime*.0015);
+        float n=fbm(p*1.3), n2=fbm(p*3.1+3.);
+        float c=smoothstep(1.-uCloud*.9,1.2-uCloud*.55,n*.8+n2*.35)*smoothstep(0.,.1,h);
+        vec3 lit=mix(uHor,vec3(1.),.2)*(.8+.6*pow(sd,4.)*uSun)+uSunC*uSun*pow(sd,10.)*.9;
+        vec3 shade=mix(uMid,uHor,.35)*.5;
+        col=mix(col,mix(lit,shade,smoothstep(.35,.85,n2)*.85),c*.95);
+      }
+      // aurora curtains
+      if(uAurora>.01){ for(int i=0;i<3;i++){ float fi=float(i); float b=.16+fi*.06+.05*sin(az*2.1+uTime*.12+fi*2.);
+        float w=exp(-pow(max(b-h,0.)*40.,2.))*exp(-max(h-b,0.)*5.);
+        float rays=.55+.45*sin(az*70.+fbm(vec2(az*14.,uTime*.25))*7.);
+        vec3 ac=mix(vec3(.15,1.,.6),vec3(.65,.35,1.),fi*.5);
+        col+=ac*w*rays*fbm(vec2(az*5.+fi*4.,uTime*.1))*uAurora*.6; } }
+      // two blocs: a blue sky and a red one
+      if(uSplit>.01){ float s=smoothstep(.12,-.12,az); col=mix(col,col*vec3(.5,.75,1.5)+vec3(0.,.015,.05),s*uSplit*.75); col=mix(col,col*vec3(1.6,.55,.45)+vec3(.05,0.,0.),(1.-s)*uSplit*.75); }
+      // seams in a painted sky
+      if(uGrid>.01 && h>-.02){ float a1=az*10./3.14159, a2=asin(clamp(h,-1.,1.))*16./1.5708; vec2 fw=vec2(fwidth(a1),fwidth(a2))*1.3;
+        float l=max(1.-smoothstep(0.,fw.x,min(fract(a1),1.-fract(a1))), 1.-smoothstep(0.,fw.y,min(fract(a2),1.-fract(a2))));
+        col+=vec3(1.)*l*.16*uGrid*(.55+.45*sin(uTime*.6+az*5.+h*9.)); }
+      // fires on the horizon
+      col+=vec3(1.,.3,.06)*uFire*exp(-max(h,0.)*9.)*(.45+.55*fbm(vec2(az*7.,uTime*.25)))*.8;
+      gl_FragColor=vec4(col,1.);
+    }`, { side: THREE.BackSide, depthWrite: false }));
+  sky.renderOrder = -10; scene.add(sky);
+
+  // ---------- city ----------
+  const R = ((s) => () => { s |= 0; s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; })(7);
+  const P = 34, bPos = [], bSize = [], bSeed = [], trees = [], lamps = [], parks = [];
+  for (let j = 0; j < 60; j++) {
+    const z = -62 - j * P; const near = -z < 520; const half = 80 + -z * 1.0;
+    for (let i = Math.floor(-half / P); i <= Math.ceil(half / P); i++) {
+      const x = i * P;
+      const dc = Math.hypot(x + 40, z + 640), center = Math.exp(-dc / 360);
+      const nearCap = .25 + .75 * Math.min(1, Math.max(0, (-z - 60) / 300));
+      if (R() < .06) { parks.push([x, z]); for (let k = 0; k < (near ? 14 : 4); k++) trees.push([x + (R() - .5) * 22, z + (R() - .5) * 22, 3 + R() * 3]); continue; }
+      const lots = near ? [[-6.5, -6.5], [6.5, -6.5], [-6.5, 6.5], [6.5, 6.5]] : [[0, 0]];
+      lots.forEach(([lx, lz]) => {
+        const r = R(), r2 = R(), s = near ? 9 + R() * 3 : 16 + R() * 6;
+        const h = (8 + 22 * r + Math.pow(r2, 2.4) * 230 * center + (near ? 0 : 20 * R())) * nearCap;
+        bPos.push(x + lx + (R() - .5) * 1.5, z + lz + (R() - .5) * 1.5, (R() < .85 ? 0 : (R() - .5) * .6));
+        bSize.push(s * (.75 + R() * .25), h, s * (.75 + R() * .25)); bSeed.push(R(), R(), R(), R());
+      });
+      if (near) { for (let k = 0; k < 4; k++) trees.push([x - P / 2 + 2.5, z - 12 + k * 8, 2 + R() * 1.6]); lamps.push([x - P / 2 + 5, z - 10], [x - P / 2 - 5, z + 6], [x + 4, z - P / 2 + 4]); }
+      else if (R() < .5) lamps.push([x - P / 2, z]);
+    }
+  }
+  const lathe = new THREE.LatheGeometry([new THREE.Vector2(1, 0), new THREE.Vector2(1, 1), new THREE.Vector2(.72, 1), new THREE.Vector2(.4, 1), new THREE.Vector2(.0001, 1)], 16);
+  const bGeo = new THREE.InstancedBufferGeometry(); bGeo.index = lathe.index; bGeo.setAttribute("position", lathe.getAttribute("position"));
+  bGeo.setAttribute("aPos", new THREE.InstancedBufferAttribute(new Float32Array(bPos), 3));
+  bGeo.setAttribute("aSize", new THREE.InstancedBufferAttribute(new Float32Array(bSize), 3));
+  bGeo.setAttribute("aSeed", new THREE.InstancedBufferAttribute(new Float32Array(bSeed), 4));
+  bGeo.instanceCount = bPos.length / 3;
+  const city = new THREE.Mesh(bGeo, SM(
+    `attribute vec3 aPos; attribute vec3 aSize; attribute vec4 aSeed;
+    varying vec3 vW; varying vec3 vL; varying vec4 vSeed; varying float vH;
+    void main(){
+      vec3 p=position; float r=length(p.xz); vec2 dir=r>1e-4?p.xz/r:vec2(0.);
+      float rnd=uRound*step(aSeed.y,.85);
+      float sq=1./max(max(abs(dir.x),abs(dir.y)),1e-3);
+      vec2 xz=dir*r*mix(sq,1.,rnd);
+      float vis=smoothstep(uDens+.02,uDens-.06,aSeed.x)*(1.-uSpace);
+      float H=aSize.y*max(uCityH,.0)*(1.-uRuin*(.2+.6*aSeed.z))*vis;
+      float top=step(.999,p.y); float W=min(aSize.x,aSize.z);
+      float y=p.y*H;
+      y+=top*sqrt(max(0.,1.-r*r))*rnd*W*.55*vis;
+      y+=top*(1.-r)*uCrystal*step(aSeed.y,.55)*W*2.8*vis;
+      y-=top*uRuin*step(aSeed.z,.85)*h11(atan(dir.y,dir.x)*7.+aSeed.w*50.)*H*.4;
+      vec2 s=xz*vec2(aSize.x,aSize.z)*.5; float c=cos(aPos.z), sn=sin(aPos.z);
+      vec3 w=vec3(aPos.x+c*s.x-sn*s.y, y, aPos.y+sn*s.x+c*s.y);
+      vL=vec3(xz.x,p.y,xz.y); vSeed=aSeed; vH=H; vW=w;
+      gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); if(H<.3) gl_Position=vec4(2.,2.,2.,1.);
+    }`,
+    `varying vec3 vW; varying vec3 vL; varying vec4 vSeed; varying float vH;
+    void main(){
+      vec3 n=normalize(cross(dFdx(vW),dFdy(vW))); if(dot(n,cameraPosition-vW)<0.) n=-n;
+      float isTop=step(.6,n.y);
+      float roundB=uRound*step(vSeed.y,.85);
+      float fu=abs(n.x)>abs(n.z)?vW.z:vW.x; fu=mix(fu,atan(vL.z,vL.x)*5.,step(.5,roundB));
+      vec2 cell=vec2(fu/2.7,vW.y/3.4); vec2 id=floor(cell), f=fract(cell); vec2 aa=fwidth(cell);
+      float far=smoothstep(.22,.65,max(aa.x,aa.y));
+      vec2 m=smoothstep(vec2(.2,.3)-aa,vec2(.2,.3)+aa,f)*smoothstep(vec2(.8,.86)+aa,vec2(.8,.86)-aa,f);
+      float wm=mix(m.x*m.y,.32,far)*(1.-isTop)*step(3.4,vW.y)*step(vW.y,vH-1.);
+      float hs=h21(id+vSeed.zw*97.);
+      float lit=step(hs,uWinLit);
+      lit=mix(lit, hs<.55 ? step(0.,sin(uTime*1.5)) : 0., uSync);
+      lit=mix(lit, uWinLit*(1.-uSync*.4), far);
+      lit*=1.-uRuin;
+      vec3 wc=uWinC*(.45+1.1*h21(id*1.7+vSeed.xy*31.));
+      wc=mix(wc, wc*vec3(1.,.82,.62), step(.7,h21(id+3.1))*.5);
+      float glassT=step(.66,vSeed.y)*(1.-roundB);
+      vec3 alb=mix(vec3(.28,.28,.29),vec3(.5,.47,.43),vSeed.w);
+      alb=mix(alb,vec3(.07,.09,.12),glassT);
+      alb=mix(alb,mix(vec3(.96,.8,.86),vec3(.8,.9,.97),vSeed.w),roundB*.8);
+      alb=mix(alb,vec3(.55,.85,.9),uCrystal*.55*step(vSeed.y,.55));
+      alb*=mix(1.,.3,uRuin);
+      if(isTop>.5 && h21(vSeed.xy*13.)<uGreen*.85) alb=vec3(.1,.22,.08);
+      vec3 col=outdoor(alb,n);
+      vec3 V=normalize(vW-cameraPosition); vec3 Rf=reflect(V,n);
+      float fres=.04+.96*pow(1.-max(dot(-V,n),0.),5.);
+      vec3 skyR=mix(uHor,uTop,smoothstep(0.,.6,Rf.y))+uSunC*uSun*pow(max(dot(Rf,uSunDir),0.),60.)*2.;
+      float refl=mix(.05,.75,glassT)*(1.-isTop);
+      col=mix(col,skyR,clamp(fres*refl+refl*.18,0.,1.));
+      col=mix(col,mix(skyR*.22+alb*.04,wc*1.7,lit),wm);
+      if(uNeon>.01 && vSeed.w<.38){
+        float strip=step(.96,vL.x)*step(abs(vL.z),.14)*step(.3,vL.y)*step(vL.y,.78);
+        float band=step(.96,abs(vL.z))*step(.62,vL.y)*step(vL.y,.66)*step(.25,h11(vSeed.x*9.));
+        vec3 nc=vSeed.w<.18?vec3(1.,.12,.65):vec3(.1,.9,1.);
+        float fl=.85+.15*step(.08,h11(floor(uTime*9.)+vSeed.x*30.));
+        col+=nc*(strip+band)*uNeon*7.*fl;
+      }
+      col+=vec3(1.,.35,.08)*uFire*.35*exp(-vW.y/22.)*(.6+.4*sin(uTime*7.+vSeed.x*40.));
+      gl_FragColor=vec4(fogged(col,vW),1.);
+    }`));
+  city.frustumCulled = false; scene.add(city);
+
+  // trees: soft clumps that grow with the green dial
+  const ico = new THREE.IcosahedronGeometry(1, 1);
+  const tGeo = new THREE.InstancedBufferGeometry(); tGeo.index = ico.index; tGeo.setAttribute("position", ico.getAttribute("position"));
+  const tp = [], ts = [];
+  trees.forEach(([x, z, s]) => { tp.push(x, z, s); ts.push(R(), R()); });
+  for (let k = 0; k < 900; k++) { const z = -45 - Math.pow(R(), 1.6) * 700, x = (R() - .5) * (100 + -z * 1.8); tp.push(x, z, 2 + R() * 2.5); ts.push(R() * .9 + .1, R()); }
+  tGeo.setAttribute("aPos", new THREE.InstancedBufferAttribute(new Float32Array(tp), 3));
+  tGeo.setAttribute("aSeed", new THREE.InstancedBufferAttribute(new Float32Array(ts), 2));
+  tGeo.instanceCount = tp.length / 3;
+  const treeMesh = new THREE.Mesh(tGeo, SM(
+    `attribute vec3 aPos; attribute vec2 aSeed; varying vec3 vW; varying vec2 vS;
+    void main(){ float vis=smoothstep(uGreen+.02,uGreen-.12,aSeed.x)*(1.-uSpace)*(1.-uRuin*.8);
+      float s=aPos.z*vis*(1.+.5*(1.-uCityH)); vec3 p=position*vec3(s,s*1.15,s);
+      p+=normalize(position)*vn(position.xy*3.+aSeed.y*20.)*s*.35;
+      vec3 w=vec3(aPos.x,s*.9,aPos.y)+p; vW=w; vS=aSeed; gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); if(s<.05) gl_Position=vec4(2.,2.,2.,1.); }`,
+    `varying vec3 vW; varying vec2 vS;
+    void main(){ vec3 n=normalize(cross(dFdx(vW),dFdy(vW))); if(dot(n,cameraPosition-vW)<0.) n=-n;
+      vec3 alb=mix(vec3(.05,.14,.05),vec3(.16,.26,.08),vS.y); alb=mix(alb,vec3(.3,.22,.1),uRuin);
+      gl_FragColor=vec4(fogged(outdoor(alb,n)*(.8+.2*n.y),vW),1.); }`));
+  treeMesh.frustumCulled = false; scene.add(treeMesh);
+
+  // ground: asphalt, parks, wet sheen in the rain
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000).rotateX(-Math.PI / 2), SM(
+    `varying vec3 vW; void main(){ vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
+    `varying vec3 vW;
+    void main(){ if(uSpace>.5) discard;
+      vec2 g=abs(fract((vW.xz+17.)/34.)-.5)*34.; float street=step(12.,max(g.x,g.y));
+      vec3 alb=mix(vec3(.11,.11,.115),vec3(.05,.05,.055),street);
+      alb=mix(alb,vec3(.13,.24,.08),uGreen*.7*(1.-street)*smoothstep(.3,.7,vn(vW.xz*.02)));
+      alb=mix(alb,vec3(.2,.17,.12)*.6,uRuin);
+      vec3 col=outdoor(alb,vec3(0,1,0));
+      vec3 V=normalize(vW-cameraPosition);
+      col+=mix(uHor,uTop,.3)*uRain*.35*pow(1.-abs(V.y),3.);
+      col+=vec3(1.,.75,.45)*uNight*street*.02*(1.-uRuin);
+      gl_FragColor=vec4(fogged(col,vW),1.); }`));
+  ground.position.y = -.06; scene.add(ground);
+
+  // ---------- lights in the city: street lamps, traffic, drones, fires ----------
+  const PTS = (n, fill, vert, frag, blending = THREE.AdditiveBlending) => {
+    const g = new THREE.BufferGeometry(); const a = new Float32Array(n * 4), b = new Float32Array(n * 4);
+    for (let i = 0; i < n; i++) fill(i, a, b);
+    g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute("aA", new THREE.BufferAttribute(a, 4)); g.setAttribute("aB", new THREE.BufferAttribute(b, 4));
+    const m = new THREE.Points(g, SM(`attribute vec4 aA; attribute vec4 aB; varying vec4 vC; varying float vF;` + vert,
+      `varying vec4 vC; varying float vF; void main(){ vec2 q=gl_PointCoord-.5; float d=length(q); float a=smoothstep(.5,.0,d); a=a*a; if(a<.01) discard;` + frag + `}`,
+      { transparent: true, depthWrite: false, blending }));
+    m.frustumCulled = false; scene.add(m); return m;
+  };
+  const SIZE = `gl_PointSize=clamp(sz*uPx/max(-mv.z,1.),1.5,140.);`;
+  U.uPx = { value: 800 };
+  const PX = `uniform float uPx;`;
+  PTS(lamps.length, (i, a, b) => { a.set([lamps[i][0], 6, lamps[i][1], R()], i * 4); },
+    PX + `void main(){ vec4 mv=viewMatrix*vec4(aA.xyz,1.); float sz=3.2; ${SIZE} gl_Position=projectionMatrix*mv;
+      float d=length(aA.xyz-cameraPosition); vF=1.-exp(-pow(d*uFogD,2.)); vC=vec4(vec3(1.,.72,.42)*3.,uNight*(1.-uRuin)*(1.-uSpace)*step(.15,aA.w)); }`,
+    `gl_FragColor=vec4(vC.rgb*(1.-vF*.7),a*vC.a);`);
+  const CARS = 1400;
+  PTS(CARS, (i, a, b) => { const alongX = R() < .5, lane = Math.floor(R() * 40); a.set([alongX ? 1 : 0, lane, R(), R()], i * 4); b.set([.6 + R() * .8, R() < .5 ? 1 : -1, R(), 0], i * 4); },
+    PX + `void main(){ float L=1400.; float t=fract(aA.z+uTime*aB.x*.012*aB.y);
+      vec3 p = aA.x>.5 ? vec3(t*L-L*.5, 1.2, -62.-aA.y*34.-17.+aB.y*2.5) : vec3(-646.+aA.y*34.+17.+aB.y*2.5, 1.2, -50.-t*1500.);
+      vec4 mv=viewMatrix*vec4(p,1.); float sz=2.4; ${SIZE} gl_Position=projectionMatrix*mv;
+      float d=length(p-cameraPosition); vF=1.-exp(-pow(d*uFogD,2.));
+      bool toward = aA.x>.5 ? (aB.y*p.x<0.) : (aB.y<0.);
+      vec3 c = (aA.x<.5 && aB.y>0.) ? vec3(1.,.12,.06)*2.5 : vec3(1.,.92,.8)*3.;
+      vC=vec4(c,(.25+uNight*.85)*(1.-uRuin)*(1.-uSpace)*step(aA.w,.35+uCityH*.6)); }`,
+    `gl_FragColor=vec4(vC.rgb*(1.-vF*.8),a*vC.a);`);
+  PTS(90, (i, a, b) => { a.set([(R() - .5) * 500, 34 + R() * 110, -50 - R() * 600, R()], i * 4); b.set([8 + R() * 30, .05 + R() * .15, R() * 6.28, R()], i * 4); },
+    PX + `void main(){ float an=aB.z+uTime*aB.y*(aB.w<.5?1.:-1.); vec3 p=aA.xyz+vec3(cos(an)*aB.x,sin(uTime*.7+aB.z)*3.,sin(an)*aB.x*.5);
+      vec4 mv=viewMatrix*vec4(p,1.); float sz=1.6; ${SIZE} gl_Position=projectionMatrix*mv;
+      float blink=step(.55,fract(uTime*1.2+aB.w)); vC=vec4(mix(vec3(.6,1.,.85)*2.,vec3(1.,.15,.1)*5.,blink*step(.5,aB.w)), step(aA.w,uDrones)*(1.-uSpace)); vF=0.; }`,
+    `gl_FragColor=vec4(vC.rgb,a*vC.a);`);
+  const FIRE = [[-90, -210], [60, -300], [-30, -420], [180, -520], [-220, -600], [20, -760], [300, -380], [-150, -300]];
+  PTS(FIRE.length * 60, (i, a, b) => { const f = FIRE[i % FIRE.length]; a.set([f[0] + (R() - .5) * 18, 0, f[1] + (R() - .5) * 18, R()], i * 4); b.set([.25 + R() * .3, R(), 0, 0], i * 4); },
+    PX + `void main(){ float life=fract(uTime*aB.x+aA.w); vec3 p=aA.xyz+vec3(sin(life*6.+aA.w*20.)*3.,life*55.,0.);
+      vec4 mv=viewMatrix*vec4(p,1.); float sz=(16.+aB.y*10.)*(1.-life*.6); ${SIZE} gl_Position=projectionMatrix*mv;
+      vec3 c=mix(vec3(1.,.75,.3)*6.,vec3(1.,.2,.04)*2.,smoothstep(0.,.6,life)); vC=vec4(c,uFire*(1.-life)); vF=0.; }`,
+    `gl_FragColor=vec4(vC.rgb,a*vC.a);`);
+  PTS(FIRE.length * 30, (i, a, b) => { const f = FIRE[i % FIRE.length]; a.set([f[0] + (R() - .5) * 10, 0, f[1] + (R() - .5) * 10, R()], i * 4); b.set([.03 + R() * .03, R(), 0, 0], i * 4); },
+    PX + `void main(){ float life=fract(uTime*aB.x+aA.w); vec3 p=aA.xyz+vec3(life*60.+sin(life*4.)*10.,30.+life*260.,0.);
+      vec4 mv=viewMatrix*vec4(p,1.); float sz=60.+life*160.; ${SIZE} gl_Position=projectionMatrix*mv;
+      vC=vec4(mix(vec3(.08,.05,.04),uFogC*.5,life),uFire*.55*smoothstep(0.,.15,life)*(1.-life)); vF=0.; }`,
+    `gl_FragColor=vec4(vC.rgb,a*vC.a);`, THREE.NormalBlending);
+
+  // rain and snow just outside the glass
+  const fall = (n, snow) => PTS(n, (i, a, b) => { a.set([(R() - .5) * 40, R() * 40, -1.6 - Math.pow(R(), 1.5) * 40, R()], i * 4); },
+    PX + `void main(){ vec3 p=aA.xyz; float sp=${snow ? "1.2" : "22."}; p.y=mod(p.y-uTime*sp*(.7+aA.w*.6),40.)+${(ROOM.y - 12).toFixed(1)};
+      ${snow ? "p.x+=sin(uTime*.8+aA.w*30.)*.6;" : "p.x+=(p.y-30.)*.05;"}
+      vec4 mv=viewMatrix*vec4(p,1.); float sz=${snow ? ".09" : ".035"}; ${SIZE} gl_Position=projectionMatrix*mv;
+      vC=vec4(${snow ? "vec3(1.)*(.6+uHemiI*.4)" : "mix(uHor,vec3(1.),.4)*.9"},${snow ? "uSnow*.9" : "uRain*.5"}); vF=0.; }`,
+    `gl_FragColor=vec4(vC.rgb,a*vC.a);`, snow ? THREE.NormalBlending : THREE.AdditiveBlending);
+  fall(2600, false); fall(2200, true);
+
+  // searchlights
+  const beamGeo = new THREE.ConeGeometry(30, 520, 32, 1, true); beamGeo.rotateX(Math.PI); beamGeo.translate(0, 260, 0);
+  const beamMat = SM(`varying vec3 vN; varying vec3 vW; varying float vY; void main(){ vY=position.y/520.; vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; vN=normalize(mat3(modelMatrix)*normal); gl_Position=projectionMatrix*viewMatrix*w; }`,
+    `varying vec3 vN; varying vec3 vW; varying float vY; void main(){ vec3 V=normalize(cameraPosition-vW); float e=pow(abs(dot(normalize(vN),V)),2.); gl_FragColor=vec4(vec3(1.,.25,.2)*uScan*.22*e*pow(1.-vY,1.4),1.); }`,
+    { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+  const beams = [[-160, -260], [90, -380], [260, -540]].map(([x, z]) => { const m = new THREE.Mesh(beamGeo, beamMat); m.position.set(x, 0, z); scene.add(m); return m; });
+
+  // the monolith, the departing light, the mind-lines, the planet and orbital
+  const mono = new THREE.Mesh(new THREE.BoxGeometry(16, 1, 4).translate(0, .5, 0), new THREE.MeshStandardMaterial({ color: 0x030304, roughness: .12, metalness: .9 }));
+  mono.position.set(150, 0, -430); mono.rotation.y = -.25; scene.add(mono);
+  const glowMat = (col) => SM(`varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+    `varying vec2 vUv; void main(){ float d=length(vUv-.5)*2.; float a=exp(-d*d*6.)+exp(-d*40.)*3.; gl_FragColor=vec4(${col}*a*uDepart,1.); }`, { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+  const depart = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), glowMat("vec3(.8,.9,1.)*4.")); scene.add(depart);
+  const trail = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), SM(`varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+    `varying vec2 vUv; void main(){ float a=pow(vUv.y,3.)*exp(-pow((vUv.x-.5)*8.,2.)); gl_FragColor=vec4(vec3(.6,.75,1.)*a*uDepart*1.5,1.); }`, { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  scene.add(trail);
+  { const N = 32, M = 160, pos = new Float32Array(N * M * 2 * 3), at = new Float32Array(N * M * 2 * 2); let k = 0;
+    for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) for (const e of [0, 1]) { at[k * 2] = (j + e) / M; at[k * 2 + 1] = i; k++; }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setAttribute("aT", new THREE.BufferAttribute(at, 2));
+    const lines = new THREE.LineSegments(g, SM(`attribute vec2 aT; varying float vA; varying float vI;
+      void main(){ float i=aT.y, t=aT.x; vec3 p=vec3(mix(-2600.,2600.,t), 260.+i*22.+sin(t*5.+uTime*(.25+i*.013)+i)*180.*sin(uTime*.15+i*.7), -1700.-i*30.+cos(t*3.+i)*300.);
+        vA=sin(t*3.14159); vI=i; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`,
+      `varying float vA; varying float vI; void main(){ vec3 c=.5+.5*cos(6.2831*(vec3(.62,.72,.85)+vI*.025+uTime*.02)); gl_FragColor=vec4(c*1.6*vA*uMind*.5,1.); }`,
+      { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    lines.frustumCulled = false; scene.add(lines); }
+  const planet = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 64), SM(
+    `varying vec3 vN; varying vec3 vW; void main(){ vN=normalize(mat3(modelMatrix)*normal); vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
+    `varying vec3 vN; varying vec3 vW; void main(){ vec3 n=normalize(vN); vec3 L=normalize(vec3(-1.,.35,.5)); vec3 V=normalize(cameraPosition-vW);
+      vec2 uv=vec2(atan(n.z,n.x)*2.,n.y*2.4); float land=smoothstep(.52,.56,fbm(uv*1.6+.3)); float cl=smoothstep(.5,.8,fbm(uv*3.+vec2(uTime*.01,0.)));
+      vec3 alb=mix(vec3(.02,.07,.2),mix(vec3(.12,.25,.08),vec3(.45,.38,.25),fbm(uv*5.)),land); alb=mix(alb,vec3(.9),cl*.85);
+      float dl=max(dot(n,L),0.); vec3 col=alb*dl*1.6+vec3(.25,.5,1.)*pow(1.-max(dot(n,V),0.),3.)*(dl*.9+.08)*1.5;
+      float cityL=step(.93,h21(floor(uv*160.)))*land*(1.-cl)*smoothstep(.15,-.05,dot(n,L)); col+=vec3(1.,.75,.4)*cityL*1.2;
+      gl_FragColor=vec4(col*uSpace,1.); }`, { transparent: true }));
+  planet.scale.setScalar(1500); planet.position.set(1800, -520, -3600); scene.add(planet);
+  const orbital = new THREE.Mesh(new THREE.CylinderGeometry(2900, 2900, 90, 256, 1, true), SM(
+    `varying vec3 vN; varying vec3 vW; varying vec2 vUv; void main(){ vUv=uv; vN=normalize(mat3(modelMatrix)*normal); vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
+    `varying vec3 vN; varying vec3 vW; varying vec2 vUv; void main(){ vec3 L=normalize(vec3(-1.,.35,.5)); float dl=abs(dot(normalize(vN),L))*.8+.1;
+      float strip=fbm(vec2(vUv.x*300.,vUv.y*3.)); vec3 alb=mix(vec3(.5,.55,.6),mix(vec3(.15,.3,.12),vec3(.1,.25,.45),step(.55,strip)),smoothstep(.15,.25,vUv.y)*smoothstep(.85,.75,vUv.y));
+      vec3 col=alb*dl+vec3(1.,.85,.6)*step(.97,h21(floor(vUv*vec2(2000.,12.))))*.8;
+      gl_FragColor=vec4(col*uSpace,1.); }`, { transparent: true, side: THREE.DoubleSide }));
+  orbital.position.copy(planet.position); orbital.rotation.set(1.18, 0, .32); scene.add(orbital);
+
+  // ---------- the room ----------
+  const room = new THREE.Group(); room.position.copy(ROOM); scene.add(room);
+  const canvasTex = (w, h, draw, srgb = true) => { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; };
+  const plaster = canvasTex(256, 256, (g, w, h) => { g.fillStyle = "#c9c2b8"; g.fillRect(0, 0, w, h); for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(${R() < .5 ? "255,255,255" : "60,50,40"},${R() * .05})`; g.fillRect(R() * w, R() * h, 1 + R() * 2, 1 + R() * 2); } });
+  plaster.repeat.set(3, 3);
+  const wood = canvasTex(1024, 512, (g, w, h) => {
+    g.fillStyle = "#7b5b3f"; g.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 1) { const k = Math.sin(y * .07 + Math.sin(y * .013) * 4) * .5 + .5; g.fillStyle = `rgba(${k < .5 ? "40,24,12" : "160,120,80"},${.05 + Math.abs(k - .5) * .12})`; g.fillRect(0, y, w, 1); }
+    for (let i = 0; i < 260; i++) { const y = R() * h, l = 40 + R() * 300, x = R() * w; g.strokeStyle = `rgba(45,28,14,${R() * .18})`; g.lineWidth = .6 + R(); g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x + l * .3, y + (R() - .5) * 6, x + l * .6, y + (R() - .5) * 6, x + l, y + (R() - .5) * 4); g.stroke(); }
+  });
+  const M = {
+    wall: new THREE.MeshStandardMaterial({ map: plaster, roughness: .96 }),
+    steel: new THREE.MeshStandardMaterial({ color: 0x1b1d20, roughness: .45, metalness: .7 }),
+    sill: new THREE.MeshStandardMaterial({ color: 0xd8d3ca, roughness: .55 }),
+    desk: new THREE.MeshPhysicalMaterial({ map: wood, roughness: .5, clearcoat: .35, clearcoatRoughness: .35 }),
+    floor: new THREE.MeshStandardMaterial({ color: 0x3a2c22, roughness: .7 }),
+    mug: new THREE.MeshPhysicalMaterial({ color: 0xe9e3d8, roughness: .35, clearcoat: .8, clearcoatRoughness: .15 }),
+    coffee: new THREE.MeshStandardMaterial({ color: 0x1e120a, roughness: .15 }),
+    phone: new THREE.MeshPhysicalMaterial({ color: 0x0b0c0e, roughness: .25, metalness: .3, clearcoat: 1 }),
+    screen: new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveIntensity: .6, roughness: .2 }),
+    book: new THREE.MeshStandardMaterial({ color: 0x34404f, roughness: .8 }),
+    pages: new THREE.MeshStandardMaterial({ color: 0xeae5da, roughness: .9 }),
+    pot: new THREE.MeshStandardMaterial({ color: 0xa8603f, roughness: .85 }),
+    leaf: new THREE.MeshStandardMaterial({ color: 0x2f5a2a, roughness: .55, side: THREE.DoubleSide }),
+    bars: new THREE.MeshStandardMaterial({ color: 0xf8e9f0, roughness: .3, transparent: true, opacity: 0 }),
+  };
+  const box = (w, h, d, x, y, z, m, parent = room) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; parent.add(b); return b; };
+  const ZW = -1.15, T = .3, OX = 1.6, OY0 = .78, OY1 = 2.5;
+  box(1.8, 3.1, T, -OX - .9, 1.55, ZW, M.wall); box(1.8, 3.1, T, OX + .9, 1.55, ZW, M.wall);
+  box(OX * 2, OY0, T, 0, OY0 / 2, ZW, M.wall); box(OX * 2, 3.1 - OY1, T, 0, (3.1 + OY1) / 2, ZW, M.wall);
+  box(.1, 3.1, 5, -3.4, 1.55, 1.4, M.wall); box(.1, 3.1, 5, 3.4, 1.55, 1.4, M.wall); box(6.9, .1, 5, 0, 3.1, 1.4, M.wall); box(6.9, .1, 5, 0, -.05, 1.4, M.floor); box(6.9, 3.1, .1, 0, 1.55, 3.9, M.wall);
+  // steel window: frame, two mullions, a transom
+  const ZF = -1.22, fw = .045, fd = .06;
+  box(OX * 2, fw, fd, 0, OY1 - fw / 2, ZF, M.steel); box(OX * 2, fw, fd, 0, OY0 + fw / 2, ZF, M.steel);
+  box(fw, OY1 - OY0, fd, -OX + fw / 2, (OY0 + OY1) / 2, ZF, M.steel); box(fw, OY1 - OY0, fd, OX - fw / 2, (OY0 + OY1) / 2, ZF, M.steel);
+  [-OX / 3, OX / 3].forEach((x) => box(.032, OY1 - OY0, fd, x, (OY0 + OY1) / 2, ZF, M.steel));
+  box(OX * 2, .032, fd, 0, 2.04, ZF, M.steel);
+  box(OX * 2 + .2, .04, .44, 0, OY0 - .02, -1.03, M.sill);
+  box(2.9, .045, .95, 0, .705, -.33, M.desk);
+  // objects on the desk
+  const mug = new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [.038, 0], [.041, .004], [.043, .02], [.044, .085], [.042, .093], [.039, .093], [.039, .012], [0, .012]].map(([x, y]) => new THREE.Vector2(x, y)), 48), M.mug);
+  mug.position.set(.62, .728, -.4); mug.castShadow = mug.receiveShadow = true; room.add(mug);
+  const handle = new THREE.Mesh(new THREE.TorusGeometry(.024, .0065, 12, 32, Math.PI * 1.1), M.mug); handle.rotation.z = -Math.PI * .55; handle.position.set(.664, .775, -.4); handle.castShadow = true; room.add(handle);
+  const coffee = new THREE.Mesh(new THREE.CircleGeometry(.0385, 40).rotateX(-Math.PI / 2), M.coffee); coffee.position.set(.62, .728 + .078, -.4); room.add(coffee);
+  const phone = new THREE.Mesh(new RoundedBoxGeometry(.074, .008, .152, 4, .008), M.phone); phone.position.set(.95, .732, -.18); phone.rotation.y = .32; phone.castShadow = true; room.add(phone);
+  const screenTex = canvasTex(128, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, "#ffffff"); gr.addColorStop(1, "#9aa3b5"); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.fillStyle = "rgba(255,255,255,.9)"; g.font = "300 44px sans-serif"; g.textAlign = "center"; g.fillText("7:41", w / 2, 78); g.fillStyle = "rgba(255,255,255,.55)"; g.beginPath(); g.roundRect(14, 120, w - 28, 34, 9); g.fill(); g.beginPath(); g.roundRect(14, 162, w - 28, 34, 9); g.fill(); });
+  M.screen.emissiveMap = screenTex;
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(.066, .142).rotateX(-Math.PI / 2), M.screen); scr.position.set(0, .0042, 0); phone.add(scr);
+  const book = box(.21, .016, .29, -.62, .736, -.36, M.book); book.rotation.y = -.12;
+  const pages = box(.2, .012, .28, -.003, -.001, .004, M.pages, book); pages.position.set(.004, 0, 0);
+  const pen = new THREE.Mesh(new THREE.CylinderGeometry(.004, .004, .14, 12).rotateZ(Math.PI / 2), M.steel); pen.position.set(-.4, .733, -.2); pen.rotation.y = .5; pen.castShadow = true; room.add(pen);
+  const pot = new THREE.Mesh(new THREE.CylinderGeometry(.075, .058, .14, 32), M.pot); pot.position.set(1.32, OY0 + .07, -1.05); pot.castShadow = pot.receiveShadow = true; room.add(pot);
+  for (let i = 0; i < 9; i++) { const lf = new THREE.Mesh(new THREE.ConeGeometry(.03, .34 + R() * .18, 3, 1), M.leaf); lf.scale.z = .25; const a = (i / 9) * 6.28; lf.position.set(1.32 + Math.cos(a) * .03, OY0 + .3, -1.05 + Math.sin(a) * .03); lf.rotation.set((R() - .5) * .45, a, (R() - .5) * .45); lf.castShadow = true; room.add(lf); }
+  const bars = []; for (let i = 1; i < 10; i++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(.028, .028, OY1 - OY0 + .4, 20), M.bars); b.position.set(-OX + (i / 10) * OX * 2, (OY0 + OY1) / 2, -1.5); room.add(b); bars.push(b); }
+
+  // room light: the sun through the glass (with shadows), the window as an area light, the phone
+  const sunL = new THREE.DirectionalLight(0xffffff, 1); sunL.castShadow = true; sunL.shadow.mapSize.set(2048, 2048);
+  Object.assign(sunL.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 90 }); sunL.shadow.bias = -.0004; sunL.shadow.normalBias = .02;
+  scene.add(sunL); scene.add(sunL.target); sunL.target.position.copy(ROOM).add(v3(0, 1, 0));
+  const winL = new THREE.RectAreaLight(0xffffff, 1, OX * 2, OY1 - OY0); winL.position.set(0, (OY0 + OY1) / 2, -1.24); winL.lookAt(0, (OY0 + OY1) / 2, 5); room.add(winL);
+  const phoneL = new THREE.PointLight(0xffffff, .05, 1.2, 2); phoneL.position.set(.95, .8, -.18); room.add(phoneL);
+  const amb = new THREE.AmbientLight(0xffffff, .02); scene.add(amb);
+  // a soft environment so the desk and mug pick up the window
+  { const pm = new THREE.PMREMGenerator(renderer); const es = new THREE.Scene(); es.background = new THREE.Color(0x0a0a0c);
+    const w = new THREE.Mesh(new THREE.PlaneGeometry(6, 3), new THREE.MeshBasicMaterial({ color: 0xffffff })); w.position.set(0, .5, -4); es.add(w);
+    scene.environment = pm.fromScene(es, .04).texture; }
+  const roomMats = [M.wall, M.desk, M.mug, M.phone, M.sill, M.steel, M.floor, M.book, M.pot, M.leaf, M.bars, mono.material];
+
+  // ---------- post: bloom + composite ----------
+  const VQ = `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`;
+  const qScene = new THREE.Scene(), qCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); qScene.add(quad);
+  const RT = (s) => new THREE.WebGLRenderTarget(1, 1, Object.assign({ type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false }, s));
+  const rtScene = RT({ depthBuffer: true, samples: 4 }), bright = RT(), lv = [RT(), RT(), RT(), RT(), RT()], tmp = [RT(), RT(), RT(), RT(), RT()], fogA = RT(), fogB = RT();
+  const brightMat = new THREE.ShaderMaterial({ uniforms: { t: { value: null } }, vertexShader: VQ, fragmentShader: `uniform sampler2D t; varying vec2 vUv; void main(){ vec3 c=texture2D(t,vUv).rgb; float l=dot(c,vec3(.2126,.7152,.0722)); gl_FragColor=vec4(c*smoothstep(.85,1.8,l),1.); }` });
+  const blurMat = new THREE.ShaderMaterial({ uniforms: { t: { value: null }, d: { value: new THREE.Vector2() } }, vertexShader: VQ,
+    fragmentShader: `uniform sampler2D t; uniform vec2 d; varying vec2 vUv; void main(){ vec3 c=texture2D(t,vUv).rgb*.227027; c+=(texture2D(t,vUv+d*1.3846).rgb+texture2D(t,vUv-d*1.3846).rgb)*.3162162; c+=(texture2D(t,vUv+d*3.2308).rgb+texture2D(t,vUv-d*3.2308).rgb)*.0702703; gl_FragColor=vec4(c,1.); }` });
+  const comp = new THREE.ShaderMaterial({
+    uniforms: { tScene: { value: null }, b0: { value: null }, b1: { value: null }, b2: { value: null }, b3: { value: null }, b4: { value: null }, tFog: { value: null }, uWin: { value: new THREE.Vector4() }, uRain: U.uRain, uTime: U.uTime, uGlitch: { value: 0 }, uExp: { value: 1 }, uAspect: { value: 1 }, uRes: { value: new THREE.Vector2() } },
+    vertexShader: VQ,
+    fragmentShader: `uniform sampler2D tScene,b0,b1,b2,b3,b4,tFog; uniform vec4 uWin; uniform float uRain,uTime,uGlitch,uExp,uAspect; uniform vec2 uRes; varying vec2 vUv;
+    float h11(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}
+    float h21(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
+    vec3 N13(float p){vec3 p3=fract(vec3(p)*vec3(.1031,.11369,.13787));p3+=dot(p3,p3.yzx+19.19);return fract(vec3((p3.x+p3.y)*p3.z,(p3.x+p3.z)*p3.y,(p3.y+p3.z)*p3.x));}
+    float Saw(float b,float t){return smoothstep(0.,b,t)*smoothstep(1.,b,t);}
+    vec2 DropLayer(vec2 uv,float t){ vec2 UV=uv; uv.y+=t*.75; vec2 a=vec2(6.,1.); vec2 grid=a*2.; vec2 id=floor(uv*grid);
+      float cs=N13(id.x).x; uv.y+=cs; id=floor(uv*grid); vec3 n=N13(id.x*35.2+id.y*2376.1); vec2 st=fract(uv*grid)-vec2(.5,0.);
+      float x=n.x-.5; float y=UV.y*20.; float wig=sin(y+sin(y)); x+=wig*(.5-abs(x))*(n.z-.5); x*=.7;
+      float ti=fract(t+n.z); y=(Saw(.85,ti)-.5)*.9+.5; vec2 p=vec2(x,y); float d=length((st-p)*a.yx);
+      float md=smoothstep(.4,0.,d); float r=sqrt(smoothstep(1.,y,st.y)); float cd=abs(st.x-x);
+      float tr=smoothstep(.23*r,.15*r*r,cd); float tf=smoothstep(-.02,.02,st.y-y); tr*=tf*r*r;
+      y=UV.y; float tr2=smoothstep(.2*r,0.,cd); float dr=max(0.,(sin(y*(1.-y)*120.)-st.y))*tr2*tf*n.z;
+      y=fract(y*10.)+(st.y-.5); float dd=length(st-vec2(x,y)); dr=smoothstep(.3,0.,dd); return vec2(md+dr*r*tf,tr); }
+    float Static(vec2 uv,float t){ uv*=40.; vec2 id=floor(uv); uv=fract(uv)-.5; vec3 n=N13(id.x*107.45+id.y*3543.654); vec2 p=(n.xy-.5)*.7; float d=length(uv-p); return smoothstep(.3,0.,d)*fract(n.z*10.)*Saw(.025,fract(t+n.z)); }
+    vec2 Drops(vec2 uv,float t){ float s=Static(uv,t); vec2 m1=DropLayer(uv,t), m2=DropLayer(uv*1.85,t); float c=smoothstep(.3,1.,s+m1.x+m2.x); return vec2(c,max(m1.y,m2.y)); }
+    vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
+    void main(){
+      vec2 uv=vUv;
+      if(uGlitch>.01){ float fr=floor(uTime*14.); float band=floor(uv.y*36.); float g=step(1.-uGlitch*.22,h11(band*1.7+fr*7.3)); uv.x+=(h11(band*3.1+fr)-.5)*.08*g; }
+      vec2 w=(uv-uWin.xy)/(uWin.zw-uWin.xy);
+      float inW=step(0.,w.x)*step(w.x,1.)*step(0.,w.y)*step(w.y,1.);
+      vec3 col;
+      if(uRain>.01 && inW>.5){
+        vec2 duv=vec2(w.x*(uWin.z-uWin.x)*uAspect,w.y*(uWin.w-uWin.y))*3.2; float t=uTime*.18;
+        vec2 c=Drops(duv,t); vec2 e=vec2(.0012,0.);
+        vec2 nn=vec2(Drops(duv+e,t).x-c.x,Drops(duv+e.yx,t).x-c.x);
+        vec2 suv=uv+nn*.35*uRain;
+        float fogAmt=uRain*.32*(1.-smoothstep(.1,.25,c.y));
+        col=mix(texture2D(tScene,suv).rgb,texture2D(tFog,suv).rgb,fogAmt*(1.-c.x));
+      } else col=texture2D(tScene,uv).rgb;
+      if(uGlitch>.01){ float s=step(1.-uGlitch*.15,h11(floor(uv.y*90.)+floor(uTime*20.))); col.r=mix(col.r,texture2D(tScene,uv+vec2(.006,0.)).r,s); col.b=mix(col.b,texture2D(tScene,uv-vec2(.006,0.)).b,s); }
+      vec3 bl=texture2D(b0,uv).rgb*.4+texture2D(b1,uv).rgb*.5+texture2D(b2,uv).rgb*.6+texture2D(b3,uv).rgb*.7+texture2D(b4,uv).rgb*.8;
+      col+=bl*.24;
+      col=aces(col*uExp);
+      vec2 q=(vUv-.5)*vec2(uAspect,1.); col*=mix(.62,1.,smoothstep(1.05,.25,length(q)));
+      col=pow(col,vec3(1./2.2));
+      col+=(h21(vUv*uRes+fract(uTime*7.)*91.)-.5)*.035;
+      gl_FragColor=vec4(col,1.);
+    }` });
+  const pass = (mat, target) => { quad.material = mat; renderer.setRenderTarget(target); renderer.render(qScene, qCam); };
+
+  let W0 = 0, H0 = 0, PR = window.__fpPR || Math.min(devicePixelRatio || 1, 1.6), slow = 0;
+  function resize(W, H) {
+    W0 = W; H0 = H; renderer.setPixelRatio(PR); renderer.setSize(W, H, false);
+    const w = Math.floor(W * PR), h = Math.floor(H * PR);
+    rtScene.setSize(w, h); bright.setSize(w >> 1, h >> 1);
+    lv.forEach((r, i) => { r.setSize(Math.max(1, w >> (i + 1)), Math.max(1, h >> (i + 1))); tmp[i].setSize(Math.max(1, w >> (i + 1)), Math.max(1, h >> (i + 1))); });
+    fogA.setSize(w >> 2, h >> 2); fogB.setSize(w >> 2, h >> 2);
+    U.uPx.value = h * .5 / Math.tan(cam.fov * Math.PI / 360);
+    comp.uniforms.uRes.value.set(w, h);
+  }
+  const blur = (src, mid, dst, sx) => { blurMat.uniforms.t.value = src.texture; blurMat.uniforms.d.value.set(sx / dst.width, 0); pass(blurMat, mid); blurMat.uniforms.t.value = mid.texture; blurMat.uniforms.d.value.set(0, sx / dst.height); pass(blurMat, dst); };
+  const lum = (c) => .2126 * c.r + .7152 * c.g + .0722 * c.b;
+  const corner = new THREE.Vector3();
+
+  function frame(t, W, H, S, ptr) {
+    // dials -> uniforms
+    U.uTime.value = t;
+    U.uTop.value.copy(lin(S.sky[0])); U.uMid.value.copy(lin(S.sky[1])); U.uHor.value.copy(lin(S.sky[2])); U.uSunC.value.copy(lin(S.sunC)); U.uWinC.value.copy(lin(S.winC));
+    const map = { sun: "uSun", stars: "uStars", aurora: "uAurora", cloud: "uCloud", split: "uSplit", grid: "uGrid", space: "uSpace", fire: "uFire", cityH: "uCityH", dens: "uDens", winLit: "uWinLit", neon: "uNeon", green: "uGreen", ruin: "uRuin", round: "uRound", crystal: "uCrystal", sync: "uSync", drones: "uDrones", scan: "uScan", rain: "uRain", snow: "uSnow", mind: "uMind", depart: "uDepart", bars: "uBars" };
+    for (const k in map) U[map[k]].value = S[k];
+    const el = Math.max(.03, Math.min(.75, (.8 - S.sunY) * 1.05)), az = .42;
+    U.uSunDir.value.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el));
+    const skyL = lum(U.uMid.value) * .5 + lum(U.uHor.value) * .3 + lum(U.uTop.value) * .2;
+    const day = Math.min(1, skyL * 2.2);
+    U.uNight.value = 1 - Math.min(1, skyL * 3.2);
+    U.uHemiSky.value.copy(U.uTop.value).lerp(U.uMid.value, .5); U.uHemiGround.value.copy(U.uHor.value).multiplyScalar(.35);
+    U.uHemiI.value = 2.6; U.uSunI.value = S.sun * 5.5;
+    U.uFogC.value.copy(U.uHor.value).lerp(U.uMid.value, .18);
+    U.uFogD.value = .00042 + S.fog * .0021;
+    // scene pieces
+    const now = t;
+    beams.forEach((b, i) => { b.visible = S.scan > .01; b.rotation.z = Math.sin(now * .45 + i * 2.1) * .5; b.rotation.x = Math.cos(now * .3 + i) * .25; });
+    mono.visible = S.monolith > .01; mono.scale.y = 230 * S.monolith;
+    const k = (now * .07) % 1; depart.visible = trail.visible = S.depart > .01;
+    depart.position.set(-80 + Math.sin(k * 3) * 40, 60 + k * 1100, -900 - k * 400); depart.scale.setScalar(70); depart.lookAt(cam.position);
+    trail.position.copy(depart.position).add(v3(0, -170, 0)); trail.scale.set(18, 340, 1); trail.lookAt(cam.position.x, trail.position.y, cam.position.z);
+    planet.visible = orbital.visible = S.space > .01;
+    bars.forEach((b) => { b.visible = S.bars > .01; }); M.bars.opacity = Math.min(1, S.bars * 1.3);
+    // room light follows the world outside
+    sunL.position.copy(sunL.target.position).addScaledVector(U.uSunDir.value, 40);
+    sunL.color.copy(U.uSunC.value); sunL.intensity = S.sun * 4 * (1 - S.space);
+    const wc = U.uHor.value.clone().lerp(U.uMid.value, .5);
+    wc.add(U.uWinC.value.clone().multiplyScalar(S.winLit * .08 * U.uNight.value));
+    wc.add(new THREE.Color(1, .1, .6).multiplyScalar(S.neon * .06)).add(new THREE.Color(1, .35, .1).multiplyScalar(S.fire * .3)).add(new THREE.Color(.2, .4, 1).multiplyScalar(S.space * .3));
+    winL.color.copy(wc); winL.intensity = 3.2;
+    amb.color.copy(wc); amb.intensity = .04;
+    M.screen.emissive.copy(U.uWinC.value).lerp(new THREE.Color(1, 1, 1), .4); M.screen.emissiveIntensity = .5 + U.uNight.value * .6;
+    phoneL.color.copy(M.screen.emissive); phoneL.intensity = .03 + U.uNight.value * .12;
+    const envI = .15 + day * .9; roomMats.forEach((m) => (m.envMapIntensity = envI));
+    // camera: a seated eye that leans with the pointer
+    const narrow = W < H * .9;
+    cam.fov = narrow ? 70 : 52; cam.aspect = W / H; cam.updateProjectionMatrix();
+    const eye = v3(ptr.x * .16, 1.24 - ptr.y * .07, narrow ? 1.25 : 1.55).add(ROOM);
+    cam.position.copy(eye); cam.lookAt(v3(ptr.x * .9, narrow ? .55 - ptr.y * .3 : 1.52 - ptr.y * .35, -10).add(ROOM));
+    if (W !== W0 || H !== H0) resize(W, H);
+    U.uPx.value = Math.floor(H * PR) * .5 / Math.tan(cam.fov * Math.PI / 360);
+    sky.position.copy(cam.position);
+    // render
+    renderer.setRenderTarget(rtScene); renderer.render(scene, cam);
+    brightMat.uniforms.t.value = rtScene.texture; pass(brightMat, bright);
+    lv.forEach((r, i) => blur(i ? lv[i - 1] : bright, tmp[i], r, 1.2));
+    if (S.rain > .01) { blur(rtScene, fogA, fogB, 2.2); blur(fogB, fogA, fogB, 3.5); }
+    // the glass, in screen space, for the rain
+    const pts = [[-OX, OY0], [OX, OY0], [-OX, OY1], [OX, OY1]].map(([x, y]) => { corner.set(x, y, -1.22).add(ROOM).project(cam); return [(corner.x + 1) / 2, (corner.y + 1) / 2]; });
+    const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+    Object.assign(comp.uniforms, {});
+    comp.uniforms.uWin.value.set(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys));
+    comp.uniforms.tScene.value = rtScene.texture; ["b0", "b1", "b2", "b3", "b4"].forEach((n, i) => (comp.uniforms[n].value = lv[i].texture)); comp.uniforms.tFog.value = fogB.texture;
+    comp.uniforms.uGlitch.value = S.glitch; comp.uniforms.uAspect.value = W / H;
+    comp.uniforms.uExp.value = .95 + .9 * Math.min(1, U.uNight.value);
+    pass(comp, null);
+  }
+  const project = (x, y, z) => { corner.set(x, y, z).project(cam); return [(corner.x + 1) / 2 * W0, (1 - corner.y) / 2 * H0, corner.z < 1]; };
+  // a cheap guard for slow devices: drop the resolution once if frames run long
+  let acc = 0, n = 0;
+  const watch = (dt) => { acc += dt; n++; if (n === 90) { if (acc / n > 30 && PR > .9) { PR = Math.max(.8, PR * .7); W0 = 0; } acc = 0; n = 0; } };
+  window.FP3 = { frame, project, watch };
+} catch (e) { console.warn("3D window unavailable, using the drawn view", e); window.FP3_FAIL = true; }
+</script>
+</body></html>
