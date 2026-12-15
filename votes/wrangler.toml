@@ -1,0 +1,15 @@
+name = "pfh-votes"
+main = "worker.js"
+compatibility_date = "2024-09-01"
+
+# Create once:  npx wrangler d1 create pfh-votes   (paste the id below)
+#               npx wrangler d1 execute pfh-votes --remote --file schema.sql
+[[d1_databases]]
+binding = "DB"
+database_name = "pfh-votes"
+database_id = "REPLACE_WITH_D1_ID"
+
+[vars]
+ORIGINS = "https://pathforhumanity.com,https://www.pathforhumanity.com"
+
+# Route: votes.pathforhumanity.com (needs the domain on Cloudflare DNS) or use the workers.dev URL.

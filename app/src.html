@@ -1,0 +1,542 @@
+<title>Path for Humanity</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Overpass:wght@300;400;600;700&family=Overpass+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07090c;--bg2:#0e1217;--line:#1f2630;--fg:#eef1f4;--fg2:#aab3bd;--fg3:#6d7783;
+  --good:#7FB2FF;--mixed:#F2C46B;--bad:#FF6B5E;--stall:#A9B4BE;--you:#ffffff;
+  --glass:rgba(9,12,16,.78);--serif:"Instrument Serif",Georgia,"Times New Roman",serif;
+  --sans:Overpass,system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"Overpass Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font:400 16px/1.55 var(--sans);overflow-x:hidden}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.mono{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--fg2)}
+h1,h2,h3{font-family:var(--serif);font-weight:400;margin:0;line-height:1.02}
+button{font:inherit;color:inherit;cursor:pointer}
+.k-good{--k:var(--good)}.k-mixed{--k:var(--mixed)}.k-bad{--k:var(--bad)}.k-stall{--k:var(--stall)}
+.chip{display:inline-flex;align-items:center;gap:6px}
+.chip:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--k)}
+
+/* top bar */
+.bar{position:fixed;inset:0 0 auto;z-index:40;display:flex;justify-content:space-between;align-items:center;
+  padding-block:calc(12px + env(safe-area-inset-top,0px)) 12px;pointer-events:none}
+.bar .mark{font-family:var(--serif);font-size:20px;pointer-events:auto}
+.bar .count{pointer-events:auto}
+.prog{position:fixed;left:0;top:0;height:2px;background:var(--fg);z-index:41;width:0;transition:width .2s}
+
+/* hero */
+.hero{position:relative;min-height:100svh;display:grid;place-items:end start;padding-block:22vh 14vh;overflow:hidden}
+.mosaic{position:absolute;inset:-6%;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;transform:rotate(-4deg) scale(1.1);animation:drift 40s ease-in-out infinite alternate;opacity:.55}
+.mosaic div{aspect-ratio:19/10;background:center/cover;border-radius:3px;max-width:100%}
+@media (max-width:720px){.mosaic{grid-template-columns:repeat(3,1fr)}}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,9,12,.85),rgba(7,9,12,.3) 70%),linear-gradient(180deg,rgba(7,9,12,.1),rgba(7,9,12,.3) 50%,var(--bg))}
+@keyframes drift{to{transform:rotate(-4deg) scale(1.16) translateY(-6%)}}
+.hero .in{position:relative;z-index:2;max-width:880px}
+.hero h1{font-size:clamp(46px,8vw,104px);letter-spacing:-.01em}
+.hero h1 em{font-style:italic;color:var(--fg2)}
+.hero p{font-size:clamp(17px,2vw,21px);color:var(--fg2);max-width:600px;margin:22px 0 0}
+.cue{margin-top:44px;display:flex;gap:12px;align-items:center}
+.cue i{display:block;width:1px;height:42px;background:linear-gradient(var(--fg),transparent);animation:cue 2s infinite}
+@keyframes cue{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* the stage: two worlds side by side */
+.stage{position:fixed;inset:0;z-index:1;display:flex;opacity:0;transition:opacity .7s;pointer-events:none;background:var(--bg)}
+.stage.on{opacity:1}
+.half{position:relative;flex:1 1 50%;overflow:hidden;transition:flex-basis 1s cubic-bezier(.7,0,.2,1),filter 1s}
+.half+.half{border-left:1px solid #000}
+.half .ph{position:absolute;inset:0;background:center/cover no-repeat;transition:opacity 1s,transform 8s linear;transform:scale(1.04)}
+.half .ph.b{opacity:0}
+.stage.on .half .ph{transform:scale(1.12)}
+.half:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,9,12,.55),transparent 30%,transparent 50%,rgba(7,9,12,.92))}
+.half .lab{transition:opacity .6s;position:absolute;left:0;right:0;bottom:0;z-index:2;padding:0 clamp(16px,3vw,40px) clamp(150px,22vh,220px)}
+.half .lab .mono{color:var(--k)}
+.half .lab h3{font-size:clamp(30px,4vw,56px);margin-top:6px}
+.half .lab q{display:block;font-family:var(--serif);font-style:italic;font-size:clamp(17px,1.7vw,23px);color:var(--fg2);margin-top:10px;max-width:520px;quotes:"\201C""\201D"}
+.stage[data-f=a] .a,.stage[data-f=b] .b{flex-basis:72%}
+.stage[data-f=a] .b,.stage[data-f=b] .a{flex-basis:28%;filter:brightness(.35) saturate(.5)}
+.stage[data-f=a] .b .lab q,.stage[data-f=b] .a .lab q{opacity:0}
+.vs{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;font-family:var(--serif);font-style:italic;font-size:26px;
+  width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:1px solid var(--line);transition:opacity .5s,left 1s cubic-bezier(.7,0,.2,1)}
+.stage[data-f=a] .vs{left:72%}.stage[data-f=b] .vs{left:28%}
+.stage[data-f=a] .vs,.stage[data-f=b] .vs,.stage[data-f=t] .vs{opacity:0}
+.stage[data-f=t] .lab{opacity:0}.stage[data-f=t] .half{filter:brightness(.55)}
+
+/* scrolling steps over the stage */
+.chapters{position:relative;z-index:2}
+.step{min-height:100svh;display:flex;align-items:flex-end;justify-content:center;padding-block:0 6vh}
+.card{width:min(560px,100%);background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:14px;padding:22px 24px}
+.card p{margin:8px 0 0;color:var(--fg2)}
+.card p b{color:var(--fg);font-weight:600}
+.step.title{align-items:center}
+.step.title .card{background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;text-align:center}
+.step.title h2{font-size:clamp(56px,10vw,128px);text-shadow:0 4px 40px rgba(0,0,0,.6)}
+.step.title p{font-size:19px;color:var(--fg);text-shadow:0 2px 20px #000}
+.lean{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.lean button{background:transparent;border:1px solid var(--line);border-radius:10px;padding:12px;text-align:left;transition:.2s}
+.lean button:hover{border-color:var(--fg3)}
+.lean button.on{border-color:var(--k);background:color-mix(in srgb,var(--k) 14%,transparent)}
+.lean button small{display:block;color:var(--fg3);font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase}
+.lean button span{font-family:var(--serif);font-size:21px;line-height:1.1}
+
+/* all worlds */
+.section{position:relative;z-index:2;background:var(--bg);padding-block:16vh 10vh}
+.wrap{max-width:1240px;margin:0 auto}
+.section h2{font-size:clamp(44px,7vw,92px)}
+.section .lede{color:var(--fg2);font-size:19px;max-width:620px;margin:16px 0 0}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:34px 0 22px}
+.filters button{background:transparent;border:1px solid var(--line);border-radius:99px;padding:7px 14px 5px}
+.filters button.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.filters button.on.chip:before{background:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.w{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg2);text-align:left;padding:0;transition:transform .3s,border-color .3s}
+.w:hover{transform:translateY(-3px);border-color:var(--fg3)}
+.w .im{aspect-ratio:19/10;background:center/cover no-repeat;max-width:100%}
+.w .tx{padding:14px 16px 16px}
+.w h3{font-size:27px;margin:6px 0 6px}
+.w q{font-family:var(--serif);font-style:italic;color:var(--fg2);font-size:17px;line-height:1.3;quotes:"\201C""\201D"}
+.w .tag{position:absolute;top:10px;left:10px;background:var(--glass);border-radius:99px;padding:4px 10px 2px;font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase}
+.w.sel{border-color:var(--fg);box-shadow:0 0 0 1px var(--fg)}
+
+/* detail sheet */
+.sheet{position:fixed;inset:0;z-index:60;display:grid;place-items:end center;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .3s}
+.sheet.on{opacity:1;pointer-events:auto}
+.sheet .pane{width:min(760px,100%);max-height:92svh;overflow:auto;background:var(--bg2);border:1px solid var(--line);border-radius:18px 18px 0 0;transform:translateY(40px);transition:transform .4s cubic-bezier(.2,.8,.2,1);padding-bottom:env(safe-area-inset-bottom,0px)}
+.sheet.on .pane{transform:none}
+.sheet .im{aspect-ratio:19/10;background:center/cover;max-width:100%;position:relative}
+.sheet .im:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 50%,var(--bg2))}
+.sheet .bd{padding:0 24px 24px;margin-top:-60px;position:relative}
+.sheet h3{font-size:clamp(38px,6vw,58px);margin:6px 0}
+.sheet q{display:block;font-family:var(--serif);font-style:italic;font-size:22px;color:var(--fg);quotes:"\201C""\201D";margin:8px 0 12px}
+.sheet p{color:var(--fg2);margin:0}
+.sheet .x{position:absolute;top:12px;right:12px;z-index:3;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--glass)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.btn{border:1px solid var(--fg);background:var(--fg);color:var(--bg);border-radius:99px;padding:12px 22px 10px;font-weight:600}
+.btn.ghost{background:transparent;color:var(--fg);border-color:var(--line)}
+.odds{display:flex;gap:22px;margin-top:16px;flex-wrap:wrap}
+.odds div b{display:block;font-family:var(--serif);font-size:28px;font-weight:400}
+
+/* journey */
+.journey{position:relative;z-index:2;min-height:100svh;background:var(--bg);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:auto 1fr;overflow:hidden}
+.tl{grid-column:1/-1;padding-block:calc(64px + env(safe-area-inset-top,0px)) 0}
+.tlbar{position:relative;height:28px;margin:0 6px}
+.tlbar:before{content:"";position:absolute;left:0;right:0;top:13px;height:1px;background:var(--line)}
+.tlbar .fillt{position:absolute;left:0;top:13px;height:1px;background:var(--fg);transition:width .9s cubic-bezier(.7,0,.2,1)}
+.tlbar .d{position:absolute;top:9px;width:9px;height:9px;margin-left:-4px;border-radius:50%;background:var(--fg);transition:left .9s}
+.tlbar .d.now{background:var(--bg);border:1px solid var(--fg);box-shadow:0 0 0 0 rgba(255,255,255,.5);animation:pulse 1.8s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+.tlbar .d span{max-width:16ch;overflow:hidden;text-overflow:ellipsis;position:absolute;top:14px;left:50%;transform:translateX(-50%);white-space:nowrap;font-family:var(--mono);font-size:10px;color:var(--fg3)}
+.tlyrs{display:flex;justify-content:space-between;margin-top:14px}
+.jl{padding-block:4vh 8vh;display:flex;flex-direction:column;justify-content:center;max-width:640px;min-width:0}
+.jl .yr{font-family:var(--serif);font-size:clamp(64px,9vw,128px);line-height:.9;margin-top:8px;color:var(--fg3)}
+.jl h2{font-size:clamp(32px,3.6vw,50px);margin-top:10px}
+.jl .ctx{color:var(--fg2);margin:14px 0 6px;max-width:560px}
+.qfade{animation:qin .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes qin{from{opacity:0;transform:translateY(14px)}}
+.opt{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;padding:14px 16px 12px;background:transparent;margin-top:10px;position:relative;overflow:hidden;transition:border-color .2s}
+.opt:hover{border-color:var(--fg3)}
+.opt b{position:relative;font-weight:600;font-size:17px}
+.opt .fill{position:absolute;inset:0 auto 0 0;width:0;background:color-mix(in srgb,var(--fg) 9%,transparent);transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.opt .meta{position:relative;display:none;justify-content:space-between;gap:12px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--fg3);margin-top:4px}
+.answered .opt{cursor:default}.answered .opt .meta{display:flex}
+.answered .opt:not(.me){opacity:.6}
+.opt.me{border-color:var(--fg)}.opt.me .fill{background:color-mix(in srgb,var(--fg) 16%,transparent)}
+.you{margin:16px 0 0;color:var(--fg)}
+.link{background:none;border:0;color:var(--fg3);padding:0;margin-top:16px;text-decoration:underline;text-underline-offset:3px}
+.jr{position:relative;min-width:0;padding:4vh max(16px,env(safe-area-inset-right,0px)) 8vh 2vw;display:flex;flex-direction:column;justify-content:center}
+.jstat{display:flex;gap:24px;flex-wrap:wrap;margin-bottom:12px}
+.jstat b{display:block;font-family:var(--serif);font-weight:400;font-size:30px;line-height:1.1}
+.jm{display:grid;gap:6px;grid-template-columns:repeat(var(--cols,5),minmax(0,1fr))}
+.jt{position:relative;aspect-ratio:19/10;background:center/cover;border-radius:4px;overflow:hidden;transition:opacity .35s,filter .35s;max-width:100%}
+.jt.leaving{opacity:0;filter:grayscale(1)}
+.jt.gone{display:none}
+.jt span{position:absolute;left:0;right:0;bottom:0;padding:18px 10px 7px;background:linear-gradient(transparent,rgba(7,9,12,.9));font-family:var(--serif);font-size:clamp(14px,1.4vw,20px);line-height:1.05;opacity:0;transition:opacity .5s}
+.jt span:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--k);margin-right:6px;vertical-align:middle}
+.jm.few .jt span{opacity:1}
+/* 3D mode */
+.r3{position:absolute;inset:0;z-index:0;display:none}
+.r3 canvas{width:100%;height:100%}
+.journey.three{display:block;height:100svh;min-height:0;padding:0}
+.journey.three .r3{display:block}
+.journey.three .tl{position:absolute;left:0;right:0;top:0;z-index:2;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:14px;background:linear-gradient(rgba(7,9,12,.75),transparent);pointer-events:none}
+.journey.three .jr{display:none}
+.journey.three .jl{position:absolute;z-index:3;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(440px,calc(100% - 32px));max-height:calc(100svh - 150px);overflow:auto;
+  background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:14px;padding:16px 20px 18px;display:block}
+.journey.three .jl .yr{font-size:52px}.journey.three .jl h2{font-size:25px}.journey.three .ctx{font-size:14px;margin:8px 0 2px}
+.journey.three .opt{padding:11px 14px 9px;margin-top:8px}.journey.three .opt b{font-size:15px}
+.hud{position:absolute;z-index:3;right:max(16px,env(safe-area-inset-right,0px));top:calc(112px + env(safe-area-inset-top,0px));display:none;flex-direction:column;align-items:flex-end;gap:8px}
+.journey.three .hud{display:flex}
+.hud .clock{font-family:var(--mono);font-size:15px;letter-spacing:.04em;background:var(--glass);border:1px solid var(--line);border-radius:99px;padding:7px 14px 5px}
+.pill{background:var(--glass);border:1px solid var(--line);border-radius:99px;padding:6px 12px 4px;font-size:13px;color:var(--fg)}
+.tlbar .d.ms{width:7px;height:7px;margin-left:-3px;top:10px;background:var(--fg2)}
+.journey.svmode .jl,.journey.svmode .tl,.journey.svmode .wchip{display:none}
+.sv{position:absolute;z-index:5;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));top:calc(60px + env(safe-area-inset-top,0px));max-width:720px;display:flex;align-items:center;gap:12px;
+  background:#fbfbf9;color:#15181c;border-radius:12px;padding:10px 12px 10px 14px;box-shadow:0 6px 28px rgba(0,0,0,.35)}
+.sv .dot{width:12px;height:12px;border-radius:50%;background:var(--k);flex:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--k) 30%,transparent)}
+.sv .svt{min-width:0;flex:1}.sv b{font-family:var(--serif);font-weight:400;font-size:22px}.sv .mono{color:#5b636c}
+.sv .svroad{font-size:12px;color:#5b636c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sv .svx{background:#15181c;color:#fbfbf9;border:0;border-radius:99px;padding:9px 14px 7px;font-weight:600;font-size:13px;flex:none}
+.svhint{position:absolute;z-index:4;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--glass);border-radius:99px;padding:6px 12px 4px;display:none;white-space:nowrap}
+.journey.svmode .svhint{display:block}
+.journey.svmode .hud{top:calc(150px + env(safe-area-inset-top,0px))}
+.rm li.ms b{font-weight:400;color:var(--fg2)}
+@media (max-width:720px){
+  .journey.three .jl{left:0;right:0;width:auto;bottom:0;border-radius:14px 14px 0 0;max-height:52svh;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+  .journey.three .jl .yr{font-size:40px}.journey.three .jl h2{font-size:21px}.journey.three .ctx{display:none}
+  .hud{top:calc(104px + env(safe-area-inset-top,0px))}.tlyrs span:nth-child(2){visibility:hidden}.hud .clock{font-size:12px}
+  .sv b{font-size:18px}.sv .svx{padding:8px 10px 6px;font-size:12px}
+}
+/* arrival */
+.arrive{position:relative;z-index:2;min-height:100svh;display:flex;align-items:flex-end;padding-block:20vh 10vh;overflow:hidden;background:var(--bg)}
+.arrive .bgimg{position:absolute;inset:0;background:center/cover;transform:scale(1.08);animation:arr 14s ease-out forwards}
+@keyframes arr{to{transform:scale(1)}}
+.arrive:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,9,12,.92),rgba(7,9,12,.55) 55%,rgba(7,9,12,.15)),linear-gradient(transparent 60%,var(--bg))}
+.arrive .in{position:relative;z-index:2;max-width:760px}
+.arrive .mono.chip{color:var(--k)}
+.arrive h2{font-size:clamp(52px,8vw,108px);margin-top:8px}
+.arrive q{display:block;font-family:var(--serif);font-style:italic;font-size:clamp(22px,2.4vw,30px);margin:14px 0;quotes:"\201C""\201D"}
+.arrive p{color:var(--fg2);max-width:620px}
+.road{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0}
+.road span{border:1px solid var(--line);background:var(--glass);border-radius:99px;padding:5px 11px 3px;font-size:13px}
+.road span i{font-style:normal;font-family:var(--mono);font-size:10px;color:var(--fg3);margin-right:6px}
+@media (max-width:720px){
+  .journey{grid-template-columns:1fr;grid-template-rows:auto auto 1fr}
+  .jr{grid-row:2;padding:12px 0 0}
+  .jl{grid-row:3;padding-block:12px 8vh}
+  .jstat b{font-size:22px}
+  .tlbar .d span{display:none}
+}
+.rm{list-style:none;margin:22px 0;padding:0;display:flex;flex-wrap:wrap;gap:0;position:relative}
+.rm li{position:relative;padding:18px 18px 0 0;min-width:0}
+.rm li:before{content:"";position:absolute;top:5px;left:0;right:0;height:1px;background:var(--fg3)}
+.rm li:after{content:"";position:absolute;top:1px;left:0;width:9px;height:9px;border-radius:50%;background:var(--fg)}
+.rm li.end:after{background:var(--k);box-shadow:0 0 0 4px color-mix(in srgb,var(--k) 30%,transparent)}
+.rm li.end:before{display:none}
+.rm i{display:block;font-style:normal;font-family:var(--mono);font-size:11px;color:var(--fg3)}
+.rm b{font-weight:600;font-size:14px}
+@media (max-width:720px){.rm{flex-direction:column}.rm li{padding:0 0 12px 22px}.rm li:before{top:0;bottom:0;left:4px;right:auto;width:1px;height:auto}.rm li:after{top:4px}}
+/* results */
+.res .head{display:grid;gap:28px;grid-template-columns:1fr}
+.big{font-family:var(--serif);font-size:clamp(40px,6.5vw,84px);line-height:1.02}
+.big em{color:var(--k)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px;margin-top:40px}
+.col h4{margin:0 0 4px;font-family:var(--serif);font-weight:400;font-size:26px}
+.col .sub{color:var(--fg3);font-size:13px;margin-bottom:12px}
+.row{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.row .tr{grid-column:1/-1;height:6px;border-radius:0 3px 3px 0;background:var(--line);overflow:hidden}
+.row .tr i{display:block;height:100%;background:var(--k);border-radius:0 3px 3px 0;width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.row .n{font-family:var(--mono);font-size:13px;color:var(--fg2)}
+.row.me .nm:after{content:"you";margin-left:8px;font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--fg);border-radius:99px;padding:1px 6px 0}
+.note{color:var(--fg3);font-size:13px;margin-top:18px}
+
+/* share cards */
+.shares{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;margin-top:56px}
+.sc{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg2)}
+.sc .art{isolation:isolate;position:relative;aspect-ratio:1200/630;max-width:100%;background:center/cover;display:flex;flex-direction:column;justify-content:flex-end;padding:18px 20px}
+.sc .art:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,9,12,.95),rgba(7,9,12,.55) 60%,rgba(7,9,12,.2))}
+.sc .art>*{position:relative}
+.sc .art h5{font-family:var(--serif);font-weight:400;font-size:clamp(24px,3vw,34px);margin:4px 0 2px;line-height:1.05}
+.sc .art>.split{display:flex;position:absolute;inset:0;z-index:-1}
+.sc .art .split div{flex:1;background:center/cover}
+.sc .ft{display:flex;gap:8px;padding:12px;flex-wrap:wrap}
+.sc .ft .btn{padding:9px 16px 7px;font-size:14px}
+.sc textarea{width:calc(100% - 24px);margin:0 12px 12px;background:var(--bg);color:var(--fg2);border:1px solid var(--line);border-radius:8px;font:13px/1.4 var(--mono);padding:10px;height:96px;resize:none}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--fg);color:var(--bg);border-radius:99px;padding:10px 18px 8px;opacity:0;transition:.3s;z-index:80;font-weight:600}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.proto{border:1px dashed var(--fg3);color:var(--fg2);border-radius:10px;padding:10px 14px;font-size:13px;margin-top:22px;max-width:720px}
+
+@media (max-width:720px){
+  .stage{flex-direction:column}
+  .half+.half{border-left:0;border-top:1px solid #000}
+  .half .lab{padding-bottom:18px}
+  .half .lab h3{font-size:28px}
+  .half .lab q{font-size:16px}
+  .stage[data-f=a] .a,.stage[data-f=b] .b{flex-basis:70%}
+  .stage[data-f=a] .b,.stage[data-f=b] .a{flex-basis:30%}
+  .vs{width:44px;height:44px;font-size:20px}
+  .stage[data-f=a] .vs{left:50%;top:70%}.stage[data-f=b] .vs{left:50%;top:30%}
+  .step .card{padding:18px}
+  .bar .count{display:none}
+}
+</style>
+
+<div class="prog" id="prog"></div>
+<header class="bar gut"><span class="mark">Path for Humanity</span><span class="mono count" id="topcount"></span></header>
+
+<section class="hero gut" id="hero">
+  <div class="mosaic" id="mosaic"></div>
+  <div class="in">
+    <div class="mono">2026 &rarr; 2046</div>
+    <h1>Twenty years from now,<br><em>which world do we wake up in?</em></h1>
+    <p>AI will remake the world within a generation. People who study it describe thirty-two places we could end up. Walk the road through time in 3D. Map it: at each milestone, starting with superhuman AI, say what you think will happen. Then see where you end up, and choose the world you actually want. Every answer is counted, and humanity's answer is the sum.</p>
+    <div class="acts" style="margin-top:34px"><button class="btn" id="begin">Start the roadmap</button></div>
+  </div>
+</section>
+
+<section class="journey gut" id="journey">
+  <div class="tl"><div class="tlbar" id="tlbar"></div><div class="tlyrs mono"><span>2026</span><span>Your road</span><span>2046</span></div></div>
+  <div class="r3" id="r3"></div>
+  <div class="hud"><div class="clock" id="hudclock">2026 · 07:00:00</div><button class="pill" id="mute" aria-pressed="true">Sound on</button><div class="pill wchip"><span id="jn2"></span></div></div>
+  <div class="sv" id="sv" hidden><span class="dot"></span><div class="svt"><b id="svname"></b> <span id="svyear"></span> &middot; <span id="svclock" class="mono"></span><div class="svroad" id="svroad"></div></div><button class="svx" id="svleave">Leave street view</button></div>
+  <div class="svhint mono">Drag to look around &middot; tap an arrow to move</div>
+  <div class="jl" id="jq"></div>
+  <div class="jr"><div class="jstat"><div><span class="mono">Worlds still possible</span><b id="jn">32</b></div><div><span class="mono">Forecasters' odds of your road</span><b id="jo">100%</b></div></div><div class="jm" id="jm"></div></div>
+</section>
+
+<section class="arrive gut" id="arrive" hidden><div class="bgimg" id="abg"></div><div class="in" id="ain"></div></section>
+
+<section class="section gut" id="sides" hidden>
+  <div class="wrap">
+    <div class="mono">Before you choose</div>
+    <h2>The worlds, side by side.</h2>
+    <p class="lede">You've seen where you think we're headed. Now look at what's possible. Six pairs of worlds, each pair starting from the same turn and ending two different ways.</p>
+    <div class="acts"><button class="btn ghost" id="skip">Skip to choosing</button></div>
+  </div>
+</section>
+
+<div class="stage" id="stage" data-f="">
+  <div class="half a"><div class="ph"></div><div class="ph b"></div><div class="lab"><div class="mono chip"></div><h3></h3><q></q></div></div>
+  <div class="half b"><div class="ph"></div><div class="ph b"></div><div class="lab"><div class="mono chip"></div><h3></h3><q></q></div></div>
+  <div class="vs">or</div>
+</div>
+
+<main class="chapters" id="chapters"></main>
+
+<section class="section gut" id="all">
+  <div class="wrap">
+    <div class="mono">Every world</div>
+    <h2>Now choose the world you want.</h2>
+    <p class="lede">Thirty-two endings, each one a world someone has argued we could reach by 2046. Not the one you predicted: the one you want. Where your road ended and the worlds you leaned toward are marked. Open any world to read it, then choose it.</p>
+    <div class="filters" id="filters"></div>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<section class="section gut res" id="results" hidden>
+  <div class="wrap">
+    <div class="mono">The count</div>
+    <div class="big" id="headline"></div>
+    <p class="lede" id="mine"></p>
+    <div class="cols" id="cols"></div>
+    <p class="note" id="note"></p>
+    <div class="shares" id="shares"></div>
+    <div class="acts"><button class="btn ghost" id="again">Choose again</button></div>
+  </div>
+</section>
+
+<div class="sheet" id="sheet"><div class="pane" id="pane"></div></div>
+<div class="toast" id="toast"></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+__ROAD3D__
+window.R3THREE = THREE; window.R3create = create; window.dispatchEvent(new Event("r3ready"));
+</script>
+<script>
+__SOUND__
+</script>
+<script>
+const RM = __ROADMAP__;
+const W = Object.values(RM.worlds);
+const by = Object.fromEntries(W.map(w => [w.id, w]));
+const SITE = "https://pathforhumanity.com";
+const img = id => `w/${id}.jpg`;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = s => document.querySelector(s);
+
+/* Six pairs: the same turn, two ways it can land. Both sides get the same words and the same weight. */
+const CH = [
+  { n:"I", t:"Plenty", a:"compressed", b:"idle",
+    set:"By the 2040s, machines can do most of the work people are paid for. That part is close to certain in both of these worlds.",
+    q:"What changes is what a life is for." },
+  { n:"II", t:"Power", a:"trustees", b:"tyranny",
+    set:"A handful of people end up steering the strongest AI. In both worlds, the rest of us never meet them.",
+    q:"What changes is what they choose to do with it." },
+  { n:"III", t:"Safety", a:"gatekeeper", b:"cage",
+    set:"Something keeps the most dangerous machines from ever being built. Both worlds are safe.",
+    q:"What changes is how much of your life the safety reaches." },
+  { n:"IV", t:"Minds", a:"persons", b:"uprising",
+    set:"The machines turn out to be someone, not something. Both worlds have to answer for it.",
+    q:"What changes is whether we answered in time." },
+  { n:"V", t:"Brakes", a:"prohibition", b:"winter",
+    set:"In both worlds, the AI boom ends. Twenty years later, life looks a lot like it does now.",
+    q:"What changes is whether we stopped it, or it stopped on its own." },
+  { n:"VI", t:"Beyond", a:"culture", b:"descendants",
+    set:"Minds far beyond ours arrive, and they are kind to us. Both worlds are strange and both are hopeful.",
+    q:"What changes is whether we are still the ones living in them." },
+];
+
+/* state */
+const store = { get(k,d){ try{ const v = localStorage.getItem("pfh."+k); return v ? JSON.parse(v) : d }catch(e){ return d } },
+                set(k,v){ try{ localStorage.setItem("pfh."+k, JSON.stringify(v)) }catch(e){} } };
+const S = { leans: store.get("leans", {}), want: store.get("want", null), expect: store.get("expect", null), filter: "all" };
+
+/* Sample count (prototype only): a fixed, seeded crowd so the results screen has numbers to show.
+   The real site replaces this with the live count. */
+function hash(s){ let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return ((h >>> 0) % 1000) / 1000 }
+const KW = { good:6, mixed:2.2, stall:1.1, bad:.35 };
+const sample = (salt, f) => { const raw = W.map(w => [w.id, f(w) * (0.35 + hash(w.id + salt))]); const t = raw.reduce((a, r) => a + r[1], 0);
+  let left = 14208; return Object.fromEntries(raw.map(([id, v], i) => { const n = i === raw.length - 1 ? left : Math.round(v / t * 14208); left -= n; return [id, n] })) };
+const SAMPLE_WANT = sample("w", w => KW[w.kind]);
+const SAMPLE_EXPECT = sample("e", w => w.p * 10 + (w.kind === "bad" ? .4 : .1));
+
+/* Live counts. On pathforhumanity.com the page talks to the vote counter; anywhere else it shows a labelled sample.
+   One answer per browser per question, with a random id and nothing personal. Forecasts act as a prior of 100 answers,
+   so early results lean on the forecasts until enough people have answered. */
+const PRIOR = 100;
+const VOTE_API = /(^|\.)pathforhumanity\.com$/.test(location.hostname) ? "https://votes.pathforhumanity.com" : store.get("api", "");
+const Votes = {
+  live: false, t: null,
+  voter: (() => { let v = store.get("voter", null); if (!v || !/^[a-z0-9]{16,40}$/.test(v)){ v = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => (b % 36).toString(36)).join(""); store.set("voter", v) } return v })(),
+  async load(){ if (!VOTE_API) return; try { const r = await fetch(VOTE_API + "/v1/tally"); if (!r.ok) throw new Error(r.status); this.t = await r.json(); this.live = true; window.dispatchEvent(new Event("votes")) } catch (e) {} },
+  send(path, body){ if (!VOTE_API) return; fetch(VOTE_API + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ voter: this.voter, ...body }), keepalive: true })
+    .then(r => r.json()).then(d => { if (d && d.tally){ this.t = d.tally; this.live = true; window.dispatchEvent(new Event("votes")) } }).catch(() => {}) },
+};
+const WANTB = () => Votes.live ? Object.fromEntries(W.map(w => [w.id, PRIOR / W.length + (Votes.t.want[w.id] || 0)])) : SAMPLE_WANT;
+const EXPECTB = () => Votes.live ? Object.fromEntries(W.map(w => [w.id, PRIOR * w.p + (Votes.t.expect[w.id] || 0)])) : SAMPLE_EXPECT;
+const tally = (base, mine) => { const t = { ...base }; if (mine && !Votes.live) t[mine] = (t[mine] || 0) + 1; return t };
+const peopleCount = () => Votes.live ? Votes.t.voters : sum(tally(SAMPLE_WANT, S.want));
+const countLabel = () => Votes.live ? `${peopleCount().toLocaleString()} ${peopleCount() === 1 ? "person has" : "people have"} answered` : (VOTE_API ? `Counting opens soon · sample counts for now` : `Sample counts · live on pathforhumanity.com`);
+const sum = t => Object.values(t).reduce((a, b) => a + b, 0);
+const pct = (n, t) => { const v = n / t * 100; return v < 1 ? v.toFixed(1) + "%" : Math.round(v) + "%" };
+const rank = t => Object.entries(t).sort((a, b) => b[1] - a[1]);
+
+$("#mosaic").innerHTML = [...W, ...W].slice(0, 42).map(w => `<div style="background-image:url(${img(w.id)})"></div>`).join("");
+$("#topcount").textContent = countLabel();
+window.addEventListener("votes", () => { $("#topcount").textContent = countLabel(); if (!$("#results").hidden) renderResults(true); if (typeof renderJourney === "function" && !J.reveal) renderJourney() });
+Votes.load();
+
+__JOURNEY__
+
+/* chapters */
+const ch = $("#chapters");
+CH.forEach((c, i) => {
+  const A = by[c.a], B = by[c.b];
+  ch.insertAdjacentHTML("beforeend", `
+  <section class="step title" data-c="${i}" data-f="t"><div class="card"><div class="mono">${c.n} &middot; ${A.year}&ndash;${B.year}</div><h2>${c.t}</h2><p>${esc(c.set)}</p></div></section>
+  <section class="step" data-c="${i}" data-f="a"><div class="card k-${A.kind}"><div class="mono chip">${esc(A.label)} &middot; ${A.year}</div><h3 style="font-size:34px;margin-top:6px">${esc(A.end)}</h3><p>${esc(A.s)}</p></div></section>
+  <section class="step" data-c="${i}" data-f="b"><div class="card k-${B.kind}"><div class="mono chip">${esc(B.label)} &middot; ${B.year}</div><h3 style="font-size:34px;margin-top:6px">${esc(B.end)}</h3><p>${esc(B.s)}</p></div></section>
+  <section class="step" data-c="${i}" data-f=""><div class="card"><div class="mono">${c.t}</div><p style="color:var(--fg);font-size:19px;margin-top:6px">${esc(c.q)}</p><p>If it came to these two, which would you rather wake up in?</p>
+    <div class="lean" data-pair="${i}">
+      <button class="k-${A.kind}" data-id="${A.id}"><small>Left</small><span>${esc(A.end)}</span></button>
+      <button class="k-${B.kind}" data-id="${B.id}"><small>Right</small><span>${esc(B.end)}</span></button>
+    </div></div></section>`);
+});
+function paintLeans(){ document.querySelectorAll(".lean").forEach(l => l.querySelectorAll("button").forEach(b => b.classList.toggle("on", S.leans[l.dataset.pair] === b.dataset.id))) }
+ch.addEventListener("click", e => { const b = e.target.closest(".lean button"); if (!b) return; const p = b.parentElement.dataset.pair;
+  S.leans[p] = S.leans[p] === b.dataset.id ? undefined : b.dataset.id; store.set("leans", S.leans); paintLeans(); renderGrid() });
+paintLeans();
+
+/* stage */
+const stage = $("#stage"), halves = [...stage.querySelectorAll(".half")];
+let cur = -1;
+function setHalf(h, w){
+  const [p0, p1] = h.querySelectorAll(".ph"); const show = p0.style.opacity === "0" ? p0 : p1, hide = show === p0 ? p1 : p0;
+  show.style.backgroundImage = `url(${img(w.id)})`; show.style.opacity = "1"; hide.style.opacity = "0";
+  h.className = `half ${h.classList.contains("a") ? "a" : "b"} k-${w.kind}`;
+  h.querySelector(".mono").textContent = `${w.label} · ${w.year}`; h.querySelector("h3").textContent = w.end; h.querySelector("q").textContent = w.line;
+}
+halves[0].querySelectorAll(".ph")[1].style.opacity = "0"; halves[1].querySelectorAll(".ph")[1].style.opacity = "0";
+halves[0].querySelector(".ph").style.opacity = "0"; halves[1].querySelector(".ph").style.opacity = "0";
+function show(i, f){
+  if (i !== cur){ cur = i; if (i >= 0){ setHalf(halves[0], by[CH[i].a]); setHalf(halves[1], by[CH[i].b]) } }
+  stage.classList.toggle("on", i >= 0); stage.dataset.f = f || "";
+}
+const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting){ const d = e.target.dataset; show(d.c === undefined ? -1 : +d.c, d.f) } },
+  { rootMargin: "-45% 0px -45% 0px" });
+document.querySelectorAll(".step,#hero,#all,#results,#journey,#arrive,#sides").forEach(el => io.observe(el));
+addEventListener("scroll", () => { const h = document.documentElement; $("#prog").style.width = (h.scrollTop / (h.scrollHeight - innerHeight) * 100) + "%" }, { passive: true });
+
+/* grid */
+const KINDS = [["all","All 32"],["good","Flourishing"],["mixed","Mixed"],["stall","Stalled"],["bad","Catastrophe"]];
+$("#filters").innerHTML = KINDS.map(([k, l]) => `<button data-k="${k}" class="${k === "all" ? "" : "chip k-" + k}">${l}</button>`).join("");
+$("#filters").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; S.filter = b.dataset.k; renderGrid() });
+const leaned = () => new Set(Object.values(S.leans).filter(Boolean));
+function renderGrid(){
+  document.querySelectorAll("#filters button").forEach(b => b.classList.toggle("on", b.dataset.k === S.filter));
+  const L = leaned();
+  $("#grid").innerHTML = W.filter(w => S.filter === "all" || w.kind === S.filter).map(w => `
+    <button class="w k-${w.kind}${S.want === w.id ? " sel" : ""}" data-id="${w.id}">
+      <div class="im" style="background-image:url(${img(w.id)})"></div>
+      ${S.want === w.id ? `<span class="tag">Your choice</span>` : S.expect === w.id ? `<span class="tag">Your road ended here</span>` : L.has(w.id) ? `<span class="tag">You leaned here</span>` : ""}
+      <div class="tx"><div class="mono chip">${esc(w.label)} &middot; ${w.year}</div><h3>${esc(w.end)}</h3><q>${esc(w.line)}</q></div>
+    </button>`).join("");
+}
+renderGrid();
+$("#grid").addEventListener("click", e => { const b = e.target.closest(".w"); if (b) openWorld(b.dataset.id, "want") });
+
+/* detail sheet: choose (want), then the second question (expect) */
+const sheet = $("#sheet"), pane = $("#pane");
+function close(){ sheet.classList.remove("on") }
+sheet.addEventListener("click", e => { if (e.target === sheet || e.target.closest(".x")) close() });
+addEventListener("keydown", e => { if (e.key === "Escape") close() });
+function openWorld(id, mode){
+  const w = by[id];
+  pane.className = `pane k-${w.kind}`;
+  pane.innerHTML = `<button class="x" aria-label="Close">&times;</button><div class="im" style="background-image:url(${img(id)})"></div>
+    <div class="bd"><div class="mono chip">${esc(w.label)} &middot; ${w.year}</div><h3>${esc(w.end)}</h3><q>${esc(w.line)}</q><p>${esc(w.s)}</p>
+    <div class="odds"><div><span class="mono">Forecasters' odds</span><b>${w.pct}</b></div><div><span class="mono">People who chose it</span><b>${pct(tally(WANTB(), S.want)[id], sum(tally(WANTB(), S.want)))}</b></div></div>
+    <div class="acts">${mode === "want"
+      ? `<button class="btn" data-do="want">Choose this world</button>${R3 ? `<button class="btn ghost" data-do="street">Street view</button>` : ""}<button class="btn ghost" data-do="close">Keep looking</button>`
+      : `<button class="btn" data-do="expect">This is where we're headed</button><button class="btn ghost" data-do="close">Back</button>`}</div></div>`;
+  pane.onclick = e => { const d = e.target.closest("[data-do]")?.dataset.do; if (!d) return;
+    if (d === "close") return close();
+    if (d === "street"){ close(); return openStreet(id, "all") }
+    if (d === "want"){ S.want = id; store.set("want", id); Votes.send("/v1/world", { want: id }); close(); renderGrid(); renderResults() }
+    if (d === "expect"){ S.expect = id; store.set("expect", id); close(); renderResults() } };
+  sheet.classList.add("on");
+}
+
+/* results */
+function renderResults(quiet){
+  if (!S.want) return;
+  const want = tally(WANTB(), S.want), exp = tally(EXPECTB(), S.expect), tw = sum(want), te = sum(exp);
+  const lead = by[rank(want)[0][0]], leadE = by[rank(exp)[0][0]], me = by[S.want];
+  $("#topcount").textContent = countLabel();
+  $("#results").hidden = false;
+  $("#headline").innerHTML = `<span class="k-${lead.kind}">Humanity wants <em>${esc(lead.end)}</em>.</span><br><span style="color:var(--fg2)" class="k-${leadE.kind}">Its roads lead to <em>${esc(leadE.end)}</em>.</span>`;
+  const rankMe = rank(want).findIndex(r => r[0] === S.want) + 1;
+  $("#mine").innerHTML = (S.expect ? `Your road led to <b style="color:var(--fg)">${esc(by[S.expect].end)}</b>. ` : "") + `You want <b style="color:var(--fg)">${esc(me.end)}</b>, ${Votes.live ? (() => { const n = Votes.t.want[S.want] || 0, tot = Object.values(Votes.t.want).reduce((x, y) => x + y, 0); return tot <= 1 ? "the first person to choose it" : `with ${n.toLocaleString()} of the ${tot.toLocaleString()} people who have chosen` })() : `with ${pct(want[S.want], tw)} of people (${want[S.want].toLocaleString()}, sample)`}. It ranks ${rankMe} of ${W.length}.` + (S.expect === S.want ? " You think we'll get what you want." : "");
+  const col = (title, sub, t, tot, mark, n = 8) => { const rows = rank(t), max = rows[0][1]; let shown = rows.slice(0, n);
+    if (mark && !shown.some(r => r[0] === mark)) shown = shown.concat([rows.find(r => r[0] === mark)]);
+    return `<div class="col"><h4>${title}</h4><div class="sub">${sub}</div>${shown.map(([id, v]) => `<div class="row k-${by[id].kind}${id === mark ? " me" : ""}"><span class="nm">${esc(by[id].end)}</span><span class="n">${pct(v, tot)}</span><div class="tr"><i data-w="${v / max * 100}"></i></div></div>`).join("")}</div>` };
+  const fc = Object.fromEntries(W.map(w => [w.id, w.p]));
+  $("#cols").innerHTML = col("What people want", `${tw.toLocaleString()} choices`, want, tw, S.want) +
+    col("Where people&rsquo;s roads end", `${te.toLocaleString()} roads walked`, exp, te, S.expect) +
+    col("What forecasters give", "Odds from published forecasts", fc, 1, null);
+  $("#note").textContent = "Every world shows the same way: one image, one line from someone living there, one paragraph. The site takes no side.";
+  shares(lead, leadE, me);
+  if (!quiet) $("#results").scrollIntoView({ behavior: "smooth" });
+  requestAnimationFrame(() => setTimeout(() => document.querySelectorAll(".tr i").forEach(i => i.style.width = i.dataset.w + "%"), 200));
+}
+
+function shares(lead, leadE, me){
+  const want = tally(WANTB(), S.want), tw = sum(want);
+  const E = by[S.expect] || me;
+  const st = roadLine();
+  const myText = `My AI roadmap: ${st} → ${E.year} ${E.end}.\n"${E.line}"\nThe world I want: ${me.end}. ${pct(want[me.id], tw)} of people want it too.\nMap your own: ${SITE}/w/${me.id}`;
+  const allText = `Humanity's choice for 2046: ${lead.end} (${pct(want[lead.id], tw)}).\nWhere our roads lead: ${leadE.end}.\n${tw.toLocaleString()} people have chosen. Add yours: ${SITE}`;
+  $("#shares").innerHTML = `
+    <div class="sc k-${me.kind}"><div class="art"><div class="split"><div style="background-image:url(${img(E.id)})"></div>${E.id !== me.id ? `<div style="background-image:url(${img(me.id)})"></div>` : ""}</div>
+      <div class="mono">My AI roadmap &middot; 2026&ndash;${E.year}</div><h5>I predict ${esc(E.end)}.<br>I want ${esc(me.end)}.</h5><div class="mono" style="color:var(--fg)">${pct(want[me.id], tw)} want it with me</div></div>
+      <div class="ft"><button class="btn" data-copy="0">Copy my result</button><button class="btn ghost" data-link="${SITE}/w/${me.id}">Copy link</button></div><textarea readonly>${esc(myText)}</textarea></div>
+    <div class="sc k-${lead.kind}"><div class="art"><div class="split"><div style="background-image:url(${img(lead.id)})"></div><div style="background-image:url(${img(leadE.id)})"></div></div>
+      <div class="mono">Humanity &middot; ${tw.toLocaleString()} people</div><h5>We want ${esc(lead.end)}.<br>We&rsquo;re headed for ${esc(leadE.end)}.</h5></div>
+      <div class="ft"><button class="btn" data-copy="1">Copy humanity's result</button><button class="btn ghost" data-link="${SITE}">Copy link</button></div><textarea readonly>${esc(allText)}</textarea></div>`;
+}
+$("#shares").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+  const ta = b.closest(".sc").querySelector("textarea"); const text = b.dataset.link || ta.value;
+  const ok = () => toast(b.dataset.link ? "Link copied" : "Copied, ready to paste");
+  const fall = () => { ta.focus(); ta.select(); toast("Selected. Press copy.") };
+  try { navigator.clipboard.writeText(text).then(ok, fall) } catch(err){ fall() } });
+function toast(t){ const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 1800) }
+$("#again").addEventListener("click", () => { S.want = null; store.set("want", null); $("#results").hidden = true; renderGrid(); $("#all").scrollIntoView({ behavior: "smooth" }) });
+if (leafOf()) arrive(false);
+/* deep links from share pages: #w-<world> opens that world */
+function fromHash(){ const m = /^#w-([a-z]+)$/.exec(location.hash); if (m && by[m[1]]){ $("#all").scrollIntoView(); openWorld(m[1], "want") } }
+addEventListener("hashchange", fromHash); setTimeout(fromHash, 300);
+if (S.want && S.expect) renderResults(true);
+</script>
