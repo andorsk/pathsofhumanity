@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <title>Path for Humanity</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -250,6 +251,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pc .ans{font-family:var(--serif);font-size:24px;line-height:1.1;margin-top:auto;padding-top:8px}
 .pc .ag{font-family:var(--mono);font-size:11px;color:var(--fg3);letter-spacing:.08em}
 .pc.fork{border-color:color-mix(in srgb,var(--fg) 35%,var(--line))}
+.pc.ref .ans{font-size:21px}.pc.ref .ans cite{font-style:italic}.pc.ref .ag{letter-spacing:.02em;font-family:inherit;font-size:13px;color:var(--fg2);line-height:1.4}
+.jl .intro p{color:var(--fg2);margin:12px 0 0;max-width:520px;font-size:15px;line-height:1.5}.jl .intro p.key{color:var(--fg);border-left:2px solid var(--tone,var(--fg));padding-left:12px}
+.jl .intro h2{margin-bottom:4px}.jl .intro .acts{margin-top:18px}
 .pc.end{border-color:var(--k);background:color-mix(in srgb,var(--k) 12%,var(--glass))}
 .alt{width:min(80vw,340px);border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg2);display:flex;flex-direction:column}
 .alt .im{aspect-ratio:19/10;background:center/cover;max-width:100%;position:relative}
@@ -328,7 +332,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="in">
     <div class="mono">2026 &rarr; 2046</div>
     <h1>Twenty years from now,<br><em>which world do we wake up in?</em></h1>
-    <p>AI will remake the world within a generation. People who study it describe thirty-two places we could end up. Walk the road through time in 3D. Map it: at each milestone, starting with superhuman AI, say what you think will happen. Then see where you end up, and choose the world you actually want. Every answer is counted, and humanity's answer is the sum.</p>
+    <p>AI will remake the world within a generation. People who study it describe dozens of places we could end up. Walk the road through time in 3D. At ten forks, from how fast AI arrives to who gets to live past 150, say what you think will most likely happen. Then see where you end up, and choose the world you actually want. Every answer is counted, and humanity's answer is the sum.</p>
     <div class="acts" style="margin-top:34px"><button class="btn" id="begin">Start the roadmap</button></div>
   </div>
 </section>
@@ -340,7 +344,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="sv" id="sv" hidden><span class="dot"></span><div class="svt"><b id="svname"></b> <span id="svyear"></span> &middot; <span id="svclock" class="mono"></span><div class="svroad" id="svroad"></div></div><button class="svx" id="svleave">Leave street view</button></div>
   <div class="svhint mono">Drag to look around &middot; tap an arrow to move</div>
   <div class="jl" id="jq"></div>
-  <div class="jr"><div class="jstat"><div><span class="mono">Worlds still possible</span><b id="jn">32</b></div><div><span class="mono">Forecasters' odds of your road</span><b id="jo">100%</b></div></div><div class="jm" id="jm"></div></div>
+  <div class="jr"><div class="jstat"><div><span class="mono">Worlds still possible</span><b id="jn">36</b></div><div><span class="mono">Forecasters' odds of your road</span><b id="jo">100%</b></div></div><div class="jm" id="jm"></div></div>
 </section>
 
 <section class="arrive gut" id="arrive" hidden><div class="bgimg" id="abg"></div><div class="in" id="ain"></div><div class="path" id="apath"></div></section>
@@ -360,7 +364,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="wrap">
     <div class="mono">Every world</div>
     <h2>Now choose the world you want.</h2>
-    <p class="lede">Thirty-two endings, each one a world someone has argued we could reach by 2046. Not the one you predicted: the one you want. Where your road ended and the worlds you leaned toward are marked. Swipe through each row, open any world to read it, then choose it.</p>
+    <p class="lede">Thirty-six endings, each one a world someone has argued we could reach by 2046. Not the one you predicted: the one you want. Where your road ended and the worlds you leaned toward are marked. Swipe through each row, open any world to read it, then choose it.</p>
     <div id="grid"></div>
   </div>
 </section>

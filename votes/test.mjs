@@ -22,15 +22,15 @@ const V = (n) => ("voter" + n).padEnd(20, "x");
 
 test("counts answers per decision, one per browser, newest wins", async () => {
   const e = env();
-  const first = await post(e, "/v1/answer", { voter: V(1), k: "start", i: 1 });
-  assert.equal(first.status, 200); assert.deepEqual((await first.json()).tally.answers.start, [0, 1]);  // a vote returns the fresh tally
-  await post(e, "/v1/answer", { voter: V(2), k: "start", i: 1 });
-  await post(e, "/v1/answer", { voter: V(3), k: "start", i: 0 });
-  await post(e, "/v1/answer", { voter: V(3), k: "start", i: 1 });           // changes their mind
-  await post(e, "/v1/answer", { voter: V(1), k: "m-code", i: 0 });
+  const first = await post(e, "/v1/answer", { voter: V(1), k: "arrive", i: 1 });
+  assert.equal(first.status, 200); assert.deepEqual((await first.json()).tally.answers.arrive, [0, 1, 0, 0]);  // a vote returns the fresh tally
+  await post(e, "/v1/answer", { voter: V(2), k: "arrive", i: 1 });
+  await post(e, "/v1/answer", { voter: V(3), k: "arrive", i: 0 });
+  await post(e, "/v1/answer", { voter: V(3), k: "arrive", i: 1 });           // changes their mind
+  await post(e, "/v1/answer", { voter: V(1), k: "pace", i: 0 });
   const t = await get(e);
-  assert.deepEqual(t.answers.start, [0, 3]);
-  assert.deepEqual(t.answers["m-code"], [1, 0]);
+  assert.deepEqual(t.answers.arrive, [0, 3, 0, 0]);
+  assert.deepEqual(t.answers["pace"], [1, 0]);
   assert.equal(t.voters, 3);
 });
 
@@ -46,8 +46,8 @@ test("records where roads end and the world people want", async () => {
 
 test("rejects bad input", async () => {
   const e = env();
-  for (const [p, b] of [["/v1/answer", { voter: "short", k: "start", i: 0 }], ["/v1/answer", { voter: V(1), k: "nope", i: 0 }],
-      ["/v1/answer", { voter: V(1), k: "start", i: 2 }], ["/v1/answer", { voter: V(1), k: "start", i: 1.5 }],
+  for (const [p, b] of [["/v1/answer", { voter: "short", k: "arrive", i: 0 }], ["/v1/answer", { voter: V(1), k: "nope", i: 0 }],
+      ["/v1/answer", { voter: V(1), k: "arrive", i: 4 }], ["/v1/answer", { voter: V(1), k: "arrive", i: 1.5 }],
       ["/v1/world", { voter: V(1), want: "atlantis" }], ["/v1/world", { voter: V(1) }]])
     assert.equal((await post(e, p, b)).status, 400, JSON.stringify(b));
   assert.equal((await get(e)).voters, 0);
@@ -55,7 +55,7 @@ test("rejects bad input", async () => {
 
 test("CORS only for the site and local dev", async () => {
   const e = env();
-  assert.equal((await post(e, "/v1/answer", { voter: V(1), k: "start", i: 0 })).headers.get("Access-Control-Allow-Origin"), "https://pathforhumanity.com");
-  assert.equal((await post(e, "/v1/answer", { voter: V(2), k: "start", i: 0 }, "https://evil.example")).headers.get("Access-Control-Allow-Origin"), null);
-  assert.equal((await post(e, "/v1/answer", { voter: V(3), k: "start", i: 0 }, "http://localhost:8822")).headers.get("Access-Control-Allow-Origin"), "http://localhost:8822");
+  assert.equal((await post(e, "/v1/answer", { voter: V(1), k: "arrive", i: 0 })).headers.get("Access-Control-Allow-Origin"), "https://pathforhumanity.com");
+  assert.equal((await post(e, "/v1/answer", { voter: V(2), k: "arrive", i: 0 }, "https://evil.example")).headers.get("Access-Control-Allow-Origin"), null);
+  assert.equal((await post(e, "/v1/answer", { voter: V(3), k: "arrive", i: 0 }, "http://localhost:8822")).headers.get("Access-Control-Allow-Origin"), "http://localhost:8822");
 });

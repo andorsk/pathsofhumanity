@@ -1,5 +1,5 @@
 """Build pathforhumanity.com from the prototype: the page with full head and share tags, the world images,
-a share page and preview card for each of the 32 worlds, and a home card."""
+a share page and preview card for each of the 36 worlds, and a home card."""
 import base64, html, json, os, pathlib, shutil
 from playwright.sync_api import sync_playwright
 
@@ -9,7 +9,7 @@ SCENES = pathlib.Path(os.environ.get("PFH_SCENES", V / "w3d"))  # full-size stre
 SITE = "https://pathsofhumanity.com"
 R = json.load(open(V / "roadmap.json")); W = R["worlds"]
 KC = {"good": "#7FB2FF", "mixed": "#F2C46B", "bad": "#FF6B5E", "stall": "#A9B4BE"}
-DESC = "Walk the road through the next twenty years of AI in 3D. Predict each milestone, see which of 32 worlds you end up in, then choose the world you actually want. Every answer is counted."
+DESC = "Walk the road through the next twenty years of AI in 3D. Answer ten questions, from how fast AI comes to who gets to live past 150, see which of 36 worlds you end up in, then choose the world you actually want. Every answer is counted."
 e = html.escape
 
 def head(title, desc, img, url, extra=""):
@@ -35,7 +35,7 @@ shutil.copytree(V / "assets", OUT / "assets", ignore=shutil.ignore_patterns("*.p
 for wid, w in W.items():
     d = OUT / "w" / wid; d.mkdir(exist_ok=True)
     title = f"I want {w['end']}. Which world do you want?"
-    desc = f"“{w['line']}” One of 32 worlds AI could leave us in by {w['year']}. Walk the road and choose yours."
+    desc = f"“{w['line']}” One of 36 worlds AI could leave us in by {w['year']}. Walk the road and choose yours."
     (d / "index.html").write_text(head(title, desc, f"{SITE}/cards/w-{wid}.jpg", f"{SITE}/w/{wid}/", f'<meta http-equiv="refresh" content="1;url=/#w-{wid}">')
         + f'<script>location.replace("/#w-{wid}")</script><p style="padding:24px"><a href="/#w-{wid}">{e(w["end"])} · Path for Humanity</a></p></body></html>')
 
@@ -67,7 +67,7 @@ body{{margin:0;width:1200px;height:630px;overflow:hidden;background:#07090c;colo
 .t{{position:absolute;left:64px;top:70px;width:760px}}.m{{font-family:'Overpass Mono',monospace;font-size:19px;letter-spacing:.16em;text-transform:uppercase;color:#aab3bd}}
 h1{{font-family:'Instrument Serif',serif;font-weight:400;font-size:86px;line-height:1;margin:18px 0}}h1 em{{color:#aab3bd}}
 .ft{{position:absolute;left:64px;bottom:56px;display:flex;gap:18px;align-items:center}}.pill{{border:1.5px solid #eef1f4;border-radius:99px;padding:12px 22px 9px;font-weight:600;font-size:22px}}</style></head><body>
-<div class="mo">{tiles}</div><div class="sh"></div><div class="t"><div class="m">2026 → 2046 · 32 worlds</div><h1>Twenty years from now,<br><em>which world do we wake up in?</em></h1></div>
+<div class="mo">{tiles}</div><div class="sh"></div><div class="t"><div class="m">2026 → 2046 · 36 worlds</div><h1>Twenty years from now,<br><em>which world do we wake up in?</em></h1></div>
 <div class="ft"><span class="pill">pathsofhumanity.com</span><span class="m">Walk the road. Choose yours.</span></div></body></html>'''
 
 (OUT / "cards").mkdir(exist_ok=True)

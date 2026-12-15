@@ -2,8 +2,8 @@
 
 Twenty years from now, which world do we wake up in? Hosted at https://pathsofhumanity.com (GitHub Pages).
 
-You walk a road through 2026–2046 in 3D. At each milestone and fork you say what you think will happen; the land
-around you shifts toward the worlds still possible. Your road ends in one of 32 worlds, which you stand in through a
+You walk a road through 2026–2046 in 3D. At ten forks (how fast AI comes, what people live on, whether we live past 150 and who gets to, minds, children,
+power, alignment) you say what you think will most likely happen; the city changes with every answer. Your road ends in one of 36 worlds, which you stand in through a
 street view. Then you choose the world you actually *want*, and see humanity's answers: what people want, where
 people's roads end, and what forecasters give. Every answer is counted.
 
@@ -14,9 +14,9 @@ people's roads end, and what forecasters give. Every answer is counted.
 - `r/<road>/`: share pages from the earlier Road of AI; they now open the home page.
 - `votes/`: the vote counter (Cloudflare Worker + D1).
 - `app/`: the sources.
-  - `roadmap.json` is the one source of content: forks, milestones, 32 worlds, their looks and street details.
+  - `roadmap.json` is the one source of content: a graph of questions (built by `build_roadmap.py`), 36 worlds, their looks, street details and reading lists.
     Rebuild it with `python3 app/build_roadmap.py`; check it with `node app/check-roadmap.js`
-    (32 worlds, 7–9 decisions per road, increasing years, odds sum to 1).
+    (36 worlds all reachable, 6–10 questions per road, increasing years, odds sum to 1).
   - `src.html` (page), `journey.js` (the roadmap logic), `road3d.js` (the 3D road and street view, Three.js 0.160),
     `sound.js` (Web Audio, all generated). `python3 app/build.py` writes `app/index.html`.
   - `python3 app/site2.py` writes the site (page with share tags, world pages, cards). Cards need the full-size
