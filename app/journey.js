@@ -129,7 +129,7 @@ paintMute();
 
 function start3D(){
   if (!window.R3create) return;
-  let api; try { api = window.R3create($("#r3"), RM) } catch (e) { console.warn("3D unavailable", e); return }
+  let api; try { api = window.R3create($("#r3"), RM, { assets: "assets/", tier: window.PFH_TIER }) } catch (e) { console.warn("3D unavailable", e); return }
   R3 = { api, THREE: window.R3THREE }; $("#journey").classList.add("three");
   api.on("pick", i => answer(i));
   api.on("step", () => Sound.step());

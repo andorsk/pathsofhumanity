@@ -1,0 +1,53 @@
+{
+ "hdr": {
+  "day": "hdr/day.hdr",
+  "dusk": "hdr/dusk.hdr",
+  "overcast": "hdr/overcast.hdr",
+  "night": "hdr/night.hdr"
+ },
+ "sky": {
+  "day": "sky/day.jpg",
+  "dusk": "sky/dusk.jpg",
+  "overcast": "sky/overcast.jpg",
+  "night": "sky/night.jpg"
+ },
+ "tex": {
+  "asphalt": {
+   "map": "tex/asphalt_map.jpg",
+   "normal": "tex/asphalt_normal.jpg",
+   "rough": "tex/asphalt_rough.jpg"
+  },
+  "paving": {
+   "map": "tex/paving_map.jpg",
+   "normal": "tex/paving_normal.jpg",
+   "rough": "tex/paving_rough.jpg"
+  },
+  "brick": {
+   "map": "tex/brick_map.jpg",
+   "normal": "tex/brick_normal.jpg",
+   "rough": "tex/brick_rough.jpg"
+  },
+  "concrete": {
+   "map": "tex/concrete_map.jpg",
+   "normal": "tex/concrete_normal.jpg",
+   "rough": "tex/concrete_rough.jpg"
+  },
+  "bark": {
+   "map": "tex/bark_map.jpg",
+   "normal": "tex/bark_normal.jpg",
+   "rough": "tex/bark_rough.jpg"
+  }
+ },
+ "models": {
+  "street_lamp_01": "models/street_lamp_01/street_lamp_01.gltf",
+  "painted_wooden_bench": "models/painted_wooden_bench/painted_wooden_bench.gltf",
+  "planter_box_01": "models/planter_box_01/planter_box_01.gltf",
+  "shrub_03": "models/shrub_03/shrub_03.gltf",
+  "shrub_04": "models/shrub_04/shrub_04.gltf",
+  "covered_car": "models/covered_car/covered_car.gltf"
+ },
+ "people": {
+  "michelle": "people/Michelle.glb",
+  "soldier": "people/Soldier.glb"
+ }
+}

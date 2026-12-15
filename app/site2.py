@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 
 V = pathlib.Path(__file__).parent
 OUT = pathlib.Path(os.path.expanduser("~/workspace/pathforhumanity"))
-SCENES = pathlib.Path(os.environ.get("PFH_SCENES", V.parent / "pfh" / "scenes"))  # full-size window renders, from the old pipeline
+SCENES = pathlib.Path(os.environ.get("PFH_SCENES", V / "w3d"))  # full-size street-view renders (capture.py)
 SITE = "https://pathforhumanity.com"
 R = json.load(open(V / "roadmap.json")); W = R["worlds"]
 KC = {"good": "#7FB2FF", "mixed": "#F2C46B", "bad": "#FF6B5E", "stall": "#A9B4BE"}
@@ -27,6 +27,9 @@ page = page.replace("<title>Path for Humanity</title>", "", 1)
 (OUT / "index.html").write_text(head("Path for Humanity: which world do we wake up in?", DESC, f"{SITE}/cards/home.jpg", f"{SITE}/") + page + "</body></html>")
 (OUT / "w").mkdir(exist_ok=True)
 for f in (V / "w").glob("*.jpg"): shutil.copy(f, OUT / "w" / f.name)
+# the 3D assets (skies, textures, models, people) live next to the page
+if (OUT / "assets").exists(): shutil.rmtree(OUT / "assets")
+shutil.copytree(V / "assets", OUT / "assets", ignore=shutil.ignore_patterns("*.py", "_raw"))
 
 # ---- one share page per world: preview card, then into the page with that world open ----
 for wid, w in W.items():
@@ -39,11 +42,11 @@ for wid, w in W.items():
 # ---- cards ----
 FONTS = '<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Overpass:wght@400;600&family=Overpass+Mono:wght@400;600&display=swap" rel="stylesheet">'
 def card(w, wid):
-    img = base64.b64encode((SCENES / f"{wid}.png").read_bytes()).decode(); k = KC[w["kind"]]
+    img = base64.b64encode((SCENES / f"{wid}.jpg").read_bytes()).decode(); k = KC[w["kind"]]
     size = 84 if len(w["end"]) < 18 else 70 if len(w["end"]) < 26 else 58
     return f'''<!doctype html><html><head><meta charset="utf-8">{FONTS}<style>
 body{{margin:0;width:1200px;height:630px;overflow:hidden;background:#07090c;color:#eef1f4;font-family:Overpass,sans-serif;position:relative}}
-.bg{{position:absolute;inset:0 0 0 300px;background:url(data:image/png;base64,{img}) center/cover}}
+.bg{{position:absolute;inset:0 0 0 300px;background:url(data:image/jpeg;base64,{img}) center/cover}}
 .sh{{position:absolute;inset:0;background:linear-gradient(90deg,#07090c 30%,rgba(7,9,12,.75) 52%,rgba(7,9,12,0) 80%)}}
 .t{{position:absolute;left:64px;top:58px;width:640px}}
 .m{{font-family:'Overpass Mono',monospace;font-size:19px;letter-spacing:.16em;text-transform:uppercase;color:#aab3bd}}
