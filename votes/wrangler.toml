@@ -10,6 +10,6 @@ database_name = "pfh-votes"
 database_id = "REPLACE_WITH_D1_ID"
 
 [vars]
-ORIGINS = "https://pathforhumanity.com,https://www.pathforhumanity.com"
+ORIGINS = "https://pathsofhumanity.com,https://www.pathsofhumanity.com,https://pathforhumanity.com,https://www.pathforhumanity.com"
 
 # Route: votes.pathforhumanity.com (needs the domain on Cloudflare DNS) or use the workers.dev URL.

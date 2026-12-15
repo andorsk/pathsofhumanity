@@ -58,6 +58,7 @@ const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5a4030, roughness: 1 
 const leafMat = new THREE.MeshStandardMaterial({ color: 0x4c8a4a, roughness: .9, flatShading: true });
 function tree(i){ const g = new THREE.Group(); g.add(new THREE.Mesh(trunkGeo, trunkMat)); const l = new THREE.Mesh(leafGeo, leafMat); l.scale.set(1 + rnd(i) * .4, .9 + rnd(i + 1) * .6, 1 + rnd(i + 2) * .4); g.add(l); return g }
 
+const MEMO = new Map(); const memo = (k, f) => { if (!MEMO.has(k)) MEMO.set(k, f().catch(e => { MEMO.delete(k); throw e })); return MEMO.get(k) };
 export function create(el, data, opts = {}){
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(1.5, devicePixelRatio || 1));
@@ -471,9 +472,9 @@ export function create(el, data, opts = {}){
     const lum = L.sky[1].r * .3 + L.sky[1].g * .59 + L.sky[1].b * .11; skyU.uTint.value.copy(L.sky[1]).multiplyScalar(.8 / Math.max(.15, lum));
     if (assets.ready.env && envKey !== ws[0][0]){ envKey = ws[0][0]; scene.environment = assets.env[envKey] }
   }
-  const loadTex = (p, srgb) => texL.loadAsync(ABASE + p).then(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t });
+  const loadTex = (p, srgb) => memo("t" + p + !!srgb, () => texL.loadAsync(ABASE + p)).then(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t });
   async function loadAssets(){
-    const man = await (await fetch(ABASE + "manifest.json")).json(); assets.man = man;
+    const man = await memo("man" + ABASE, () => fetch(ABASE + "manifest.json").then(r => r.json())); assets.man = man;
     await Promise.all(Object.entries(man.sky).map(async ([k, p]) => { assets.sky[k] = await loadTex(p, true) }));
     skyU.uHasSky.value = 1; assets.ready.sky = true;
     await Promise.all(Object.entries(man.tex).map(async ([k, m]) => { assets.tex[k] = { map: await loadTex(m.map, true), normal: m.normal && await loadTex(m.normal), rough: m.rough && await loadTex(m.rough) } }));
@@ -492,8 +493,8 @@ export function create(el, data, opts = {}){
   // ---------- real models: street furniture, trees, people ----------
   let D = null, makePerson = null, CL = null;
   async function loadModels(man){
-    await Promise.all(Object.entries(man.models).map(async ([k, p]) => { assets.models[k] = (await gltfL.loadAsync(ABASE + p)).scene }));
-    await Promise.all(Object.entries(man.people).map(async ([k, p]) => { assets.people[k] = await gltfL.loadAsync(ABASE + p) }));
+    await Promise.all(Object.entries(man.models).map(async ([k, p]) => { assets.models[k] = (await gltfL.parseAsync(await memo("g" + p, () => fetch(ABASE + p).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer() })), ABASE + p.replace(/[^/]*$/, ""))).scene }));
+    await Promise.all(Object.entries(man.people).map(async ([k, p]) => { assets.people[k] = await gltfL.parseAsync(await memo("g" + p, () => fetch(ABASE + p).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer() })), ABASE + p.replace(/[^/]*$/, "")) }));
     buildDressing(); buildPeople(); assets.ready.models = true; applyLook.ei = -1; emit("assets", "models");
   }
   function prep(root, h){ const r = root.clone(true); r.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(r); const k = h ? h / (box.max.y - box.min.y) : 1;
@@ -592,10 +593,11 @@ export function create(el, data, opts = {}){
   // ---------- camera + input ----------
   const cam = { yaw: 0, pitch: .02, dist: 9, tyaw: 0, tpitch: .02 }; let drag = null; let mode = "road";
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
-  const dom = renderer.domElement; dom.style.touchAction = "none"; dom.style.display = "block";
+  const dom = renderer.domElement; dom.style.touchAction = "pan-y"; dom.style.display = "block";
+  dom.addEventListener("pointercancel", () => { drag = null });
   dom.addEventListener("pointerdown", e => { drag = { x: e.clientX, y: e.clientY, yaw: cam.tyaw, pitch: cam.tpitch, moved: 0 }; dom.setPointerCapture(e.pointerId) });
   dom.addEventListener("pointermove", e => { if (drag){ const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.moved = Math.max(drag.moved, Math.abs(dx) + Math.abs(dy));
-      cam.tyaw = drag.yaw - dx * .005; cam.tpitch = Math.max(-.6, Math.min(.7, drag.pitch + dy * .004)) }
+      cam.tyaw = drag.yaw - dx * .005; if (e.pointerType !== "touch" || mode === "street") cam.tpitch = Math.max(-.6, Math.min(.7, drag.pitch + dy * .004)) }
     else hover(e) });
   dom.addEventListener("pointerup", e => { const d = drag; drag = null; if (d && d.moved < 6) click(e) });
   
@@ -631,6 +633,10 @@ export function create(el, data, opts = {}){
   // ---------- street view ----------
   const street = { group: null, arrows: [], spots: [], at: 0, go(i){ street.at = i; const s = street.spots[i]; street.from = camera.position.clone(); street.to = s.clone(); street.t = 0; emit("move", i) } };
   function buildStreet(id, so){
+    if (street.group) leaveStreet();
+    const keep = new Set(); scene.traverse(o => { if (o.geometry) keep.add(o.geometry); (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (m){ keep.add(m); if (m.map) keep.add(m.map) } }) });
+    [...Object.values(assets.models), ...Object.values(assets.people).map(g => g.scene)].forEach(r => r && r.traverse(o => { if (o.geometry) keep.add(o.geometry); if (o.material) [].concat(o.material).forEach(m => keep.add(m)) }));
+    [roofGeo, spireGeo, roofMat, spireMat, roadMat, walkMat, bMat, rubbleMat].forEach(x => keep.add(x)); street.keep = keep; dom.style.touchAction = "none";
     const w = W[id], props = new Set(w.street.props), g = new THREE.Group(); street.group = g; scene.add(g);
     env.visible = false; world.visible = false; walker.visible = false;
     T = blend([id]); NUM.forEach(k => L[k] = T[k]); L.sky.forEach((c, i) => c.copy(T.sky[i])); L.winC.copy(T.winC); L.sunC.copy(T.sunC); L.facT.copy(T.facT);
@@ -715,15 +721,19 @@ export function create(el, data, opts = {}){
     mode = "street"; cam.tyaw = cam.yaw = 0; cam.tpitch = cam.pitch = .05; street.at = 0; camera.position.copy(street.spots[0]); street.to = null;
     emit("street", id);
   }
-  function leaveStreet(){ if (!street.group) return; for (let i = 0; i < NF; i++) setFireSpot(i, 0, -1e4, 0); fireDone(); fireSpots.length = 0; scene.remove(street.group); street.arrows.forEach(a => scene.remove(a)); street.group = null; street.arrows = []; mode = "road"; env.visible = world.visible = true; cam.tyaw = cam.yaw = 0; cam.tpitch = cam.pitch = .02 }
+  function leaveStreet(){ if (!street.group) return; dom.style.touchAction = "pan-y";
+    const keep = street.keep || new Set(); street.group.traverse(o => { if (o.geometry && !keep.has(o.geometry)) o.geometry.dispose(); [].concat(o.material || []).forEach(m => { if (keep.has(m)) return; if (m.map && !keep.has(m.map)) m.map.dispose(); m.dispose() }) }); street.keep = null;
+    for (let i = 0; i < NF; i++) setFireSpot(i, 0, -1e4, 0); fireDone(); fireSpots.length = 0; scene.remove(street.group); street.arrows.forEach(a => scene.remove(a)); street.group = null; street.arrows = []; mode = "road"; env.visible = world.visible = true; cam.tyaw = cam.yaw = 0; cam.tpitch = cam.pitch = .02 }
 
   // ---------- loop ----------
   const prMax = Math.min(1.5, devicePixelRatio || 1); let pr = prMax;
   let last = performance.now(), envT = 0, clockT = 0, fps = 0, frames = 0, fpsT = 0, running = true;
   function resize(){ const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h); gtao.setSize(w * renderer.getPixelRatio(), h * renderer.getPixelRatio()); renderer.domElement.style.width = w + "px"; renderer.domElement.style.height = h + "px"; camera.aspect = w / h; camera.updateProjectionMatrix() }
-  new ResizeObserver(resize).observe(el); resize();
+  const ro = new ResizeObserver(resize); ro.observe(el); resize();
+  // only draw while the 3D view is on screen and the tab is visible
+  let onScreen = true; const vio = new IntersectionObserver(es => { onScreen = es[es.length - 1].isIntersecting }); vio.observe(el);
   function frame(now){
-    if (!running) return; requestAnimationFrame(frame);
+    if (!running) return; requestAnimationFrame(frame); if (!onScreen || document.hidden){ last = now; return }
     const dt = Math.min(.08, (now - last) / 1000); last = now; const t = now / 1000;
     frames++; if (now - fpsT > 1000){ fps = frames * 1000 / (now - fpsT); frames = 0; fpsT = now;
       if (fps < 24 && tier > 0 && opts.tier === undefined){ tier--; applyTier() } else if (fps < 28 && pr > .6){ pr = Math.max(.6, pr - .2); renderer.setPixelRatio(pr); resize() } else if (fps > 56 && pr < prMax){ pr = Math.min(prMax, pr + .1); renderer.setPixelRatio(pr); resize() } }
@@ -743,7 +753,7 @@ export function create(el, data, opts = {}){
       envT += dt; if (envT > .05){ envT = 0; placeEnv(wz, t) }
       stepRain(dt, camera.position); precip.position.set(wx, 0, wz - 20); const pa = pGeo.attributes.position; for (let i = 0; i < NP; i++){ let y = pa.array[i * 3 + 1] - dt * (L.snow > L.rain ? 3 : 24); if (y < 0) y += 40; pa.array[i * 3 + 1] = y } pa.needsUpdate = true;
       mono.position.set(roadXAt(wz - 300), 45, wz - 320); fireLight.position.set(wx, 8, wz - 30);
-      [...world.children].forEach(o => { if (o.userData.fade){ o.userData.fade -= dt * .6; o.traverse(m => { if (m.material){ m.material.transparent = true; m.material.opacity = Math.max(0, o.userData.fade) * (m.material.userData.op ?? (m.material.userData.op = m.material.opacity)) } }); if (o.userData.fade <= 0) world.remove(o) } });
+      [...world.children].forEach(o => { if (o.userData.fade){ o.userData.fade -= dt * .6; o.traverse(m => { if (m.material){ if (!m.userData.ownMat){ m.material = m.material.clone(); m.userData.ownMat = 1 } m.material.transparent = true; m.material.opacity = Math.max(0, o.userData.fade) * (m.material.userData.op ?? (m.material.userData.op = m.material.opacity)) } }); if (o.userData.fade <= 0){ world.remove(o); o.traverse(m => { if (m.userData.ownMat) m.material.dispose() }) } } });
     } else {
       if (street.to){ street.t = Math.min(1, street.t + dt * .9); const s = street.t * street.t * (3 - 2 * street.t); camera.position.lerpVectors(street.from, street.to, s); if (street.t >= 1) street.to = null }
       cam.yaw += (cam.tyaw - cam.yaw) * .12; cam.pitch += (cam.tpitch - cam.pitch) * .12;
@@ -772,13 +782,14 @@ export function create(el, data, opts = {}){
   return {
     on(ev, f){ (handlers[ev] = handlers[ev] || []).push(f) },
     setNext, choose, setTarget, arrive, street: buildStreet, leaveStreet, streetGo: (i) => street.go(i),
-    _dbg(){ return { roofs: street.group ? street.group.children.filter(o => o.geometry === roofGeo).length : -1, pitch: L.pitch, uni: L.uni, kids: street.group ? street.group.children.length : 0 } },
     pickPoints(){ const r = dom.getBoundingClientRect(); return pickables.filter(p => p.geometry.type === "PlaneGeometry").map(p => { const v = new THREE.Vector3(); p.getWorldPosition(v); v.project(camera); return { i: p.userData.pick, x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height } }) },
     arrowPoints(){ const r = dom.getBoundingClientRect(); return street.arrows.map((a, i) => { const v = a.position.clone().project(camera); return { i, x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height, vis: a.visible && v.z < 1 } }) },
     debugPick(px, py){ const r = dom.getBoundingClientRect(); ndc.set((px - r.left) / r.width * 2 - 1, -(py - r.top) / r.height * 2 + 1); ray.setFromCamera(ndc, camera);
       return ray.intersectObjects(scene.children, true).slice(0, 4).map(h => ({ type: h.object.type, geo: h.object.geometry && h.object.geometry.type, d: Math.round(h.distance), inst: h.instanceId, vis: h.object.visible, parentVis: h.object.parent && h.object.parent.visible })) },
     look: () => L, time: hhmmss, day: dayness, fps: () => fps, pixelRatio: () => pr, tier: () => tier, assetsReady: () => ({ ...assets.ready }), mode: () => mode, walkerZ: () => wz,
     setTime(min){ tOff += min - simMinutes() },
-    stop(){ running = false; renderer.dispose() },
+    walking: () => mode === "road" && !!target,
+    info: () => ({ geo: renderer.info.memory.geometries, tex: renderer.info.memory.textures, road: roadMat.opacity, walk: walkMat.opacity, kids: scene.children.length }),
+    stop(){ running = false; ro.disconnect(); vio.disconnect(); leaveStreet(); try { composer.dispose && composer.dispose(); pmrem.dispose() } catch (e) {} renderer.dispose(); renderer.forceContextLoss(); dom.remove() },
   };
 }

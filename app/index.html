@@ -143,7 +143,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .opt .meta{position:relative;display:none;justify-content:space-between;gap:12px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--fg3);margin-top:4px}
 .answered .opt{cursor:default}.answered .opt .meta{display:flex}
 .answered .opt:not(.me){opacity:.6}
-.opt.me{border-color:var(--tone)}.opt.me .fill{background:color-mix(in srgb,var(--fg) 16%,transparent)}
+.opt.me{border-color:var(--tone)}
+.opt:disabled:not(.me){cursor:default}
+.walking{display:flex;align-items:center;gap:10px;margin-top:14px;color:var(--fg2);font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.walking i{width:8px;height:8px;border-radius:50%;background:var(--tone);animation:pulse 1.4s infinite}.opt.me .fill{background:color-mix(in srgb,var(--fg) 16%,transparent)}
 .you{margin:16px 0 0;color:var(--fg)}
 .shift{margin:12px 0 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .shift .mono{width:100%;color:var(--tone)}
@@ -151,7 +154,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .shift span:nth-child(3){animation-delay:.12s}.shift span:nth-child(4){animation-delay:.24s}.shift span:nth-child(5){animation-delay:.36s}
 @keyframes shin{from{opacity:0;transform:translateY(6px)}}
 .journey .jl,.journey.three .jl{transition:border-color 1.2s,box-shadow 1.2s}
-.journey.three .jl{border-color:color-mix(in srgb,var(--tone) 40%,var(--line));box-shadow:0 0 0 1px color-mix(in srgb,var(--tone) 12%,transparent),0 20px 60px -20px color-mix(in srgb,var(--tone) 35%,transparent)}
+#journey.three .jl{border-color:color-mix(in srgb,var(--tone) 40%,var(--line));box-shadow:0 0 0 1px color-mix(in srgb,var(--tone) 12%,transparent),0 20px 60px -20px color-mix(in srgb,var(--tone) 35%,transparent)}
 .jstat b,.hud .wchip{transition:color 1.2s}.jstat b{color:var(--tone)}
 .tlyrs span:nth-child(2){color:var(--tone)}
 .link{background:none;border:0;color:var(--fg3);padding:0;margin-top:16px;text-decoration:underline;text-underline-offset:3px}
@@ -193,7 +196,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .journey.svmode .hud{top:calc(150px + env(safe-area-inset-top,0px))}
 .rm li.ms b{font-weight:400;color:var(--fg2)}
 @media (max-width:720px){
-  .journey.three .jl{left:0;right:0;width:auto;bottom:0;border-radius:14px 14px 0 0;max-height:52svh;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+  .journey.three .jl{left:0;right:0;width:auto;bottom:0;border-radius:14px 14px 0 0;max-height:58svh;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+  .journey.three .jl .acts{position:sticky;bottom:calc(-10px - env(safe-area-inset-bottom,0px));margin:12px -16px 0;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg2);border-top:1px solid var(--line)}
+  .journey.three .opt .meta,.journey.three .you{font-size:12px}.journey.three .shift span{font-size:12px}
+  .hero{padding-block:16vh 8vh}.hero p{font-size:16px;margin-top:14px}.hero .acts{margin-top:20px!important}
   .journey.three .jl .yr{font-size:40px}.journey.three .jl h2{font-size:21px}.journey.three .ctx{display:none}
   .hud{top:calc(104px + env(safe-area-inset-top,0px))}.tlyrs span:nth-child(2){visibility:hidden}.hud .clock{font-size:12px}
   .sv b{font-size:18px}.sv .svx{padding:8px 10px 6px;font-size:12px}
@@ -436,6 +442,7 @@ const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5a4030, roughness: 1 
 const leafMat = new THREE.MeshStandardMaterial({ color: 0x4c8a4a, roughness: .9, flatShading: true });
 function tree(i){ const g = new THREE.Group(); g.add(new THREE.Mesh(trunkGeo, trunkMat)); const l = new THREE.Mesh(leafGeo, leafMat); l.scale.set(1 + rnd(i) * .4, .9 + rnd(i + 1) * .6, 1 + rnd(i + 2) * .4); g.add(l); return g }
 
+const MEMO = new Map(); const memo = (k, f) => { if (!MEMO.has(k)) MEMO.set(k, f().catch(e => { MEMO.delete(k); throw e })); return MEMO.get(k) };
 function create(el, data, opts = {}){
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(1.5, devicePixelRatio || 1));
@@ -849,9 +856,9 @@ function create(el, data, opts = {}){
     const lum = L.sky[1].r * .3 + L.sky[1].g * .59 + L.sky[1].b * .11; skyU.uTint.value.copy(L.sky[1]).multiplyScalar(.8 / Math.max(.15, lum));
     if (assets.ready.env && envKey !== ws[0][0]){ envKey = ws[0][0]; scene.environment = assets.env[envKey] }
   }
-  const loadTex = (p, srgb) => texL.loadAsync(ABASE + p).then(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t });
+  const loadTex = (p, srgb) => memo("t" + p + !!srgb, () => texL.loadAsync(ABASE + p)).then(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t });
   async function loadAssets(){
-    const man = await (await fetch(ABASE + "manifest.json")).json(); assets.man = man;
+    const man = await memo("man" + ABASE, () => fetch(ABASE + "manifest.json").then(r => r.json())); assets.man = man;
     await Promise.all(Object.entries(man.sky).map(async ([k, p]) => { assets.sky[k] = await loadTex(p, true) }));
     skyU.uHasSky.value = 1; assets.ready.sky = true;
     await Promise.all(Object.entries(man.tex).map(async ([k, m]) => { assets.tex[k] = { map: await loadTex(m.map, true), normal: m.normal && await loadTex(m.normal), rough: m.rough && await loadTex(m.rough) } }));
@@ -870,8 +877,8 @@ function create(el, data, opts = {}){
   // ---------- real models: street furniture, trees, people ----------
   let D = null, makePerson = null, CL = null;
   async function loadModels(man){
-    await Promise.all(Object.entries(man.models).map(async ([k, p]) => { assets.models[k] = (await gltfL.loadAsync(ABASE + p)).scene }));
-    await Promise.all(Object.entries(man.people).map(async ([k, p]) => { assets.people[k] = await gltfL.loadAsync(ABASE + p) }));
+    await Promise.all(Object.entries(man.models).map(async ([k, p]) => { assets.models[k] = (await gltfL.parseAsync(await memo("g" + p, () => fetch(ABASE + p).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer() })), ABASE + p.replace(/[^/]*$/, ""))).scene }));
+    await Promise.all(Object.entries(man.people).map(async ([k, p]) => { assets.people[k] = await gltfL.parseAsync(await memo("g" + p, () => fetch(ABASE + p).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer() })), ABASE + p.replace(/[^/]*$/, "")) }));
     buildDressing(); buildPeople(); assets.ready.models = true; applyLook.ei = -1; emit("assets", "models");
   }
   function prep(root, h){ const r = root.clone(true); r.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(r); const k = h ? h / (box.max.y - box.min.y) : 1;
@@ -970,10 +977,11 @@ function create(el, data, opts = {}){
   // ---------- camera + input ----------
   const cam = { yaw: 0, pitch: .02, dist: 9, tyaw: 0, tpitch: .02 }; let drag = null; let mode = "road";
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
-  const dom = renderer.domElement; dom.style.touchAction = "none"; dom.style.display = "block";
+  const dom = renderer.domElement; dom.style.touchAction = "pan-y"; dom.style.display = "block";
+  dom.addEventListener("pointercancel", () => { drag = null });
   dom.addEventListener("pointerdown", e => { drag = { x: e.clientX, y: e.clientY, yaw: cam.tyaw, pitch: cam.tpitch, moved: 0 }; dom.setPointerCapture(e.pointerId) });
   dom.addEventListener("pointermove", e => { if (drag){ const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.moved = Math.max(drag.moved, Math.abs(dx) + Math.abs(dy));
-      cam.tyaw = drag.yaw - dx * .005; cam.tpitch = Math.max(-.6, Math.min(.7, drag.pitch + dy * .004)) }
+      cam.tyaw = drag.yaw - dx * .005; if (e.pointerType !== "touch" || mode === "street") cam.tpitch = Math.max(-.6, Math.min(.7, drag.pitch + dy * .004)) }
     else hover(e) });
   dom.addEventListener("pointerup", e => { const d = drag; drag = null; if (d && d.moved < 6) click(e) });
   
@@ -1009,6 +1017,10 @@ function create(el, data, opts = {}){
   // ---------- street view ----------
   const street = { group: null, arrows: [], spots: [], at: 0, go(i){ street.at = i; const s = street.spots[i]; street.from = camera.position.clone(); street.to = s.clone(); street.t = 0; emit("move", i) } };
   function buildStreet(id, so){
+    if (street.group) leaveStreet();
+    const keep = new Set(); scene.traverse(o => { if (o.geometry) keep.add(o.geometry); (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (m){ keep.add(m); if (m.map) keep.add(m.map) } }) });
+    [...Object.values(assets.models), ...Object.values(assets.people).map(g => g.scene)].forEach(r => r && r.traverse(o => { if (o.geometry) keep.add(o.geometry); if (o.material) [].concat(o.material).forEach(m => keep.add(m)) }));
+    [roofGeo, spireGeo, roofMat, spireMat, roadMat, walkMat, bMat, rubbleMat].forEach(x => keep.add(x)); street.keep = keep; dom.style.touchAction = "none";
     const w = W[id], props = new Set(w.street.props), g = new THREE.Group(); street.group = g; scene.add(g);
     env.visible = false; world.visible = false; walker.visible = false;
     T = blend([id]); NUM.forEach(k => L[k] = T[k]); L.sky.forEach((c, i) => c.copy(T.sky[i])); L.winC.copy(T.winC); L.sunC.copy(T.sunC); L.facT.copy(T.facT);
@@ -1093,15 +1105,19 @@ function create(el, data, opts = {}){
     mode = "street"; cam.tyaw = cam.yaw = 0; cam.tpitch = cam.pitch = .05; street.at = 0; camera.position.copy(street.spots[0]); street.to = null;
     emit("street", id);
   }
-  function leaveStreet(){ if (!street.group) return; for (let i = 0; i < NF; i++) setFireSpot(i, 0, -1e4, 0); fireDone(); fireSpots.length = 0; scene.remove(street.group); street.arrows.forEach(a => scene.remove(a)); street.group = null; street.arrows = []; mode = "road"; env.visible = world.visible = true; cam.tyaw = cam.yaw = 0; cam.tpitch = cam.pitch = .02 }
+  function leaveStreet(){ if (!street.group) return; dom.style.touchAction = "pan-y";
+    const keep = street.keep || new Set(); street.group.traverse(o => { if (o.geometry && !keep.has(o.geometry)) o.geometry.dispose(); [].concat(o.material || []).forEach(m => { if (keep.has(m)) return; if (m.map && !keep.has(m.map)) m.map.dispose(); m.dispose() }) }); street.keep = null;
+    for (let i = 0; i < NF; i++) setFireSpot(i, 0, -1e4, 0); fireDone(); fireSpots.length = 0; scene.remove(street.group); street.arrows.forEach(a => scene.remove(a)); street.group = null; street.arrows = []; mode = "road"; env.visible = world.visible = true; cam.tyaw = cam.yaw = 0; cam.tpitch = cam.pitch = .02 }
 
   // ---------- loop ----------
   const prMax = Math.min(1.5, devicePixelRatio || 1); let pr = prMax;
   let last = performance.now(), envT = 0, clockT = 0, fps = 0, frames = 0, fpsT = 0, running = true;
   function resize(){ const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h); gtao.setSize(w * renderer.getPixelRatio(), h * renderer.getPixelRatio()); renderer.domElement.style.width = w + "px"; renderer.domElement.style.height = h + "px"; camera.aspect = w / h; camera.updateProjectionMatrix() }
-  new ResizeObserver(resize).observe(el); resize();
+  const ro = new ResizeObserver(resize); ro.observe(el); resize();
+  // only draw while the 3D view is on screen and the tab is visible
+  let onScreen = true; const vio = new IntersectionObserver(es => { onScreen = es[es.length - 1].isIntersecting }); vio.observe(el);
   function frame(now){
-    if (!running) return; requestAnimationFrame(frame);
+    if (!running) return; requestAnimationFrame(frame); if (!onScreen || document.hidden){ last = now; return }
     const dt = Math.min(.08, (now - last) / 1000); last = now; const t = now / 1000;
     frames++; if (now - fpsT > 1000){ fps = frames * 1000 / (now - fpsT); frames = 0; fpsT = now;
       if (fps < 24 && tier > 0 && opts.tier === undefined){ tier--; applyTier() } else if (fps < 28 && pr > .6){ pr = Math.max(.6, pr - .2); renderer.setPixelRatio(pr); resize() } else if (fps > 56 && pr < prMax){ pr = Math.min(prMax, pr + .1); renderer.setPixelRatio(pr); resize() } }
@@ -1121,7 +1137,7 @@ function create(el, data, opts = {}){
       envT += dt; if (envT > .05){ envT = 0; placeEnv(wz, t) }
       stepRain(dt, camera.position); precip.position.set(wx, 0, wz - 20); const pa = pGeo.attributes.position; for (let i = 0; i < NP; i++){ let y = pa.array[i * 3 + 1] - dt * (L.snow > L.rain ? 3 : 24); if (y < 0) y += 40; pa.array[i * 3 + 1] = y } pa.needsUpdate = true;
       mono.position.set(roadXAt(wz - 300), 45, wz - 320); fireLight.position.set(wx, 8, wz - 30);
-      [...world.children].forEach(o => { if (o.userData.fade){ o.userData.fade -= dt * .6; o.traverse(m => { if (m.material){ m.material.transparent = true; m.material.opacity = Math.max(0, o.userData.fade) * (m.material.userData.op ?? (m.material.userData.op = m.material.opacity)) } }); if (o.userData.fade <= 0) world.remove(o) } });
+      [...world.children].forEach(o => { if (o.userData.fade){ o.userData.fade -= dt * .6; o.traverse(m => { if (m.material){ if (!m.userData.ownMat){ m.material = m.material.clone(); m.userData.ownMat = 1 } m.material.transparent = true; m.material.opacity = Math.max(0, o.userData.fade) * (m.material.userData.op ?? (m.material.userData.op = m.material.opacity)) } }); if (o.userData.fade <= 0){ world.remove(o); o.traverse(m => { if (m.userData.ownMat) m.material.dispose() }) } } });
     } else {
       if (street.to){ street.t = Math.min(1, street.t + dt * .9); const s = street.t * street.t * (3 - 2 * street.t); camera.position.lerpVectors(street.from, street.to, s); if (street.t >= 1) street.to = null }
       cam.yaw += (cam.tyaw - cam.yaw) * .12; cam.pitch += (cam.tpitch - cam.pitch) * .12;
@@ -1150,14 +1166,15 @@ function create(el, data, opts = {}){
   return {
     on(ev, f){ (handlers[ev] = handlers[ev] || []).push(f) },
     setNext, choose, setTarget, arrive, street: buildStreet, leaveStreet, streetGo: (i) => street.go(i),
-    _dbg(){ return { roofs: street.group ? street.group.children.filter(o => o.geometry === roofGeo).length : -1, pitch: L.pitch, uni: L.uni, kids: street.group ? street.group.children.length : 0 } },
     pickPoints(){ const r = dom.getBoundingClientRect(); return pickables.filter(p => p.geometry.type === "PlaneGeometry").map(p => { const v = new THREE.Vector3(); p.getWorldPosition(v); v.project(camera); return { i: p.userData.pick, x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height } }) },
     arrowPoints(){ const r = dom.getBoundingClientRect(); return street.arrows.map((a, i) => { const v = a.position.clone().project(camera); return { i, x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height, vis: a.visible && v.z < 1 } }) },
     debugPick(px, py){ const r = dom.getBoundingClientRect(); ndc.set((px - r.left) / r.width * 2 - 1, -(py - r.top) / r.height * 2 + 1); ray.setFromCamera(ndc, camera);
       return ray.intersectObjects(scene.children, true).slice(0, 4).map(h => ({ type: h.object.type, geo: h.object.geometry && h.object.geometry.type, d: Math.round(h.distance), inst: h.instanceId, vis: h.object.visible, parentVis: h.object.parent && h.object.parent.visible })) },
     look: () => L, time: hhmmss, day: dayness, fps: () => fps, pixelRatio: () => pr, tier: () => tier, assetsReady: () => ({ ...assets.ready }), mode: () => mode, walkerZ: () => wz,
     setTime(min){ tOff += min - simMinutes() },
-    stop(){ running = false; renderer.dispose() },
+    walking: () => mode === "road" && !!target,
+    info: () => ({ geo: renderer.info.memory.geometries, tex: renderer.info.memory.textures, road: roadMat.opacity, walk: walkMat.opacity, kids: scene.children.length }),
+    stop(){ running = false; ro.disconnect(); vio.disconnect(); leaveStreet(); try { composer.dispose && composer.dispose(); pmrem.dispose() } catch (e) {} renderer.dispose(); renderer.forceContextLoss(); dom.remove() },
   };
 }
 
@@ -1166,7 +1183,7 @@ window.R3THREE = THREE; window.R3create = create; window.dispatchEvent(new Event
 <script>
 // Sound, generated live with Web Audio: an ambient bed that blends like the visuals, plus footsteps and cues.
 window.Sound = (() => {
-  let ctx = null, master = null, muted = false, birdT = 0, crackT = 0;
+  let ctx = null, master = null, muted = false, birdT = 0, crackT = 0, NB = null;
   try { muted = localStorage.getItem("pfh.mute") === "1" } catch (e) {}
   const ch = {}; let L = null, day = 1;
   const noiseBuf = () => { const b = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b };
@@ -1175,11 +1192,12 @@ window.Sound = (() => {
   const filt = (type, f, q = .7) => { const x = ctx.createBiquadFilter(); x.type = type; x.frequency.value = f; x.Q.value = q; return x };
   function chain(src, ...nodes){ let n = src; for (const m of nodes){ n.connect(m); n = m } return n }
   function init(){
-    if (ctx) { if (ctx.state === "suspended") ctx.resume(); return }
+    if (ctx) { if (ctx.state !== "running" && !document.hidden) ctx.resume(); return }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     ctx = new AC(); master = gain(muted ? 0 : .8, ctx.destination);
     const comp = ctx.createDynamicsCompressor(); comp.connect(master); const bus = gain(1, comp);
-    const nb = noiseBuf();
+    const nb = NB = noiseBuf();
+    document.addEventListener("visibilitychange", () => { if (!ctx) return; if (document.hidden) ctx.suspend(); else if (!muted) ctx.resume() });
     // wind: lowpass noise with a slow sweep
     ch.wind = gain(0, bus); const wf = filt("lowpass", 380); chain(loopNoise(nb), wf, ch.wind);
     const lfo = ctx.createOscillator(); lfo.frequency.value = .07; const lg = gain(220); lfo.connect(lg); lg.connect(wf.frequency); lfo.start();
@@ -1210,9 +1228,9 @@ window.Sound = (() => {
   }
   function blip(f, dur, type = "sine", vol = .2, at = 0){ if (!ctx) return; const t = ctx.currentTime + at, o = ctx.createOscillator(), g = gain(0, ch.bus); o.type = type; o.frequency.value = f; o.connect(g);
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.start(t); o.stop(t + dur + .05) }
-  function burst(fc, dur, vol, q = 1){ if (!ctx) return; const t = ctx.currentTime, s = ctx.createBufferSource(); s.buffer = noiseBuf(); const f = filt("bandpass", fc, q), g = gain(0, ch.bus); chain(s, f, g);
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur); s.start(t); s.stop(t + dur + .02) }
-  function tick(){ if (!ctx) return; setTimeout(tick, 120); if (!L) return;
+  function burst(fc, dur, vol, q = 1){ if (!ctx) return; const t = ctx.currentTime, s = ctx.createBufferSource(); s.buffer = NB; s.loopStart = 0; const f = filt("bandpass", fc, q), g = gain(0, ch.bus); chain(s, f, g);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur); s.start(t, Math.random() * 1.8); s.stop(t + dur + .02) }
+  function tick(){ if (!ctx) return; setTimeout(tick, 120); if (!L || muted || document.hidden) return;
     birdT -= .12; if (birdT < 0 && L.green > .3 && day > .4 && !muted){ birdT = 1 + Math.random() * 5 / L.green; const f = 2400 + Math.random() * 1800; for (let i = 0; i < 2 + Math.random() * 3; i++) chirp(f * (1 + Math.random() * .2), i * .11) }
     crackT -= .12; if (crackT < 0 && L.fire > .1){ crackT = Math.random() * .5 / L.fire; burst(1500 + Math.random() * 3000, .05, .25 * L.fire, 3) } }
   function chirp(f, at){ const t = ctx.currentTime + at, o = ctx.createOscillator(), g = gain(0, ch.bus); o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 1.5, t + .07); o.connect(g);
@@ -1280,7 +1298,7 @@ const SAMPLE_EXPECT = sample("e", w => w.p * 10 + (w.kind === "bad" ? .4 : .1));
    One answer per browser per question, with a random id and nothing personal. Forecasts act as a prior of 100 answers,
    so early results lean on the forecasts until enough people have answered. */
 const PRIOR = 100;
-const VOTE_API = /(^|\.)pathforhumanity\.com$/.test(location.hostname) ? "https://votes.pathforhumanity.com" : store.get("api", "");
+const VOTE_API = /(^|\.)pathsofhumanity\.com$/.test(location.hostname) ? "https://votes.pathsofhumanity.com" : /(^|\.)pathforhumanity\.com$/.test(location.hostname) ? "https://votes.pathforhumanity.com" : store.get("api", "");
 const Votes = {
   live: false, t: null,
   voter: (() => { let v = store.get("voter", null); if (!v || !/^[a-z0-9]{16,40}$/.test(v)){ v = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => (b % 36).toString(36)).join(""); store.set("voter", v) } return v })(),
@@ -1390,21 +1408,21 @@ function renderJourney(){
       <div class="acts"><button class="btn" data-j="arrive">${R3 ? "Walk into it" : "See it"}</button><button class="btn ghost" data-j="restart">Start over</button></div></div>`;
     return;
   }
-  const ppl = people(node), mine = J.reveal ? last.i : -1;
+  const ppl = people(node), mine = J.reveal ? last.i : -1, walk = !J.reveal && R3 && R3.api.walking();
   const reached = Votes.live ? answered(node) : Math.round(14208 * st.slice(0, J.reveal ? -1 : undefined).reduce((m, s) => m * people(s.d)[s.i], 1));
   const nx = J.reveal ? nextDec() : null;
   q.innerHTML = `<div class="qfade"><div class="mono">${node.kind === "fork" ? "Fork in the road" : "Milestone"} &middot; ${Votes.live ? `${reached.toLocaleString()} answered so far` : `${reached.toLocaleString()} people reached this turn (sample)`}</div>
     <div class="yr">${node.y}</div><h2>${esc(node.ask)}</h2><p class="ctx">${esc(brief(node.ctx))}</p>
-    <div class="opts${J.reveal ? " answered" : ""}">${node.a.map((a, i) => `<button class="opt${i === mine ? " me" : ""}" data-i="${i}" ${J.reveal ? "disabled" : ""}>
+    <div class="opts${J.reveal ? " answered" : ""}">${node.a.map((a, i) => `<button class="opt${i === mine ? " me" : ""}" data-i="${i}" ${J.reveal || walk ? "disabled" : ""}>
       <div class="fill" data-w="${ppl[i] * 100}"></div><b>${esc(a.l)}</b>
       <div class="meta"><span>${pct(ppl[i], 1)} of people</span><span>Forecasters ${pct(shareOf(node, i), 1)}</span></div></button>`).join("")}</div>
     ${J.reveal ? `<p class="you">${Votes.live ? `${pct(ppl[mine], 1)} said <b>${esc(node.a[mine].l)}</b>, counting the forecasters as the first ${PRIOR} answers.` : `You and ${Math.round(reached * ppl[mine]).toLocaleString()} others said <b>${esc(node.a[mine].l)}</b> (sample).`}</p>
       ${(() => { const sh = shiftOf(reachAt(J.ans.slice(0, -1)), reachNow()); if (!sh.length && last.d.kind === "ms") return ""; return `<div class="shift"><div class="mono">${sh.length ? "Your city shifts" : "Your city holds steady"}</div>${sh.map(x => `<span>${x}</span>`).join("")}</div>` })()}
       <div class="acts"><button class="btn" data-j="next">${nx ? "On to " + nx.y : "See where your road ends"}</button>${R3 ? "" : `<button class="btn ghost" data-j="back">Change my answer</button>`}</div>`
-      : st.length && !R3 ? `<button class="link" data-j="back">Back to ${last.d.y}</button>` : ""}</div>`;
+      : walk ? `<div class="walking"><i></i>Walking to ${node.y}&hellip;</div>` : st.length && !R3 ? `<button class="link" data-j="back">Back to ${last.d.y}</button>` : ""}</div>`;
   if (J.reveal) requestAnimationFrame(() => setTimeout(() => q.querySelectorAll(".fill").forEach(f => f.style.width = f.dataset.w + "%"), 60));
 }
-function answer(i){ const d = nextDec(); if (!d || J.reveal) return; J.ans.push({ k: d.id, i }); J.reveal = true; store.set("ans", J.ans); Votes.send("/v1/answer", { k: d.id, i });
+function answer(i){ const d = nextDec(); if (!d || J.reveal || (R3 && R3.api.walking())) return; Sound.init(); J.ans.push({ k: d.id, i }); J.reveal = true; store.set("ans", J.ans); Votes.send("/v1/answer", { k: d.id, i });
   if (R3){ R3.api.choose(i); Sound.pick() } renderJourney() }
 $("#jq").addEventListener("click", e => {
   const o = e.target.closest(".opt"); const j = e.target.closest("[data-j]")?.dataset.j;
@@ -1415,7 +1433,8 @@ $("#jq").addEventListener("click", e => {
   if (j === "restart") restart();
 });
 function toTop(){ const r = $("#journey").getBoundingClientRect(); if (r.top < -40 || r.top > 40) $("#journey").scrollIntoView({ behavior: "smooth" }) }
-function restart(ans = []){ J.ans = ans; J.reveal = false; store.set("ans", J.ans); $("#arrive").hidden = true; closeStreet(true);
+function restart(ans = []){ J.ans = ans; J.reveal = false; store.set("ans", J.ans); $("#arrive").hidden = true; $("#sides").hidden = true; $("#results").hidden = true; closeStreet(true);
+  S.expect = null; store.set("expect", null); if (typeof renderGrid === "function") renderGrid();
   if (R3){ R3.api.stop(); $("#r3").innerHTML = ""; R3 = null; r3Dec = null; start3D() } renderJourney(); $("#journey").scrollIntoView({ behavior: "smooth" }) }
 /* take a different turn at step idx: keep the road up to there, answer it the other way, and walk on */
 function walkFrom(idx, alt){ const k = J.ans[idx].k; Votes.send("/v1/answer", { k, i: alt }); restart(J.ans.slice(0, idx).concat([{ k, i: alt }])) }
@@ -1453,7 +1472,8 @@ $("#arrive").addEventListener("click", e => { const a = e.target.closest("[data-
 /* street view */
 let svReturn = null;
 function openStreet(id, ret){ if (!R3) return; svReturn = ret; const w = by[id];
-  const pin = () => window.scrollTo({ top: $("#journey").offsetTop, behavior: "instant" }); pin(); requestAnimationFrame(pin); setTimeout(pin, 300); R3.api.street(id); $("#journey").classList.add("svmode");
+  const jr = $("#journey").getBoundingClientRect(), near = jr.bottom > innerHeight * .3 && jr.top < innerHeight * .7;
+  const pin = () => window.scrollTo({ top: $("#journey").offsetTop, behavior: "instant" }); if (near || ret !== "arrive"){ pin(); requestAnimationFrame(pin); setTimeout(pin, 300) } else if (svReturn === "arrive" && !near) $("#journey").scrollIntoView({ behavior: "smooth" }); R3.api.street(id); $("#journey").classList.add("svmode");
   $("#svname").textContent = w.end; $("#svyear").textContent = w.year; $("#svroad").textContent = id === S.expect && J.ans.length ? `Your road: ${roadLine()}` : `${w.label} · a world on the roadmap`;
   $("#svleave").textContent = ret === "arrive" ? (id === S.expect ? "See your path" : "Back to your path") : "Leave street view";
   $("#sv").className = `sv k-${w.kind}`; $("#sv").hidden = false; Sound.arrive() }
@@ -1472,12 +1492,12 @@ function start3D(){
   R3 = { api, THREE: window.R3THREE }; $("#journey").classList.add("three");
   api.on("pick", i => answer(i));
   api.on("step", () => Sound.step());
-  api.on("arrived-at", () => { const d = nextDec(); if (!J.reveal && d) (d.kind === "fork" ? Sound.fork : Sound.chime)() });
+  api.on("arrived-at", () => { const d = nextDec(); if (!J.reveal && d){ (d.kind === "fork" ? Sound.fork : Sound.chime)(); if ($("#jq .walking")) renderJourney() } });
   api.on("tick", ({ year, time }) => { $("#hudclock").textContent = `${year ?? $("#svyear").textContent} · ${time}`; $("#svclock").textContent = time; Sound.mix(api.look(), api.day()) });
   api.on("end", id => { arrive(false); openStreet(id, "arrive") });
   r3Dec = null; sync3D();
 }
-window.addEventListener("r3ready", () => { if (!R3){ start3D(); renderJourney() } });
+window.addEventListener("r3ready", () => { if (!R3){ start3D(); renderJourney(); if (leafOf() && !$("#arrive").hidden) arrive(false) } });
 if (window.R3create) start3D();
 $("#begin").addEventListener("click", () => { Sound.init(); paintMute(); $("#journey").scrollIntoView({ behavior: "smooth" }) });
 $("#skip").addEventListener("click", () => $("#all").scrollIntoView({ behavior: "smooth" }));
@@ -1531,7 +1551,7 @@ $("#grid").addEventListener("click", e => { const b = e.target.closest(".w"); if
 const sheet = $("#sheet"), pane = $("#pane");
 function close(){ sheet.classList.remove("on") }
 sheet.addEventListener("click", e => { if (e.target === sheet || e.target.closest(".x")) close() });
-addEventListener("keydown", e => { if (e.key === "Escape") close() });
+addEventListener("keydown", e => { if (e.key !== "Escape") return; if (sheet.classList.contains("on")) close(); else if (typeof closeStreet === "function") closeStreet() });
 function openWorld(id, mode){
   const w = by[id];
   pane.className = `pane k-${w.kind}`;
@@ -1575,7 +1595,7 @@ function renderResults(quiet){
 function shares(lead, leadE, me){
   const want = tally(WANTB(), S.want), tw = sum(want);
   const E = by[S.expect] || me;
-  const st = roadLine();
+  const st = J.ans.length ? roadLine() + " → " : "";
   const myText = `My AI roadmap: ${st} → ${E.year} ${E.end}.\n"${E.line}"\nThe world I want: ${me.end}. ${pct(want[me.id], tw)} of people want it too.\nMap your own: ${SITE}/w/${me.id}`;
   const allText = `Humanity's choice for 2046: ${lead.end} (${pct(want[lead.id], tw)}).\nWhere our roads lead: ${leadE.end}.\n${tw.toLocaleString()} people have chosen. Add yours: ${SITE}`;
   $("#shares").innerHTML = `

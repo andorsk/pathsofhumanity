@@ -143,7 +143,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .opt .meta{position:relative;display:none;justify-content:space-between;gap:12px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--fg3);margin-top:4px}
 .answered .opt{cursor:default}.answered .opt .meta{display:flex}
 .answered .opt:not(.me){opacity:.6}
-.opt.me{border-color:var(--tone)}.opt.me .fill{background:color-mix(in srgb,var(--fg) 16%,transparent)}
+.opt.me{border-color:var(--tone)}
+.opt:disabled:not(.me){cursor:default}
+.walking{display:flex;align-items:center;gap:10px;margin-top:14px;color:var(--fg2);font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.walking i{width:8px;height:8px;border-radius:50%;background:var(--tone);animation:pulse 1.4s infinite}.opt.me .fill{background:color-mix(in srgb,var(--fg) 16%,transparent)}
 .you{margin:16px 0 0;color:var(--fg)}
 .shift{margin:12px 0 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .shift .mono{width:100%;color:var(--tone)}
@@ -151,7 +154,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .shift span:nth-child(3){animation-delay:.12s}.shift span:nth-child(4){animation-delay:.24s}.shift span:nth-child(5){animation-delay:.36s}
 @keyframes shin{from{opacity:0;transform:translateY(6px)}}
 .journey .jl,.journey.three .jl{transition:border-color 1.2s,box-shadow 1.2s}
-.journey.three .jl{border-color:color-mix(in srgb,var(--tone) 40%,var(--line));box-shadow:0 0 0 1px color-mix(in srgb,var(--tone) 12%,transparent),0 20px 60px -20px color-mix(in srgb,var(--tone) 35%,transparent)}
+#journey.three .jl{border-color:color-mix(in srgb,var(--tone) 40%,var(--line));box-shadow:0 0 0 1px color-mix(in srgb,var(--tone) 12%,transparent),0 20px 60px -20px color-mix(in srgb,var(--tone) 35%,transparent)}
 .jstat b,.hud .wchip{transition:color 1.2s}.jstat b{color:var(--tone)}
 .tlyrs span:nth-child(2){color:var(--tone)}
 .link{background:none;border:0;color:var(--fg3);padding:0;margin-top:16px;text-decoration:underline;text-underline-offset:3px}
@@ -193,7 +196,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .journey.svmode .hud{top:calc(150px + env(safe-area-inset-top,0px))}
 .rm li.ms b{font-weight:400;color:var(--fg2)}
 @media (max-width:720px){
-  .journey.three .jl{left:0;right:0;width:auto;bottom:0;border-radius:14px 14px 0 0;max-height:52svh;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+  .journey.three .jl{left:0;right:0;width:auto;bottom:0;border-radius:14px 14px 0 0;max-height:58svh;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+  .journey.three .jl .acts{position:sticky;bottom:calc(-10px - env(safe-area-inset-bottom,0px));margin:12px -16px 0;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg2);border-top:1px solid var(--line)}
+  .journey.three .opt .meta,.journey.three .you{font-size:12px}.journey.three .shift span{font-size:12px}
+  .hero{padding-block:16vh 8vh}.hero p{font-size:16px;margin-top:14px}.hero .acts{margin-top:20px!important}
   .journey.three .jl .yr{font-size:40px}.journey.three .jl h2{font-size:21px}.journey.three .ctx{display:none}
   .hud{top:calc(104px + env(safe-area-inset-top,0px))}.tlyrs span:nth-child(2){visibility:hidden}.hud .clock{font-size:12px}
   .sv b{font-size:18px}.sv .svx{padding:8px 10px 6px;font-size:12px}
@@ -431,7 +437,7 @@ const SAMPLE_EXPECT = sample("e", w => w.p * 10 + (w.kind === "bad" ? .4 : .1));
    One answer per browser per question, with a random id and nothing personal. Forecasts act as a prior of 100 answers,
    so early results lean on the forecasts until enough people have answered. */
 const PRIOR = 100;
-const VOTE_API = /(^|\.)pathforhumanity\.com$/.test(location.hostname) ? "https://votes.pathforhumanity.com" : store.get("api", "");
+const VOTE_API = /(^|\.)pathsofhumanity\.com$/.test(location.hostname) ? "https://votes.pathsofhumanity.com" : /(^|\.)pathforhumanity\.com$/.test(location.hostname) ? "https://votes.pathforhumanity.com" : store.get("api", "");
 const Votes = {
   live: false, t: null,
   voter: (() => { let v = store.get("voter", null); if (!v || !/^[a-z0-9]{16,40}$/.test(v)){ v = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => (b % 36).toString(36)).join(""); store.set("voter", v) } return v })(),
@@ -502,7 +508,7 @@ $("#grid").addEventListener("click", e => { const b = e.target.closest(".w"); if
 const sheet = $("#sheet"), pane = $("#pane");
 function close(){ sheet.classList.remove("on") }
 sheet.addEventListener("click", e => { if (e.target === sheet || e.target.closest(".x")) close() });
-addEventListener("keydown", e => { if (e.key === "Escape") close() });
+addEventListener("keydown", e => { if (e.key !== "Escape") return; if (sheet.classList.contains("on")) close(); else if (typeof closeStreet === "function") closeStreet() });
 function openWorld(id, mode){
   const w = by[id];
   pane.className = `pane k-${w.kind}`;
@@ -546,7 +552,7 @@ function renderResults(quiet){
 function shares(lead, leadE, me){
   const want = tally(WANTB(), S.want), tw = sum(want);
   const E = by[S.expect] || me;
-  const st = roadLine();
+  const st = J.ans.length ? roadLine() + " → " : "";
   const myText = `My AI roadmap: ${st} → ${E.year} ${E.end}.\n"${E.line}"\nThe world I want: ${me.end}. ${pct(want[me.id], tw)} of people want it too.\nMap your own: ${SITE}/w/${me.id}`;
   const allText = `Humanity's choice for 2046: ${lead.end} (${pct(want[lead.id], tw)}).\nWhere our roads lead: ${leadE.end}.\n${tw.toLocaleString()} people have chosen. Add yours: ${SITE}`;
   $("#shares").innerHTML = `

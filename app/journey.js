@@ -86,21 +86,21 @@ function renderJourney(){
       <div class="acts"><button class="btn" data-j="arrive">${R3 ? "Walk into it" : "See it"}</button><button class="btn ghost" data-j="restart">Start over</button></div></div>`;
     return;
   }
-  const ppl = people(node), mine = J.reveal ? last.i : -1;
+  const ppl = people(node), mine = J.reveal ? last.i : -1, walk = !J.reveal && R3 && R3.api.walking();
   const reached = Votes.live ? answered(node) : Math.round(14208 * st.slice(0, J.reveal ? -1 : undefined).reduce((m, s) => m * people(s.d)[s.i], 1));
   const nx = J.reveal ? nextDec() : null;
   q.innerHTML = `<div class="qfade"><div class="mono">${node.kind === "fork" ? "Fork in the road" : "Milestone"} &middot; ${Votes.live ? `${reached.toLocaleString()} answered so far` : `${reached.toLocaleString()} people reached this turn (sample)`}</div>
     <div class="yr">${node.y}</div><h2>${esc(node.ask)}</h2><p class="ctx">${esc(brief(node.ctx))}</p>
-    <div class="opts${J.reveal ? " answered" : ""}">${node.a.map((a, i) => `<button class="opt${i === mine ? " me" : ""}" data-i="${i}" ${J.reveal ? "disabled" : ""}>
+    <div class="opts${J.reveal ? " answered" : ""}">${node.a.map((a, i) => `<button class="opt${i === mine ? " me" : ""}" data-i="${i}" ${J.reveal || walk ? "disabled" : ""}>
       <div class="fill" data-w="${ppl[i] * 100}"></div><b>${esc(a.l)}</b>
       <div class="meta"><span>${pct(ppl[i], 1)} of people</span><span>Forecasters ${pct(shareOf(node, i), 1)}</span></div></button>`).join("")}</div>
     ${J.reveal ? `<p class="you">${Votes.live ? `${pct(ppl[mine], 1)} said <b>${esc(node.a[mine].l)}</b>, counting the forecasters as the first ${PRIOR} answers.` : `You and ${Math.round(reached * ppl[mine]).toLocaleString()} others said <b>${esc(node.a[mine].l)}</b> (sample).`}</p>
       ${(() => { const sh = shiftOf(reachAt(J.ans.slice(0, -1)), reachNow()); if (!sh.length && last.d.kind === "ms") return ""; return `<div class="shift"><div class="mono">${sh.length ? "Your city shifts" : "Your city holds steady"}</div>${sh.map(x => `<span>${x}</span>`).join("")}</div>` })()}
       <div class="acts"><button class="btn" data-j="next">${nx ? "On to " + nx.y : "See where your road ends"}</button>${R3 ? "" : `<button class="btn ghost" data-j="back">Change my answer</button>`}</div>`
-      : st.length && !R3 ? `<button class="link" data-j="back">Back to ${last.d.y}</button>` : ""}</div>`;
+      : walk ? `<div class="walking"><i></i>Walking to ${node.y}&hellip;</div>` : st.length && !R3 ? `<button class="link" data-j="back">Back to ${last.d.y}</button>` : ""}</div>`;
   if (J.reveal) requestAnimationFrame(() => setTimeout(() => q.querySelectorAll(".fill").forEach(f => f.style.width = f.dataset.w + "%"), 60));
 }
-function answer(i){ const d = nextDec(); if (!d || J.reveal) return; J.ans.push({ k: d.id, i }); J.reveal = true; store.set("ans", J.ans); Votes.send("/v1/answer", { k: d.id, i });
+function answer(i){ const d = nextDec(); if (!d || J.reveal || (R3 && R3.api.walking())) return; Sound.init(); J.ans.push({ k: d.id, i }); J.reveal = true; store.set("ans", J.ans); Votes.send("/v1/answer", { k: d.id, i });
   if (R3){ R3.api.choose(i); Sound.pick() } renderJourney() }
 $("#jq").addEventListener("click", e => {
   const o = e.target.closest(".opt"); const j = e.target.closest("[data-j]")?.dataset.j;
@@ -111,7 +111,8 @@ $("#jq").addEventListener("click", e => {
   if (j === "restart") restart();
 });
 function toTop(){ const r = $("#journey").getBoundingClientRect(); if (r.top < -40 || r.top > 40) $("#journey").scrollIntoView({ behavior: "smooth" }) }
-function restart(ans = []){ J.ans = ans; J.reveal = false; store.set("ans", J.ans); $("#arrive").hidden = true; closeStreet(true);
+function restart(ans = []){ J.ans = ans; J.reveal = false; store.set("ans", J.ans); $("#arrive").hidden = true; $("#sides").hidden = true; $("#results").hidden = true; closeStreet(true);
+  S.expect = null; store.set("expect", null); if (typeof renderGrid === "function") renderGrid();
   if (R3){ R3.api.stop(); $("#r3").innerHTML = ""; R3 = null; r3Dec = null; start3D() } renderJourney(); $("#journey").scrollIntoView({ behavior: "smooth" }) }
 /* take a different turn at step idx: keep the road up to there, answer it the other way, and walk on */
 function walkFrom(idx, alt){ const k = J.ans[idx].k; Votes.send("/v1/answer", { k, i: alt }); restart(J.ans.slice(0, idx).concat([{ k, i: alt }])) }
@@ -149,7 +150,8 @@ $("#arrive").addEventListener("click", e => { const a = e.target.closest("[data-
 /* street view */
 let svReturn = null;
 function openStreet(id, ret){ if (!R3) return; svReturn = ret; const w = by[id];
-  const pin = () => window.scrollTo({ top: $("#journey").offsetTop, behavior: "instant" }); pin(); requestAnimationFrame(pin); setTimeout(pin, 300); R3.api.street(id); $("#journey").classList.add("svmode");
+  const jr = $("#journey").getBoundingClientRect(), near = jr.bottom > innerHeight * .3 && jr.top < innerHeight * .7;
+  const pin = () => window.scrollTo({ top: $("#journey").offsetTop, behavior: "instant" }); if (near || ret !== "arrive"){ pin(); requestAnimationFrame(pin); setTimeout(pin, 300) } else if (svReturn === "arrive" && !near) $("#journey").scrollIntoView({ behavior: "smooth" }); R3.api.street(id); $("#journey").classList.add("svmode");
   $("#svname").textContent = w.end; $("#svyear").textContent = w.year; $("#svroad").textContent = id === S.expect && J.ans.length ? `Your road: ${roadLine()}` : `${w.label} · a world on the roadmap`;
   $("#svleave").textContent = ret === "arrive" ? (id === S.expect ? "See your path" : "Back to your path") : "Leave street view";
   $("#sv").className = `sv k-${w.kind}`; $("#sv").hidden = false; Sound.arrive() }
@@ -168,12 +170,12 @@ function start3D(){
   R3 = { api, THREE: window.R3THREE }; $("#journey").classList.add("three");
   api.on("pick", i => answer(i));
   api.on("step", () => Sound.step());
-  api.on("arrived-at", () => { const d = nextDec(); if (!J.reveal && d) (d.kind === "fork" ? Sound.fork : Sound.chime)() });
+  api.on("arrived-at", () => { const d = nextDec(); if (!J.reveal && d){ (d.kind === "fork" ? Sound.fork : Sound.chime)(); if ($("#jq .walking")) renderJourney() } });
   api.on("tick", ({ year, time }) => { $("#hudclock").textContent = `${year ?? $("#svyear").textContent} · ${time}`; $("#svclock").textContent = time; Sound.mix(api.look(), api.day()) });
   api.on("end", id => { arrive(false); openStreet(id, "arrive") });
   r3Dec = null; sync3D();
 }
-window.addEventListener("r3ready", () => { if (!R3){ start3D(); renderJourney() } });
+window.addEventListener("r3ready", () => { if (!R3){ start3D(); renderJourney(); if (leafOf() && !$("#arrive").hidden) arrive(false) } });
 if (window.R3create) start3D();
 $("#begin").addEventListener("click", () => { Sound.init(); paintMute(); $("#journey").scrollIntoView({ behavior: "smooth" }) });
 $("#skip").addEventListener("click", () => $("#all").scrollIntoView({ behavior: "smooth" }));

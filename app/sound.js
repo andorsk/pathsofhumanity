@@ -1,6 +1,6 @@
 // Sound, generated live with Web Audio: an ambient bed that blends like the visuals, plus footsteps and cues.
 window.Sound = (() => {
-  let ctx = null, master = null, muted = false, birdT = 0, crackT = 0;
+  let ctx = null, master = null, muted = false, birdT = 0, crackT = 0, NB = null;
   try { muted = localStorage.getItem("pfh.mute") === "1" } catch (e) {}
   const ch = {}; let L = null, day = 1;
   const noiseBuf = () => { const b = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b };
@@ -9,11 +9,12 @@ window.Sound = (() => {
   const filt = (type, f, q = .7) => { const x = ctx.createBiquadFilter(); x.type = type; x.frequency.value = f; x.Q.value = q; return x };
   function chain(src, ...nodes){ let n = src; for (const m of nodes){ n.connect(m); n = m } return n }
   function init(){
-    if (ctx) { if (ctx.state === "suspended") ctx.resume(); return }
+    if (ctx) { if (ctx.state !== "running" && !document.hidden) ctx.resume(); return }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     ctx = new AC(); master = gain(muted ? 0 : .8, ctx.destination);
     const comp = ctx.createDynamicsCompressor(); comp.connect(master); const bus = gain(1, comp);
-    const nb = noiseBuf();
+    const nb = NB = noiseBuf();
+    document.addEventListener("visibilitychange", () => { if (!ctx) return; if (document.hidden) ctx.suspend(); else if (!muted) ctx.resume() });
     // wind: lowpass noise with a slow sweep
     ch.wind = gain(0, bus); const wf = filt("lowpass", 380); chain(loopNoise(nb), wf, ch.wind);
     const lfo = ctx.createOscillator(); lfo.frequency.value = .07; const lg = gain(220); lfo.connect(lg); lg.connect(wf.frequency); lfo.start();
@@ -44,9 +45,9 @@ window.Sound = (() => {
   }
   function blip(f, dur, type = "sine", vol = .2, at = 0){ if (!ctx) return; const t = ctx.currentTime + at, o = ctx.createOscillator(), g = gain(0, ch.bus); o.type = type; o.frequency.value = f; o.connect(g);
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.start(t); o.stop(t + dur + .05) }
-  function burst(fc, dur, vol, q = 1){ if (!ctx) return; const t = ctx.currentTime, s = ctx.createBufferSource(); s.buffer = noiseBuf(); const f = filt("bandpass", fc, q), g = gain(0, ch.bus); chain(s, f, g);
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur); s.start(t); s.stop(t + dur + .02) }
-  function tick(){ if (!ctx) return; setTimeout(tick, 120); if (!L) return;
+  function burst(fc, dur, vol, q = 1){ if (!ctx) return; const t = ctx.currentTime, s = ctx.createBufferSource(); s.buffer = NB; s.loopStart = 0; const f = filt("bandpass", fc, q), g = gain(0, ch.bus); chain(s, f, g);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur); s.start(t, Math.random() * 1.8); s.stop(t + dur + .02) }
+  function tick(){ if (!ctx) return; setTimeout(tick, 120); if (!L || muted || document.hidden) return;
     birdT -= .12; if (birdT < 0 && L.green > .3 && day > .4 && !muted){ birdT = 1 + Math.random() * 5 / L.green; const f = 2400 + Math.random() * 1800; for (let i = 0; i < 2 + Math.random() * 3; i++) chirp(f * (1 + Math.random() * .2), i * .11) }
     crackT -= .12; if (crackT < 0 && L.fire > .1){ crackT = Math.random() * .5 / L.fire; burst(1500 + Math.random() * 3000, .05, .25 * L.fire, 3) } }
   function chirp(f, at){ const t = ctx.currentTime + at, o = ctx.createOscillator(), g = gain(0, ch.bus); o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 1.5, t + .07); o.connect(g);
