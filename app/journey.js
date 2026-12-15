@@ -20,6 +20,21 @@ const answered = d => Votes.live ? (Votes.t.answers[d.id] || []).reduce((a, b) =
 const brief = s => { const f = (s || "").match(/[^.!?]+[.!?]+(\s|$)/g) || [s]; const out = []; let n = 0; for (const x of f){ out.push(x); if (x.trim().length > 24) n++; if (n === 2) break } return out.join("").trim() };
 const xOf = y => Math.min(100, Math.max(0, (y - 2026) / 20 * 100));
 const roadLine = () => steps().map(s => `${s.d.y} ${s.d.miles[s.i]}`).join(" → ");
+/* the look of the worlds still possible: the 3D city and the interface both drift toward it */
+const KC = { good: [127, 178, 255], mixed: [242, 196, 107], stall: [169, 180, 190], bad: [255, 107, 94] };
+function lookOf(ids){ const t = ids.reduce((s, id) => s + by[id].p, 0), o = {}, c = [0, 0, 0];
+  ids.forEach(id => { const w = by[id].p / t, L = { ...RM.base, ...RM.worlds[id].look }; for (const k in L) if (typeof L[k] === "number") o[k] = (o[k] || 0) + L[k] * w; KC[by[id].kind].forEach((v, i) => c[i] += v * w) });
+  o.tone = c; return o }
+function paintTone(ids){ const all = lookOf(ORDER).tone, c = lookOf(ids).tone, f = Math.min(1, (ORDER.length - ids.length) / (ORDER.length - 1) * 1.6);
+  const m = c.map((v, i) => Math.round(238 + (v - 238) * Math.max(.25, f))); document.documentElement.style.setProperty("--tone", `rgb(${m.join(",")})`) }
+const TRAITS = [["cityH", "Taller towers", "A lower skyline"], ["glass", "More glass", "Less glass"], ["brick", "Older brick streets", "Less brick"], ["green", "More trees", "Fewer trees"],
+  ["vgreen", "Plants climb the walls", "Bare walls"], ["roundT", "Curved towers", "Fewer curved towers"], ["pitch", "Small houses, pitched roofs", "Fewer houses"], ["mega", "Megatowers on the horizon", "No megatowers"],
+  ["uni", "Every block looks the same", "More varied blocks"], ["spire", "Spires and masts", "Fewer spires"], ["decay", "Things wear down", "Fresh paint"], ["drones", "Drones in the sky", "Fewer drones"],
+  ["neon", "Neon signs", "Less neon"], ["ruin", "Ruins", "Rebuilt streets"], ["fire", "Fires", "Fires out"], ["winLit", "More lights on", "Darker windows"], ["fog", "Haze", "Clearer air"],
+  ["crystal", "Strange crystal", "Less crystal"], ["snow", "Snow", "Thaw"], ["scan", "Searchlights", "No searchlights"]];
+function shiftOf(before, after){ const a = lookOf(before), b = lookOf(after);
+  return TRAITS.map(([k, up, down]) => [k, (b[k] || 0) - (a[k] || 0), up, down]).filter(r => Math.abs(r[1]) > .06).sort((x, y) => Math.abs(y[1]) - Math.abs(x[1])).slice(0, 4).map(r => r[1] > 0 ? r[2] : r[3]) }
+const reachAt = ans => { let n = RM.root; for (const { k, i } of ans) if (N[k]) n = N[k].a[i].to; return under(n) };
 const roadOdds = () => steps().filter(s => s.d.kind === "fork").reduce((m, s) => m * shareOf(s.d, s.i), 1);
 
 /* 2D mosaic: used beside the panel when 3D isn't available */
@@ -61,7 +76,7 @@ function sync3D(){ if (!R3) return; const d = nextDec(); R3.api.setTarget(reachN
 function renderJourney(){
   const st = steps(), last = st[st.length - 1];
   const node = J.reveal && last ? last.d : nextDec();
-  narrow(new Set(reachNow()));
+  narrow(new Set(reachNow())); paintTone(reachNow());
   $("#jn").textContent = `${shown.size} of ${ORDER.length}`; $("#jn2").textContent = `${shown.size} of ${ORDER.length} worlds still possible`; $("#jo").textContent = pct(roadOdds(), 1);
   timeline(J.reveal ? null : node);
   sync3D();
@@ -80,6 +95,7 @@ function renderJourney(){
       <div class="fill" data-w="${ppl[i] * 100}"></div><b>${esc(a.l)}</b>
       <div class="meta"><span>${pct(ppl[i], 1)} of people</span><span>Forecasters ${pct(shareOf(node, i), 1)}</span></div></button>`).join("")}</div>
     ${J.reveal ? `<p class="you">${Votes.live ? `${pct(ppl[mine], 1)} said <b>${esc(node.a[mine].l)}</b>, counting the forecasters as the first ${PRIOR} answers.` : `You and ${Math.round(reached * ppl[mine]).toLocaleString()} others said <b>${esc(node.a[mine].l)}</b> (sample).`}</p>
+      ${(() => { const sh = shiftOf(reachAt(J.ans.slice(0, -1)), reachNow()); if (!sh.length && last.d.kind === "ms") return ""; return `<div class="shift"><div class="mono">${sh.length ? "Your city shifts" : "Your city holds steady"}</div>${sh.map(x => `<span>${x}</span>`).join("")}</div>` })()}
       <div class="acts"><button class="btn" data-j="next">${nx ? "On to " + nx.y : "See where your road ends"}</button>${R3 ? "" : `<button class="btn ghost" data-j="back">Change my answer</button>`}</div>`
       : st.length && !R3 ? `<button class="link" data-j="back">Back to ${last.d.y}</button>` : ""}</div>`;
   if (J.reveal) requestAnimationFrame(() => setTimeout(() => q.querySelectorAll(".fill").forEach(f => f.style.width = f.dataset.w + "%"), 60));
@@ -95,28 +111,47 @@ $("#jq").addEventListener("click", e => {
   if (j === "restart") restart();
 });
 function toTop(){ const r = $("#journey").getBoundingClientRect(); if (r.top < -40 || r.top > 40) $("#journey").scrollIntoView({ behavior: "smooth" }) }
-function restart(){ J.ans = []; J.reveal = false; store.set("ans", []); $("#arrive").hidden = true; closeStreet(true);
+function restart(ans = []){ J.ans = ans; J.reveal = false; store.set("ans", J.ans); $("#arrive").hidden = true; closeStreet(true);
   if (R3){ R3.api.stop(); $("#r3").innerHTML = ""; R3 = null; r3Dec = null; start3D() } renderJourney(); $("#journey").scrollIntoView({ behavior: "smooth" }) }
+/* take a different turn at step idx: keep the road up to there, answer it the other way, and walk on */
+function walkFrom(idx, alt){ const k = J.ans[idx].k; Votes.send("/v1/answer", { k, i: alt }); restart(J.ans.slice(0, idx).concat([{ k, i: alt }])) }
+const likeliest = ids => ids.slice().sort((a, b) => by[b].p - by[a].p)[0];
 function arrive(scroll){
   const id = leafOf(); if (!id) return; const w = by[id];
   if (S.expect !== w.id) Votes.send("/v1/world", { expect: w.id }); S.expect = w.id; store.set("expect", w.id);
   const ended = Math.round(EXPECTB()[w.id] - (Votes.live ? PRIOR * w.p : 0)) + (Votes.live ? 0 : 1);
   $("#abg").style.backgroundImage = `url(${img(w.id)})`;
   $("#arrive").className = `arrive gut k-${w.kind}`; $("#arrive").hidden = false; $("#sides").hidden = false;
-  $("#ain").innerHTML = `<div class="mono chip">Your roadmap ends &middot; ${w.year} &middot; ${esc(w.label)}</div><h2>${esc(w.end)}</h2><q>${esc(w.line)}</q><p>${esc(w.s)}</p>
-    <ol class="rm"><li><i>2026</i><b>Today</b></li>${steps().map(s => `<li class="${s.d.kind}"><i>${s.d.y}</i><b>${esc(s.d.miles[s.i])}</b></li>`).join("")}<li class="end"><i>${w.year}</i><b>${esc(w.end)}</b></li></ol>
-    <div class="odds"><div><span class="mono">Forecasters' odds of this road</span><b>${w.pct} &middot; 1 in ${Math.round(1 / w.p)}</b></div><div><span class="mono">Roads that ended here</span><b>${ended.toLocaleString()} ${ended === 1 ? "person" : "people"}${Votes.live ? "" : " (sample)"}</b></div></div>
-    <div class="acts"><button class="btn" data-a="sides">Is this the world you want?</button>${R3 ? `<button class="btn ghost" data-a="street">Back to street view</button>` : ""}<button class="btn ghost" data-a="again">Walk a different road</button></div>`;
+  const st = steps(), forks = st.filter(s => s.d.kind === "fork"), ms = st.filter(s => s.d.kind === "ms");
+  const yes = ms.filter(s => s.i > 0).length, odd = st.reduce((m, s) => people(s.d)[s.i] < .34 ? m.concat([s]) : m, []);
+  const story = `You walked ${st.length} turns from 2026 to ${w.year}. ${ms.length ? `Of ${ms.length} milestones, you expected ${yes} to arrive on time. ` : ""}${forks.length ? `At ${forks.length === 1 ? "the fork" : `${forks.length} forks`} you took <b>${forks.map(s => esc(s.d.a[s.i].l.toLowerCase())).join("</b>, then <b>")}</b>. ` : ""}${odd.length ? `You went against most people ${odd.length === 1 ? "once" : `${odd.length} times`}, most of all on ${odd[0].d.y}'s question. ` : "Most people answered the way you did. "}Forecasters give the whole road ${w.pct}, about 1 in ${Math.round(1 / w.p)}.`;
+  const card = (s, n) => `<div class="pc ${s.d.kind}"><div class="mono">${s.d.kind === "fork" ? "Fork" : "Milestone"} ${n + 1}</div><div class="yr">${s.d.y}</div><div class="ask">${esc(s.d.ask)}</div><div class="ans">${esc(s.d.a[s.i].l)}</div><div class="ag">${pct(people(s.d)[s.i], 1)} of people agree</div></div>`;
+  const pathCards = `<div class="pc"><div class="mono">Start</div><div class="yr">2026</div><div class="ask">Today. Thirty-two worlds are still possible.</div><div class="ans">Today</div></div>` + st.map(card).join("") +
+    `<div class="pc end k-${w.kind}"><div class="mono chip">The end of your road</div><div class="yr">${w.year}</div><div class="ask">${esc(w.label)} &middot; ${ended.toLocaleString()} ${ended === 1 ? "person's road" : "people's roads"} ended here${Votes.live ? "" : " (sample)"}</div><div class="ans">${esc(w.end)}</div></div>`;
+  const alts = []; J.ans.forEach(({ k, i }, idx) => { const d = decOf(k); if (d.kind !== "fork") return;
+    d.a.forEach((a, j) => { if (j === i) return; const ids = under(a.to), top = by[likeliest(ids)];
+      alts.push(`<div class="alt k-${top.kind}"><div class="im" style="background-image:url(${img(top.id)})"><span>${d.y} &middot; the other way</span></div><div class="tx"><div class="mono">If instead: ${esc(a.l)}</div><h4>${esc(top.end)}</h4>
+        <p>${ids.length > 1 ? `The likeliest of ${ids.length} worlds down this road.` : "The only world down this road."} ${esc(brief(top.s))}</p>
+        <div class="acts"><button class="btn" data-alt="${idx}:${j}">Walk this road</button>${R3 ? `<button class="btn ghost" data-sv="${top.id}">Street view</button>` : `<button class="btn ghost" data-open="${top.id}">Read it</button>`}</div></div></div>`) }) });
+  $("#ain").innerHTML = `<div class="mono chip">Your roadmap ends &middot; ${w.year} &middot; ${esc(w.label)}</div><h2>${esc(w.end)}</h2><q>${esc(w.line)}</q><p>${esc(w.s)}</p>`;
+  $("#apath").innerHTML = `<p class="story">${story}</p>` + rail("Your path", `${st.length} turns &middot; 2026&ndash;${w.year}`, pathCards) +
+    (alts.length ? rail("Other paths", "Take one turn the other way", alts.reverse().join("")) : "") +
+    `<div class="acts"><button class="btn" data-a="sides">Is this the world you want?</button>${R3 ? `<button class="btn ghost" data-a="street">Back to street view</button>` : ""}<button class="btn ghost" data-a="again">Start over</button></div>`;
+  railsIn($("#apath"));
   renderGrid();
   if (scroll) $("#arrive").scrollIntoView({ behavior: "smooth" });
 }
-$("#ain").addEventListener("click", e => { const a = e.target.closest("[data-a]")?.dataset.a; if (a === "sides") $("#sides").scrollIntoView({ behavior: "smooth" }); if (a === "again") restart(); if (a === "street") openStreet(S.expect, "arrive") });
+$("#arrive").addEventListener("click", e => { const a = e.target.closest("[data-a]")?.dataset.a; if (a === "sides") $("#sides").scrollIntoView({ behavior: "smooth" }); if (a === "again") restart(); if (a === "street") openStreet(S.expect, "arrive");
+  const alt = e.target.closest("[data-alt]")?.dataset.alt; if (alt){ const [idx, j] = alt.split(":").map(Number); walkFrom(idx, j) }
+  const sv = e.target.closest("[data-sv]")?.dataset.sv; if (sv) openStreet(sv, "arrive");
+  const op = e.target.closest("[data-open]")?.dataset.open; if (op) openWorld(op, "want") });
 
 /* street view */
 let svReturn = null;
 function openStreet(id, ret){ if (!R3) return; svReturn = ret; const w = by[id];
   const pin = () => window.scrollTo({ top: $("#journey").offsetTop, behavior: "instant" }); pin(); requestAnimationFrame(pin); setTimeout(pin, 300); R3.api.street(id); $("#journey").classList.add("svmode");
   $("#svname").textContent = w.end; $("#svyear").textContent = w.year; $("#svroad").textContent = id === S.expect && J.ans.length ? `Your road: ${roadLine()}` : `${w.label} · a world on the roadmap`;
+  $("#svleave").textContent = ret === "arrive" ? (id === S.expect ? "See your path" : "Back to your path") : "Leave street view";
   $("#sv").className = `sv k-${w.kind}`; $("#sv").hidden = false; Sound.arrive() }
 function closeStreet(silent){ if (!R3 || $("#sv").hidden) return; R3.api.leaveStreet(); $("#sv").hidden = true; $("#journey").classList.remove("svmode");
   if (silent) return; if (svReturn === "arrive"){ arrive(true) } else $("#all").scrollIntoView({ behavior: "smooth" }) }

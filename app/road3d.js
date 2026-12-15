@@ -19,7 +19,8 @@ const rnd = (s) => { const x = Math.sin(s * 127.1 + 311.7) * 43758.5453; return 
 const lerp = (a, b, t) => a + (b - a) * t;
 const C = (h) => new THREE.Color(h);
 const NUM = ["sunY", "sun", "stars", "aurora", "cloud", "rain", "snow", "fog", "fire", "cityH", "dens", "winLit", "neon", "drones", "scan", "ar", "green",
-  "grid", "space", "glitch", "monolith", "depart", "mind", "ruin", "round", "crystal", "sync", "split", "bars"];
+  "grid", "space", "glitch", "monolith", "depart", "mind", "ruin", "round", "crystal", "sync", "split", "bars",
+  "glass", "brick", "roundT", "pitch", "vgreen", "uni", "spire", "decay", "mega"];
 
 function canvasTex(w, h, draw){ const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"); draw(x, w, h);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.userData = { c, x }; return t }
@@ -90,18 +91,18 @@ export function create(el, data, opts = {}){
   // ---------- look state: current eases to target ----------
   const W = data.worlds, BASE = data.base;
   const full = (id) => Object.assign({}, BASE, W[id].look);
-  const L = { sky: [C(BASE.sky[0]), C(BASE.sky[1]), C(BASE.sky[2])], winC: C(BASE.winC), sunC: C(BASE.sunC) }; NUM.forEach(k => L[k] = BASE[k]);
+  const L = { sky: [C(BASE.sky[0]), C(BASE.sky[1]), C(BASE.sky[2])], winC: C(BASE.winC), sunC: C(BASE.sunC), facT: C(BASE.facT || "#FFFFFF") }; NUM.forEach(k => L[k] = BASE[k]);
   let T = null;
   function blend(ids){
-    const tot = ids.reduce((s, id) => s + W[id].p, 0); const t = { sky: [new THREE.Color(0, 0, 0), new THREE.Color(0, 0, 0), new THREE.Color(0, 0, 0)], winC: new THREE.Color(0, 0, 0), sunC: new THREE.Color(0, 0, 0) };
+    const tot = ids.reduce((s, id) => s + W[id].p, 0); const t = { sky: [new THREE.Color(0, 0, 0), new THREE.Color(0, 0, 0), new THREE.Color(0, 0, 0)], winC: new THREE.Color(0, 0, 0), sunC: new THREE.Color(0, 0, 0), facT: new THREE.Color(0, 0, 0) };
     NUM.forEach(k => t[k] = 0);
     for (const id of ids){ const f = full(id), w = W[id].p / tot;
-      NUM.forEach(k => t[k] += (f[k] || 0) * w); f.sky.forEach((h, i) => t.sky[i].add(C(h).multiplyScalar(w))); t.winC.add(C(f.winC).multiplyScalar(w)); t.sunC.add(C(f.sunC).multiplyScalar(w)) }
+      NUM.forEach(k => t[k] += (f[k] || 0) * w); f.sky.forEach((h, i) => t.sky[i].add(C(h).multiplyScalar(w))); t.winC.add(C(f.winC).multiplyScalar(w)); t.sunC.add(C(f.sunC).multiplyScalar(w)); t.facT.add(C(f.facT || "#FFFFFF").multiplyScalar(w)) }
     if (ids.length > 3){ const g = new THREE.Color(.55, .6, .66); t.sky.forEach(c => c.lerp(g, .25)) } // many futures: muted
     return t;
   }
   function stepLook(dt){ if (!T) return; const a = 1 - Math.exp(-dt * 1.4);
-    NUM.forEach(k => L[k] = lerp(L[k], T[k], a)); L.sky.forEach((c, i) => c.lerp(T.sky[i], a)); L.winC.lerp(T.winC, a); L.sunC.lerp(T.sunC, a) }
+    NUM.forEach(k => L[k] = lerp(L[k], T[k], a)); L.sky.forEach((c, i) => c.lerp(T.sky[i], a)); L.winC.lerp(T.winC, a); L.sunC.lerp(T.sunC, a); L.facT.lerp(T.facT, a) }
 
   // ---------- time of day: 60x from 07:00 ----------
   const clock0 = performance.now(); const START_MIN = 9 * 60;
@@ -219,7 +220,7 @@ export function create(el, data, opts = {}){
   const winTex = canvasTex(64, 128, (x, w, h) => { x.fillStyle = "#000"; x.fillRect(0, 0, w, h); for (let r = 0; r < 16; r++) for (let c = 0; c < 4; c++){ if (Math.random() < .55){ x.fillStyle = "#fff"; x.fillRect(c * 16 + 4, r * 8 + 2, 9, 5) } } });
   winTex.wrapS = winTex.wrapT = THREE.RepeatWrapping; winTex.colorSpace = THREE.NoColorSpace;
   const blank = new THREE.DataTexture(new Uint8Array([140, 140, 140, 255]), 1, 1); blank.needsUpdate = true;
-  const facadeU = { tBrick: { value: blank }, tConc: { value: blank }, uLit: { value: .3 }, uRuin: { value: 0 }, uWinC: { value: C("#FFD58A") }, uCrystal: { value: 0 }, uHasTex: { value: 0 }, uNight: { value: 0 } };
+  const facadeU = { tBrick: { value: blank }, tConc: { value: blank }, uLit: { value: .3 }, uRuin: { value: 0 }, uWinC: { value: C("#FFD58A") }, uCrystal: { value: 0 }, uHasTex: { value: 0 }, uNight: { value: 0 }, uVGreen: { value: 0 }, uDecay: { value: 0 }, uUni: { value: 0 }, uTint: { value: C("#FFFFFF") } };
   function facadeMaterial(){ const m = new THREE.MeshStandardMaterial({ color: 0xffffff, map: blank, roughness: .8, metalness: 0, emissive: 0xffffff });
     m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, facadeU);
       sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aType; varying float vType; varying vec2 vFac; varying float vRoof; varying float vSeed;")
@@ -234,7 +235,7 @@ export function create(el, data, opts = {}){
         vRoof = step(0.5, abs(normal.y));
         vFac = vec2(uv.x * (abs(normal.x) > 0.5 ? isc.z : isc.x), uv.y * isc.y);`);
       sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>
-        uniform sampler2D tBrick, tConc; uniform float uLit, uRuin, uCrystal, uHasTex, uNight; uniform vec3 uWinC;
+        uniform sampler2D tBrick, tConc; uniform float uLit, uRuin, uCrystal, uHasTex, uNight, uVGreen, uDecay, uUni; uniform vec3 uWinC, uTint;
         varying float vType; varying vec2 vFac; varying float vRoof; varying float vSeed;
         float fh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }`)
         .replace("#include <map_fragment>", `
@@ -264,7 +265,20 @@ export function create(el, data, opts = {}){
         }
         vec2 fwb = fwidth(vFac / vec2(3.0, 3.4)); float aa = clamp(max(fwb.x, fwb.y) * 3.0 - 0.6, 0.0, 1.0);
         facC = mix(facC, facC * 0.6 + vec3(0.05), aa * 0.6); isWin = mix(isWin, 0.42, aa);
-        if (vRoof > 0.5){ facC = vec3(0.2); isWin = 0.0; fRough = 0.9; fMetal = 0.0; }
+        facC *= mix(vec3(1.0), uTint, vType > 0.5 ? 1.0 : 0.6) * mix(0.82 + 0.36 * vSeed, 1.0, uUni);
+        if (vRoof < 0.5 && vFac.y > 4.2){
+          vec2 pc = vec2(floor(vFac.x / 2.2), floor(vFac.y / 3.4)); float fy = fract(vFac.y / 3.4);
+          float band = step(fy, 0.16) * step(fh(pc + 11.0 + vSeed * 5.0), uVGreen);
+          float ivy = step(0.45, uVGreen) * step(fh(floor(vFac / vec2(5.0, 7.0)) + 21.0 + vSeed * 3.0), (uVGreen - 0.45) * 0.9);
+          float gg = max(band, ivy * (0.55 + 0.45 * fh(floor(vFac * 1.7))));
+          vec3 leaf = vec3(0.13, 0.27, 0.09) * (0.6 + 0.7 * fh(floor(vFac * 3.0)));
+          facC = mix(facC, leaf, gg); isWin *= 1.0 - max(band, ivy); fRough = mix(fRough, 0.92, gg); fMetal = mix(fMetal, 0.0, gg);
+          float board = isWin * step(fh(cellC + 17.0 + vSeed * 7.0), uDecay * 0.55);
+          facC = mix(facC, vec3(0.3, 0.24, 0.17), board); isWin *= 1.0 - board; fRough = mix(fRough, 0.95, board);
+          float streak = fh(vec2(floor(vFac.x * 1.3), floor(vSeed * 9.0)));
+          facC *= 1.0 - uDecay * 0.5 * streak * (0.4 + 0.6 * smoothstep(30.0, 0.0, vFac.y));
+        }
+        if (vRoof > 0.5){ facC = mix(vec3(0.2), vec3(0.16, 0.29, 0.1), step(vSeed, uVGreen)); isWin = 0.0; fRough = 0.9; fMetal = 0.0; }
         float broken = uRuin * step(0.45, fh(cellC + 3.0));
         facC *= 1.0 - uRuin * 0.55; isWin *= 1.0 - broken; fRough = mix(fRough, 0.95, broken);
         facC *= mix(0.55, 1.0, smoothstep(0.0, 7.0, vFac.y)) * (vRoof > 0.5 ? 1.0 : 1.0);
@@ -282,7 +296,17 @@ export function create(el, data, opts = {}){
   const aType = new THREE.InstancedBufferAttribute(new Float32Array(NB), 1); aType.setUsage(THREE.DynamicDrawUsage); bGeo.setAttribute("aType", aType);
   const builds = new THREE.InstancedMesh(bGeo, bMat, NB); builds.instanceMatrix.setUsage(THREE.DynamicDrawUsage); builds.castShadow = builds.receiveShadow = true; env.add(builds);
   const tops = new THREE.InstancedMesh(bGeo, bMat, NB); tops.castShadow = true; env.add(tops);
-  const bSeed = Array.from({ length: NB }, (_, i) => ({ s: rnd(i), s2: rnd(i + 99), s3: rnd(i + 7), side: i % 2 ? 1 : -1, z0: i / NB * BAND }));
+  const bSeed = Array.from({ length: NB }, (_, i) => ({ s: rnd(i), s2: rnd(i + 99), s3: rnd(i + 7), s4: rnd(i + 333), s5: rnd(i + 777), s6: rnd(i + 4400), side: i % 2 ? 1 : -1, z0: i / NB * BAND }));
+  function roundGeo(){ const g = new THREE.CylinderGeometry(.5, .5, 1, 24, 1); g.translate(0, .5, 0); const u = g.attributes.uv; for (let k = 0; k < u.count; k++) u.setX(k, u.getX(k) * Math.PI); return g }
+  const rType = new THREE.InstancedBufferAttribute(new Float32Array(NB), 1); rType.setUsage(THREE.DynamicDrawUsage); const rGeo = roundGeo(); rGeo.setAttribute("aType", rType);
+  const rounds = new THREE.InstancedMesh(rGeo, bMat, NB); rounds.instanceMatrix.setUsage(THREE.DynamicDrawUsage); rounds.castShadow = rounds.receiveShadow = true; env.add(rounds);
+  const roofGeo = new THREE.ConeGeometry(.72, 1, 4, 1); roofGeo.rotateY(Math.PI / 4); roofGeo.translate(0, .5, 0);
+  const roofMat = new THREE.MeshStandardMaterial({ color: 0x4e2a22, roughness: .85 });
+  const roofs = new THREE.InstancedMesh(roofGeo, roofMat, NB); roofs.castShadow = true; env.add(roofs);
+  const spireGeo = new THREE.CylinderGeometry(.05, .45, 1, 6); spireGeo.translate(0, .5, 0);
+  const spireMat = new THREE.MeshStandardMaterial({ color: 0x9aa3ad, metalness: .9, roughness: .3 });
+  const spires = new THREE.InstancedMesh(spireGeo, spireMat, NB); env.add(spires);
+  const Z0 = new THREE.Matrix4().makeScale(0, 0, 0);
   const NT = 260; const trees = new THREE.InstancedMesh(leafGeo, leafMat, NT); env.add(trees); const trunks = new THREE.InstancedMesh(trunkGeo, trunkMat, NT); env.add(trunks);
   const tSeed = Array.from({ length: NT }, (_, i) => ({ s: rnd(i + 500), s2: rnd(i + 900), side: i % 2 ? 1 : -1, z0: i / NT * BAND }));
   const ND = 90; const drones = new THREE.InstancedMesh(new THREE.BoxGeometry(.9, .18, .9), new THREE.MeshBasicMaterial({ color: 0xff3b3b }), ND); env.add(drones);
@@ -304,7 +328,7 @@ export function create(el, data, opts = {}){
   const cloudTex = canvasTex(256, 128, (x, w, h) => { for (let k = 0; k < 7; k++){ const cx = 40 + Math.random() * 176, cy = 64 + (Math.random() - .5) * 30, r = 30 + Math.random() * 30;
     const gr = x.createRadialGradient(cx, cy, 0, cx, cy, r); gr.addColorStop(0, "rgba(255,255,255,.9)"); gr.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = gr; x.fillRect(0, 0, w, h) } });
   const clouds = Array.from({ length: 22 }, (_, i) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudTex, transparent: true, depthWrite: false, opacity: 0, fog: false })); m.scale.set(90 + rnd(i + 7000) * 80, 28 + rnd(i + 7100) * 20, 1); scene.add(m); return { m, s: rnd(i + 7200), s2: rnd(i + 7300) } });
-  [builds, tops, trees, trunks, drones, crystals, fires, neons, lampPoles, lampBulbs].forEach(m => m.frustumCulled = false);
+  [rounds, roofs, spires, builds, tops, trees, trunks, drones, crystals, fires, neons, lampPoles, lampBulbs].forEach(m => m.frustumCulled = false);
   // ---- fire and smoke: particles rising from fire spots (road: up to NF spots; street view reuses them) ----
   const FPER = 14, SPER = 10, fireU = { uTime: { value: 0 }, uScale: { value: 400 } };
   function particles(per, smoke){
@@ -348,13 +372,24 @@ export function create(el, data, opts = {}){
       const z2 = zc + 60 - (((b.z0 - zc) % BAND) + BAND) % BAND; const rx = roadXAt(z2);
       const near = 17 + b.s * 70, left = b.side < 0;
       const old = split > .3 && left ? 1 - split * .7 : 1;
-      const h = (4 + Math.pow(b.s2, 2.2) * 90 * (cityH * 1.5 + .05) * (near > 30 ? 1 : .55)) * old;
+      let h = (4 + Math.pow(b.s2, 2.2) * 90 * (cityH * 1.5 + .05) * (near > 30 ? 1 : .55)) * old;
+      const uni = L.uni; h = lerp(h, (12 + cityH * 46) * old, uni * .85);
+      let wx = lerp((8 + b.s * 12) * (1 + round * .3), 14, uni), wz = lerp(8 + b.s2 * 12, 14, uni);
+      const megaB = near > 38 && b.s4 < L.mega * .14; if (megaB){ h = h * 2.2 + 60; wx *= 1.6; wz *= 1.6 }
       const show = b.s3 < dens * (1 - L.space) ? 1 : 0;
-      aType.array[i] = split > .3 && left ? 1 : L.crystal > .4 ? 0 : ruin > .5 ? 2 : h > 38 ? (b.s3 < .8 ? 0 : 2) : h < 18 ? 1 : (b.s < .5 ? 2 : 1);
-      dummy.position.set(rx + b.side * near, 0, z2); dummy.scale.set(show * (8 + b.s * 12) * (1 + round * .3), show * h, show * (8 + b.s2 * 12));
-      dummy.rotation.set(ruin * (b.s - .5) * .5, b.s3 * .4, ruin * (b.s2 - .5) * .4); dummy.updateMatrix(); builds.setMatrixAt(i, dummy.matrix);
-      const top = show && b.s2 > .45 && ruin < .5 ? 1 : 0; dummy.position.y = h; dummy.scale.set(top * (8 + b.s * 12) * .6, top * h * (.12 + b.s * .18), top * (8 + b.s2 * 12) * .6); dummy.updateMatrix(); tops.setMatrixAt(i, dummy.matrix); dummy.position.y = 0 }
-    builds.instanceMatrix.needsUpdate = true; tops.instanceMatrix.needsUpdate = true; aType.needsUpdate = true;
+      const typ = split > .3 && left ? 1 : L.crystal > .4 ? 0 : ruin > .5 ? 2 : b.s < uni * .9 ? 2 : b.s5 < L.glass * (h > 30 ? 1.5 : .55) ? 0 : b.s6 < L.brick * (h < 30 ? 1.25 : .45) ? 1 : 2;
+      const isRound = show && h > 16 && ruin < .5 && !(split > .3 && left) && b.s4 > 1 - L.roundT * .85;
+      const pitched = show && !isRound && h < 24 && ruin < .5 && b.s4 < L.pitch;
+      aType.array[i] = typ; rType.array[i] = typ === 1 ? 0 : typ;
+      dummy.position.set(rx + b.side * near, 0, z2); dummy.scale.set(show * wx, show * h, show * wz);
+      dummy.rotation.set(ruin * (b.s - .5) * .5, b.s3 * .4 * (1 - uni), ruin * (b.s2 - .5) * .4); dummy.updateMatrix();
+      if (isRound){ builds.setMatrixAt(i, Z0); const d = Math.max(wx, wz) * .8; dummy.scale.set(d, h, d); dummy.updateMatrix(); rounds.setMatrixAt(i, dummy.matrix) } else { builds.setMatrixAt(i, dummy.matrix); rounds.setMatrixAt(i, Z0) }
+      if (pitched){ dummy.position.y = h; dummy.scale.set(wx, 2.4 + Math.min(wx, wz) * .28, wz); dummy.updateMatrix(); roofs.setMatrixAt(i, dummy.matrix) } else roofs.setMatrixAt(i, Z0);
+      if (show && h > 34 && ruin < .5 && b.s5 > 1 - L.spire){ dummy.position.y = h; dummy.scale.set(1 + h * .01, h * (.18 + b.s * .2), 1 + h * .01); dummy.rotation.set(0, 0, 0); dummy.updateMatrix(); spires.setMatrixAt(i, dummy.matrix) } else spires.setMatrixAt(i, Z0);
+      dummy.position.y = 0; dummy.scale.set(show * wx, show * h, show * wz);
+      const top = show && !isRound && !pitched && b.s2 > .45 && ruin < .5 ? 1 : 0; dummy.position.y = h; dummy.scale.set(top * wx * .6, top * Math.min(h * (.12 + b.s * .18), 14), top * wz * .6); dummy.updateMatrix(); tops.setMatrixAt(i, dummy.matrix); dummy.position.y = 0 }
+    builds.instanceMatrix.needsUpdate = true; tops.instanceMatrix.needsUpdate = true; aType.needsUpdate = true; rType.needsUpdate = true;
+    rounds.instanceMatrix.needsUpdate = true; roofs.instanceMatrix.needsUpdate = true; spires.instanceMatrix.needsUpdate = true;
     for (let i = 0; i < NT; i++){ const b = tSeed[i]; const z = zc + 60 - (((b.z0 - zc) % BAND) + BAND) % BAND; const show = b.s < L.green ? 1 : 0; const sc = show * (1 + b.s2 * 1.6);
       dummy.position.set(roadXAt(z) + b.side * (6.5 + b.s2 * 16), 0, z); dummy.scale.set(sc, sc * (.8 + b.s * .6), sc); dummy.rotation.set(0, b.s * 6, 0); dummy.updateMatrix(); trees.setMatrixAt(i, dummy.matrix); trunks.setMatrixAt(i, dummy.matrix) }
     trees.instanceMatrix.needsUpdate = true; trunks.instanceMatrix.needsUpdate = true;
@@ -400,6 +435,8 @@ export function create(el, data, opts = {}){
     const sd = skyU.sunDir.value, fc = mode === "street" ? camera.position : walker.position;
     sun.target.position.set(fc.x, 0, fc.z - 20); sun.position.set(fc.x + sd.x * 150, Math.max(20, sd.y * 150), fc.z - 20 + sd.z * 150);
     facadeU.uWinC.value.copy(L.winC); facadeU.uLit.value = Math.min(.62, L.winLit * .5 + night * .42) * (1 - L.ruin * .9); facadeU.uRuin.value = L.ruin; facadeU.uNight.value = night; facadeU.uCrystal.value = L.crystal;
+    facadeU.uVGreen.value = L.vgreen; facadeU.uDecay.value = Math.max(L.decay, L.ruin * .6); facadeU.uUni.value = L.uni; facadeU.uTint.value.copy(L.facT);
+    roofMat.color.set(0x4e2a22).lerp(new THREE.Color(0x3d5a2c), L.vgreen * .6).multiplyScalar(1 - L.decay * .35);
     if (assets.ready.sky) skyPick(h);
     ground.material.color.set(assets.ready.tex ? 0x8a8a86 : 0x2b2f2a).lerp(new THREE.Color(0x56704a), L.green * .3).lerp(new THREE.Color(0xe8edf0), L.snow * .8).lerp(new THREE.Color(0x1a1412), L.ruin * .6);
     fires.material.opacity = .75; fireLight.intensity = L.fire * 60 * (1 + Math.sin(t * 13) * .2);
@@ -596,7 +633,7 @@ export function create(el, data, opts = {}){
   function buildStreet(id, so){
     const w = W[id], props = new Set(w.street.props), g = new THREE.Group(); street.group = g; scene.add(g);
     env.visible = false; world.visible = false; walker.visible = false;
-    T = blend([id]); NUM.forEach(k => L[k] = T[k]); L.sky.forEach((c, i) => c.copy(T.sky[i])); L.winC.copy(T.winC); L.sunC.copy(T.sunC);
+    T = blend([id]); NUM.forEach(k => L[k] = T[k]); L.sky.forEach((c, i) => c.copy(T.sky[i])); L.winC.copy(T.winC); L.sunC.copy(T.sunC); L.facT.copy(T.facT);
     const ox = 0, oz = -5000; g.position.set(ox, 0, oz);
     const scaleUV = (geo, su, sv) => { const u = geo.attributes.uv; for (let k = 0; k < u.count; k++) u.setXY(k, u.getX(k) * su, u.getY(k) * sv); u.needsUpdate = true; return geo };
     const road = new THREE.Mesh(scaleUV(new THREE.PlaneGeometry(10, 140), 2.5, 35), roadMat); road.rotation.x = -Math.PI / 2; road.position.set(0, .01, -50); road.receiveShadow = true; g.add(road);
@@ -606,13 +643,24 @@ export function create(el, data, opts = {}){
     const facades = [];
     const sGeo = bGeo.clone(); const sType = new THREE.InstancedBufferAttribute(new Float32Array(18), 1); sGeo.setAttribute("aType", sType);
     const sB = new THREE.InstancedMesh(sGeo, bMat, 18); sB.castShadow = sB.receiveShadow = true; sB.frustumCulled = false; g.add(sB); let sbi = 0;
+    const srGeo = roundGeo(), srType = new THREE.InstancedBufferAttribute(new Float32Array(18), 1); srGeo.setAttribute("aType", srType);
+    const sR = new THREE.InstancedMesh(srGeo, bMat, 18); sR.castShadow = sR.receiveShadow = true; sR.frustumCulled = false; g.add(sR); let sri = 0; const sP = [], sS = [];
     for (const side of [-1, 1]) for (let i = 0; i < 9; i++){
-      const h = props.has("split") && side < 0 ? 7 + rnd(i) * 6 : 6.5 + rnd(i * 3 + side) * 62 * Math.pow(L.cityH, 1.3) + (L.cityH > .6 ? 8 : 0);
+      let h = props.has("split") && side < 0 ? 7 + rnd(i) * 6 : 6.5 + rnd(i * 3 + side) * 62 * Math.pow(L.cityH, 1.3) + (L.cityH > .6 ? 8 : 0);
+      if (!props.has("split")) h = lerp(h, 16 + L.cityH * 30, L.uni * .9);
+      const sr = rnd(i * 7 + side * 3 + 500), isRound = !props.has("ruins") && !(props.has("split") && side < 0) && h > 14 && sr > 1 - L.roundT * .8;
+      const pitched = !isRound && !props.has("ruins") && h < 24 && rnd(i * 5 + side + 600) < L.pitch;
       if (L.green > .7 && L.cityH < .45 && (i % 2)) continue;
-      sType.array[sbi] = props.has("split") ? (side < 0 ? 1 : 0) : props.has("crystal") ? 0 : props.has("ruins") ? 2 : h > 30 ? (rnd(i + 60) < .6 ? 0 : 2) : (rnd(i + 61) < .5 ? 1 : 2);
+      const styp = props.has("split") ? (side < 0 ? 1 : 0) : props.has("crystal") ? 0 : props.has("ruins") ? 2 : rnd(i + 62 + side) < L.uni * .9 ? 2 : rnd(i + 60 + side) < L.glass * (h > 28 ? 1.5 : .55) ? 0 : rnd(i + 61 + side) < L.brick * (h < 28 ? 1.25 : .45) ? 1 : 2;
+      sType.array[sbi] = styp;
+      if (isRound){ const d = 9.5; srType.array[sri] = styp === 1 ? 0 : styp; sR.setMatrixAt(sri++, mat4.compose(v4.set(side * 14, 0, -i * 15), q4.identity(), s4.set(d, h, d))); if (h > 34 && rnd(i + 700 + side) < L.spire * 1.4) sS.push([side * 14, h, -i * 15]); continue }
+      if (pitched) sP.push([side * 13.2, h, -i * 15]);
+      if (!isRound && h > 34 && rnd(i + 700 + side) < L.spire * 1.4) sS.push([side * 13.2, h, -i * 15]);
       const ruinS = props.has("ruins") ? .4 + rnd(i + 50) * .6 : 1;
       sB.setMatrixAt(sbi++, mat4.compose(v4.set(side * 13.2, 0, -i * 15), q4.setFromAxisAngle(new THREE.Vector3(0, 0, 1), props.has("ruins") ? (rnd(i + 40) - .5) * .25 : 0), s4.set(8, h * ruinS, 13.4))) }
-    sB.count = sbi; sB.instanceMatrix.needsUpdate = true; sType.needsUpdate = true;
+    sB.count = sbi; sB.instanceMatrix.needsUpdate = true; sType.needsUpdate = true; sR.count = sri; sR.instanceMatrix.needsUpdate = true; srType.needsUpdate = true;
+    for (const [x, y, z] of sP){ const r = new THREE.Mesh(roofGeo, roofMat); r.position.set(x, y, z); r.scale.set(8, 4.2, 13.4); r.castShadow = true; g.add(r) }
+    for (const [x, y, z] of sS){ const sp = new THREE.Mesh(spireGeo, spireMat); sp.position.set(x, y, z); sp.scale.set(1.4, y * .3, 1.4); g.add(sp) }
     // signs on the facades
     w.street.signs.forEach((txt, i) => { if (!txt) return; const side = i % 2 ? 1 : -1;
       const tex = label(txt, { w: 768, h: 200, size: 50, bg: props.has("ruins") ? "rgba(230,225,215,.9)" : props.has("neon") ? "rgba(20,0,30,.88)" : "rgba(10,12,16,.86)", fg: props.has("ruins") ? "#2a2522" : props.has("neon") ? "#7FF0FF" : "#eef1f4" });
@@ -724,6 +772,7 @@ export function create(el, data, opts = {}){
   return {
     on(ev, f){ (handlers[ev] = handlers[ev] || []).push(f) },
     setNext, choose, setTarget, arrive, street: buildStreet, leaveStreet, streetGo: (i) => street.go(i),
+    _dbg(){ return { roofs: street.group ? street.group.children.filter(o => o.geometry === roofGeo).length : -1, pitch: L.pitch, uni: L.uni, kids: street.group ? street.group.children.length : 0 } },
     pickPoints(){ const r = dom.getBoundingClientRect(); return pickables.filter(p => p.geometry.type === "PlaneGeometry").map(p => { const v = new THREE.Vector3(); p.getWorldPosition(v); v.project(camera); return { i: p.userData.pick, x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height } }) },
     arrowPoints(){ const r = dom.getBoundingClientRect(); return street.arrows.map((a, i) => { const v = a.position.clone().project(camera); return { i, x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height, vis: a.visible && v.z < 1 } }) },
     debugPick(px, py){ const r = dom.getBoundingClientRect(); ndc.set((px - r.left) / r.width * 2 - 1, -(py - r.top) / r.height * 2 + 1); ray.setFromCamera(ndc, camera);

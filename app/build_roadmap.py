@@ -156,6 +156,46 @@ def odds(nid, m):
 odds("start", 1)
 for w in worlds.values():
     w["pct"] = (f"{w['p']*100:.0f}%" if w["p"] >= .095 else f"{w['p']*100:.1f}%")
+
+# Architecture per world: what the buildings are made of and how they're shaped (blended along the road like the rest of the look).
+ARCH_BASE = dict(glass=.35, brick=.5, roundT=0, pitch=0, vgreen=0, uni=0, spire=.1, decay=0, mega=0, facT="#FFFFFF")
+ARCH = {
+  "winter":      dict(glass=.2, brick=.75, decay=.45, pitch=.25, spire=0, facT="#E6E2DC"),
+  "sprawl":      dict(glass=.75, mega=.6, spire=.45, decay=.25, facT="#C4CCDC"),
+  "panopticon":  dict(glass=.15, brick=.05, uni=.95, spire=.25, facT="#C3C6CB"),
+  "oracle":      dict(glass=.65, roundT=.35, spire=.2, facT="#F4F1EA"),
+  "augmented":   dict(glass=.5, roundT=.4, vgreen=.45, spire=.2, facT="#FFF4E6"),
+  "prohibition": dict(glass=.08, brick=.85, pitch=.4, decay=.15, spire=0, facT="#EEDCC8"),
+  "reversion":   dict(glass=0, brick=.95, pitch=.95, decay=.3, spire=0, facT="#E2CCB2"),
+  "collapse":    dict(glass=.3, brick=.5, decay=.95, spire=0, facT="#8A827C"),
+  "compressed":  dict(glass=.55, roundT=.45, vgreen=.9, spire=.3, facT="#F4FAF0"),
+  "idle":        dict(glass=.7, uni=.55, decay=.35, facT="#D6D2DE"),
+  "disempower":  dict(glass=.9, brick=.1, mega=.85, uni=.5, spire=.35, facT="#B4B8C6"),
+  "persons":     dict(glass=.5, roundT=.35, vgreen=.35, spire=.15, facT="#FFF1DE"),
+  "uprising":    dict(glass=.6, decay=.55, uni=.3, facT="#B6A69E"),
+  "extinction":  dict(glass=.4, decay=1, spire=0, facT="#6C6864"),
+  "zookeeper":   dict(glass=.05, brick=.4, uni=.75, pitch=.7, vgreen=.55, facT="#F0F4EA"),
+  "hidden":      dict(glass=.85, uni=.45, spire=.15, facT="#C6CAD2"),
+  "departure":   dict(glass=.3, brick=.5, roundT=.1, decay=.25, facT="#E6E0D6"),
+  "trustees":    dict(glass=.45, roundT=.25, vgreen=.6, spire=.15, facT="#F6F1E6"),
+  "tyranny":     dict(glass=.25, brick=0, uni=.9, mega=.55, spire=.45, facT="#A6A2A6"),
+  "fracture":    dict(decay=.35, facT="#D2C8BE"),
+  "cage":        dict(glass=.4, roundT=.65, uni=.4, facT="#F2E6EA"),
+  "protector":   dict(glass=.45, roundT=.25, vgreen=.55, spire=.1, facT="#F0F5FA"),
+  "gatekeeper":  dict(glass=.4, brick=.4, uni=.25, facT="#E2E2E2"),
+  "culture":     dict(glass=.9, roundT=.85, spire=.55, facT="#E6EEFF"),
+  "merge":       dict(glass=.8, roundT=.75, vgreen=.3, spire=.2, facT="#DDF2F6"),
+  "descendants": dict(glass=.95, roundT=.55, mega=.75, spire=.65, facT="#D6EEEE"),
+  "twospeed":    dict(mega=.45, spire=.3),
+  "companystate":dict(glass=.8, mega=.75, uni=.5, spire=.5, facT="#C6BED6"),
+  "coldpeace":   dict(glass=.4, brick=.4, uni=.45, facT="#C6CACE"),
+  "recovery":    dict(glass=.15, brick=.65, pitch=.35, vgreen=.35, decay=.2, facT="#EAE2D6"),
+  "swarm":       dict(glass=.7, roundT=.35, spire=.35, facT="#D6E2EE"),
+  "gardeners":   dict(glass=.2, brick=.5, roundT=.2, pitch=.55, vgreen=1, spire=0, facT="#F7F2E6"),
+}
+assert set(ARCH) == set(worlds), set(worlds) ^ set(ARCH)
+look["BASE"].update(ARCH_BASE)
+for k, a in ARCH.items(): worlds[k]["look"].update(a)
 out = {"root": "start", "nodes": nodes, "ms": MS, "worlds": worlds, "base": look["BASE"]}
 json.dump(out, open(D / "roadmap.json", "w"), ensure_ascii=False, separators=(",", ":"))
 print("nodes", len(nodes), "worlds", len(worlds))
