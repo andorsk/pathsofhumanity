@@ -583,13 +583,13 @@ function renderResults(quiet){
 function shares(lead, leadE, me){
   const want = tally(WANTB(), S.want), tw = sum(want);
   const E = by[S.expect] || me;
-  const st = J.ans.length ? roadLine() + " → " : "";
-  const myText = `My AI roadmap: ${st} → ${E.year} ${E.end}.\n"${E.line}"\nThe world I want: ${me.end}. ${pct(want[me.id], tw)} of people want it too.\nMap your own: ${SITE}/w/${me.id}`;
+  const code = J.ans.length ? roadCode(J.ans) : "", myLink = `${SITE}/w/${E.id}/${code ? "?r=" + code : ""}`;
+  const myText = `I chose ${E.end}, ${E.year}: what I think is most likely to happen with AI.${J.ans.length ? "\nMy road: " + roadLine() : ""}\n"${E.line}"\nWhat do you think happens? Build your own roadmap: ${myLink}`;
   const allText = `Humanity's choice for 2046: ${lead.end} (${pct(want[lead.id], tw)}).\nWhere our roads lead: ${leadE.end}.\n${tw.toLocaleString()} people have chosen. Add yours: ${SITE}`;
   $("#shares").innerHTML = `
-    <div class="sc k-${me.kind}"><div class="art"><div class="split"><div style="background-image:url(${img(E.id)})"></div>${E.id !== me.id ? `<div style="background-image:url(${img(me.id)})"></div>` : ""}</div>
-      <div class="mono">My AI roadmap &middot; 2026&ndash;${E.year}</div><h5>I predict ${esc(E.end)}.<br>I want ${esc(me.end)}.</h5><div class="mono" style="color:var(--fg)">${pct(want[me.id], tw)} want it with me</div></div>
-      <div class="ft"><button class="btn" data-copy="0">Copy my result</button><button class="btn ghost" data-link="${SITE}/w/${me.id}">Copy link</button></div><textarea readonly>${esc(myText)}</textarea></div>
+    <div class="sc k-${E.kind}"><div class="art"><div class="split"><div style="background-image:url(${img(E.id)})"></div></div>
+      <div class="mono">My AI roadmap &middot; 2026&ndash;${E.year} &middot; what I think is most likely</div><h5>I chose ${esc(E.end)}.</h5><div class="mono" style="color:var(--fg)">&ldquo;${esc(E.line)}&rdquo;</div></div>
+      <div class="ft"><button class="btn" data-copy="0">Copy my result</button><button class="btn ghost" data-link="${myLink}">Copy link</button></div><textarea readonly>${esc(myText)}</textarea></div>
     <div class="sc k-${lead.kind}"><div class="art"><div class="split"><div style="background-image:url(${img(lead.id)})"></div><div style="background-image:url(${img(leadE.id)})"></div></div>
       <div class="mono">Humanity &middot; ${tw.toLocaleString()} people</div><h5>We want ${esc(lead.end)}.<br>We&rsquo;re headed for ${esc(leadE.end)}.</h5></div>
       <div class="ft"><button class="btn" data-copy="1">Copy humanity's result</button><button class="btn ghost" data-link="${SITE}">Copy link</button></div><textarea readonly>${esc(allText)}</textarea></div>`;

@@ -34,8 +34,8 @@ shutil.copytree(V / "assets", OUT / "assets", ignore=shutil.ignore_patterns("*.p
 # ---- one share page per world: preview card, then into the page with that world open ----
 for wid, w in W.items():
     d = OUT / "w" / wid; d.mkdir(exist_ok=True)
-    title = f"I want {w['end']}. Which world do you want?"
-    desc = f"“{w['line']}” One of 36 worlds AI could leave us in by {w['year']}. Walk the road and choose yours."
+    title = f"I chose {w['end']}. What do you think happens?"
+    desc = f"“{w['line']}” What I think is most likely with AI by {w['year']}: one of 36 worlds. Walk the road and make your own call."
     (d / "index.html").write_text(head(title, desc, f"{SITE}/cards/w-{wid}.jpg", f"{SITE}/w/{wid}/", f'<meta http-equiv="refresh" content="1;url=/#w-{wid}">')
         + f'<script>location.replace(location.search ? "/" + location.search : "/#w-{wid}")</script><p style="padding:24px"><a href="/#w-{wid}">{e(w["end"])} · Path for Humanity</a></p></body></html>')
 
@@ -55,8 +55,8 @@ h1{{font-family:'Instrument Serif',serif;font-weight:400;font-size:{size}px;line
 q{{quotes:"\\201C" "\\201D";font-family:'Instrument Serif',serif;font-style:italic;font-size:31px;line-height:1.25;color:#dfe4ea;display:block}}
 .ft{{position:absolute;left:64px;bottom:52px;display:flex;gap:18px;align-items:center}}
 .pill{{border:1.5px solid #eef1f4;border-radius:99px;padding:12px 22px 9px;font-weight:600;font-size:22px}}</style></head><body>
-<div class="bg"></div><div class="sh"></div><div class="t"><div class="m">Path for Humanity · the world I want</div><div class="m k">{e(w["label"])} · {w["year"]}</div>
-<h1>{e(w["end"])}</h1><q>{e(w["line"])}</q></div><div class="ft"><span class="pill">pathsofhumanity.com</span><span class="m">Which world do you want?</span></div></body></html>'''
+<div class="bg"></div><div class="sh"></div><div class="t"><div class="m">Path for Humanity · what I think happens</div><div class="m k">{e(w["label"])} · {w["year"]}</div>
+<h1>{e(w["end"])}</h1><q>{e(w["line"])}</q></div><div class="ft"><span class="pill">pathsofhumanity.com</span><span class="m">What do you think happens?</span></div></body></html>'''
 def home():
     tiles = "".join(f'<div style="background-image:url(data:image/jpeg;base64,{base64.b64encode((V / "w" / (wid + ".jpg")).read_bytes()).decode()})"></div>' for wid in list(W)[:30])
     return f'''<!doctype html><html><head><meta charset="utf-8">{FONTS}<style>

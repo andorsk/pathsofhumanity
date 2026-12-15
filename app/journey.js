@@ -96,7 +96,7 @@ function renderJourney(){
     <div class="acts"><button class="btn" data-j="go">Start walking</button></div></div>`; return }
   if (!node){ const id = leafOf(), w = by[id];
     q.innerHTML = `<div class="qfade"><div class="mono">${w.year} &middot; The end of your roadmap</div><div class="yr">${w.year}</div><h2>Your road ends in ${esc(w.end)}.</h2>
-      <div class="acts"><button class="btn ghost" data-share="${w.id}">Share</button><button class="btn" data-j="arrive">${R3 ? "Walk into it" : "See it"}</button><button class="btn ghost" data-j="restart">Start over</button></div></div>`;
+      <div class="acts"><button class="btn ghost" data-share="${w.id}">Share: I chose ${esc(w.end)}</button><button class="btn" data-j="arrive">${R3 ? "Walk into it" : "See it"}</button><button class="btn ghost" data-j="restart">Start over</button></div></div>`;
     return;
   }
   const ppl = people(node), mine = J.reveal ? last.i : -1, walk = !J.reveal && R3 && R3.api.walking();
@@ -160,7 +160,7 @@ function arrive(scroll){
         <div class="acts"><button class="btn" data-alt="${idx}:${j}">Walk this road</button>${R3 ? `<button class="btn ghost" data-sv="${top.id}">Street view</button>` : `<button class="btn ghost" data-open="${top.id}">Read it</button>`}</div></div></div>`) }) });
   $("#ain").innerHTML = `<div class="mono chip">Your roadmap ends &middot; ${w.year} &middot; ${esc(w.label)}</div><h2>${esc(w.end)}</h2><q>${esc(w.line)}</q><p>${esc(w.s)}</p>
     <div class="score mono">${esc(scoreLine(scoreOf(J.ans)))}</div>
-    <div class="acts"><button class="btn" data-share="${w.id}">Share your road</button></div>`;
+    <div class="acts"><button class="btn" data-share="${w.id}">${w.id === S.expect && J.ans.length ? `Share: I chose ${esc(w.end)}` : "Share this world"}</button></div>`;
   $("#apath").innerHTML = `<p class="story">${story}</p>` + rail("Your path", `${st.length} turns &middot; 2026&ndash;${w.year}`, pathCards) +
     (alts.length ? rail("Other paths", "Take one turn the other way", alts.reverse().join("")) : "") + readingList(w, st) +
     `<div class="acts"><button class="btn" data-a="sides">Is this the world you want?</button>${R3 ? `<button class="btn ghost" data-a="street">Back to street view</button>` : ""}<button class="btn ghost" data-a="again">Start over</button></div>`;
@@ -183,7 +183,7 @@ $("#arrive").addEventListener("click", e => { const a = e.target.closest("[data-
 /* street view */
 let svReturn = null;
 let svId = null;
-function openStreet(id, ret){ if (!R3) return; svReturn = ret; svId = id; const w = by[id];
+function openStreet(id, ret){ if (!R3) return; svReturn = ret; svId = id; const w = by[id]; $("#svshare").textContent = id === S.expect && J.ans.length ? "Share: I chose this" : "Share";
   const jr = $("#journey").getBoundingClientRect(), near = jr.bottom > innerHeight * .3 && jr.top < innerHeight * .7;
   const pin = () => window.scrollTo({ top: $("#journey").offsetTop, behavior: "instant" }); if (near || ret !== "arrive"){ pin(); requestAnimationFrame(pin); setTimeout(pin, 300) } else if (svReturn === "arrive" && !near) $("#journey").scrollIntoView({ behavior: "smooth" }); R3.api.street(id); $("#journey").classList.add("svmode");
   $("#svname").textContent = w.end; $("#svyear").textContent = w.year; $("#svroad").textContent = id === S.expect && J.ans.length ? `Your road: ${roadLine()}` : `${w.label} · a world on the roadmap`;
@@ -201,7 +201,7 @@ function scoreOf(ans){ const st = ans.map(({ k, i }) => ({ d: decOf(k), i })), a
 const scoreLine = sc => `Agreed with most people on ${sc.agree} of ${sc.n} questions · forecasters give this road 1 in ${sc.odds}`;
 function shareRoad(id){ const w = by[id], mine = id === S.expect && J.ans.length && roadOf(roadCode(J.ans))?.id === id, url = mine ? `${SITE}/w/${id}/?r=${roadCode(J.ans)}` : `${SITE}/w/${id}/`;
   const sc = mine ? scoreOf(J.ans) : null;
-  const text = mine ? `My road through the future of AI ends in ${w.end}, ${w.year}. I agreed with most people on ${sc.agree} of ${sc.n} questions, and forecasters give my road 1 in ${sc.odds}. Build your own roadmap:` : `${w.end}, ${w.year}: one of ${ORDER.length} futures AI could leave us in. “${w.line}”`;
+  const text = mine ? `I chose ${w.end}, ${w.year}: what I think is most likely to happen with AI. “${w.line}” I agreed with most people on ${sc.agree} of ${sc.n} questions; forecasters give my road 1 in ${sc.odds}. What do you think happens? Build your own roadmap:` : `${w.end}, ${w.year}: one of ${ORDER.length} futures AI could leave us in. “${w.line}”`;
   if (navigator.share) return navigator.share({ title: "Path for Humanity", text, url }).catch(() => {});
   const all = `${text}\n${url}`; try { navigator.clipboard.writeText(all).then(() => toast("Link copied, ready to paste"), () => toast(url)) } catch (e){ toast(url) } }
 document.addEventListener("click", e => { const b = e.target.closest("[data-share]"); if (b) shareRoad(b.dataset.share) });
@@ -232,7 +232,7 @@ if (window.R3create) start3D();
   const fr = code && roadOf(code); if (!fr || !fr.ans.length) return; const w = by[fr.id], sc = scoreOf(fr.ans);
   const line = fr.ans.map(({ k, i }) => `<span>${N[k].y} &middot; ${esc(N[k].miles[i])}</span>`).join("");
   const el = document.createElement("div"); el.className = `friend k-${w.kind}`; el.innerHTML = `<div class="fim" style="background-image:url(${img(w.id)})"></div><div class="ftx">
-    <div class="mono">A shared roadmap</div><h3>Their road ends in <em>${esc(w.end)}</em>, ${w.year}.</h3><div class="score mono">${esc(scoreLine(sc))}</div>
+    <div class="mono">A shared roadmap &middot; what they think is most likely</div><h3>They chose <em>${esc(w.end)}</em>, ${w.year}.</h3><div class="score mono">${esc(scoreLine(sc))}</div>
     <div class="fline">${line}</div><div class="acts"><button class="btn" id="fbuild">Build your own roadmap</button><button class="btn ghost" data-open="${w.id}">Read about ${esc(w.end)}</button></div></div>`;
   const hero = $("#hero .in"); hero.insertBefore(el, hero.firstChild);
   el.addEventListener("click", e => { const op = e.target.closest("[data-open]")?.dataset.open; if (op) openWorld(op, "want") });
