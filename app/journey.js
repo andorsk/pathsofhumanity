@@ -104,19 +104,24 @@ function renderJourney(){
   const nx = J.reveal ? nextDec() : null;
   q.innerHTML = `<div class="qfade"><div class="mono">${node.kind === "fork" ? "Fork in the road" : "Milestone"} &middot; ${Votes.live ? `${reached.toLocaleString()} answered so far` : `${reached.toLocaleString()} people reached this turn (sample)`}</div>
     <div class="yr">${node.y}</div><h2>${esc(node.ask)}</h2><p class="ctx">${esc(brief(node.ctx))}</p>
-    <div class="opts stats${J.reveal ? " answered" : ""}">${node.a.map((a, i) => `<button class="opt${i === mine ? " me" : ""}" data-i="${i}" ${J.reveal || walk ? "disabled" : ""}>
-      <div class="fill" data-w="${ppl[i] * 100}"></div><b>${esc(a.l)}</b>
-      <div class="meta"><span>${pct(ppl[i], 1)} of people</span><span>Forecasters ${pct(shareOf(node, i), 1)}</span></div></button>`).join("")}</div>
+    <div class="opts${J.reveal ? " answered" : ""}">${node.a.map((a, i) => `<button class="opt${i === mine ? " me" : ""}" data-i="${i}" ${J.reveal || walk ? "disabled" : ""}>
+      <div class="fill" data-w="${ppl[i] * 100}"></div>${J.reveal ? `<i class="ftick" style="left:${shareOf(node, i) * 100}%"></i>` : ""}<b>${esc(a.l)}</b>
+      ${J.reveal ? `<div class="meta"><span><em data-v="${ppl[i]}">0%</em> of people</span><span>Forecasters <em data-v="${shareOf(node, i)}">0%</em></span></div>` : ""}</button>`).join("")}</div>
     ${J.reveal ? `<p class="you">${Votes.live ? `${pct(ppl[mine], 1)} said <b>${esc(node.a[mine].l)}</b>, counting the forecasters as the first ${PRIOR} answers.` : `You and ${Math.round(reached * ppl[mine]).toLocaleString()} others said <b>${esc(node.a[mine].l)}</b> (sample).`}</p>
       ${(() => { const sh = shiftOf(J.ans.slice(0, -1), J.ans); return `<div class="shift"><div class="mono">${sh.length ? "Your city shifts" : "Your city holds steady"}</div>${sh.map(x => `<span>${x}</span>`).join("")}</div>` })()}
       ${R3 ? `<div class="walking"><i></i>${nx ? `Walking on to ${nx.y}&hellip;` : "Walking to the end of your road&hellip;"}</div>` : `<div class="acts"><button class="btn" data-j="next">${nx ? "On to " + nx.y : "See where your road ends"}</button><button class="btn ghost" data-j="back">Change my answer</button></div>`}`
       : walk ? `<div class="walking"><i></i>Walking to ${node.y}&hellip;</div>` : st.length && !R3 ? `<button class="link" data-j="back">Back to ${last.d.y}</button>` : ""}</div>`;
-  requestAnimationFrame(() => setTimeout(() => q.querySelectorAll(".fill").forEach(f => f.style.width = f.dataset.w + "%"), 60));
+  if (J.reveal) countUp(q);
+  if (J.reveal) requestAnimationFrame(() => setTimeout(() => q.querySelectorAll(".fill").forEach(f => f.style.width = f.dataset.w + "%"), 60));
 }
 function answer(i){ const d = nextDec(); if (!d || J.reveal || !J.started || (R3 && R3.api.walking())) return; Sound.init(); J.ans.push({ k: d.id, i }); J.reveal = true; store.set("ans", J.ans); Votes.send("/v1/answer", { k: d.q, i });
-  if (R3){ R3.api.choose(i); if (d.a[i].sign) R3.api.sign(d.a[i].sign, d.y); Sound.pick(); const n = J.ans.length; setTimeout(() => { if (J.reveal && J.ans.length === n) walkOn() }, 1400) } renderJourney() }
+  if (R3){ R3.api.choose(i); if (d.a[i].sign) R3.api.sign(d.a[i].sign, d.y); Sound.pick(); const n = J.ans.length; setTimeout(() => { if (J.reveal && J.ans.length === n) walkOn() }, 3400) } renderJourney() }
 /* walk on to the next question (or the end of the road) while the answer's results stay on screen */
-function walkOn(){ if (!R3) return; J.auto = true; const d = nextDec(); if (d){ r3Dec = d.id; R3.api.setNext(d, glimpses(d)) } else { const id = leafOf(); if (id) R3.api.arrive(id) } }
+function walkOn(){ if (!R3) return; const d = nextDec(); if (d){ J.reveal = false; J.auto = false; r3Dec = d.id; R3.api.setNext(d, glimpses(d)); renderJourney() } else { J.auto = true; const id = leafOf(); if (id) R3.api.arrive(id) } }
+/* the shares count up from zero once you've chosen */
+function countUp(root){ const els = [...root.querySelectorAll("em[data-v]")], t0 = performance.now(), D = 1100;
+  const f = t => { const k = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - k, 3); els.forEach(el => el.textContent = pct(+el.dataset.v * e, 1)); if (k < 1) requestAnimationFrame(f) };
+  requestAnimationFrame(f) }
 function typicalLen(){ let n = RM.root, k = 0; while (N[n]){ k++; n = N[n].a[0].to } return k }
 $("#jq").addEventListener("click", e => {
   const o = e.target.closest(".opt"); const j = e.target.closest("[data-j]")?.dataset.j;

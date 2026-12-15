@@ -142,7 +142,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .opt b{position:relative;font-weight:600;font-size:17px}
 .opt .fill{position:absolute;inset:0 auto 0 0;width:0;background:color-mix(in srgb,var(--fg) 9%,transparent);transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
 .opt .meta{position:relative;display:none;justify-content:space-between;gap:12px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--fg3);margin-top:4px}
-.answered .opt{cursor:default}.opts.stats .opt .meta{display:flex}
+.answered .opt{cursor:default}.answered .opt .meta{display:flex;animation:metain .5s cubic-bezier(.2,.8,.2,1) both}.answered .opt:nth-child(2) .meta{animation-delay:.08s}.answered .opt:nth-child(3) .meta{animation-delay:.16s}.answered .opt:nth-child(4) .meta{animation-delay:.24s}
+@keyframes metain{from{opacity:0;max-height:0;margin-top:0}to{opacity:1;max-height:24px;margin-top:4px}}
+.opt .ftick{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--tone);opacity:0;animation:tickin .6s .9s both}@keyframes tickin{to{opacity:.85}}
+.opt .meta em{font-style:normal;color:var(--fg2);font-variant-numeric:tabular-nums}.opt .meta span+span em{color:var(--tone)}
 .answered .opt:not(.me){opacity:.6}
 .opt.me{border-color:var(--tone)}
 .opt:disabled:not(.me){cursor:default}
@@ -179,7 +182,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .journey.three .jl{position:absolute;z-index:3;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(440px,calc(100% - 32px));max-height:calc(100svh - 150px);overflow:auto;
   background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:14px;padding:16px 20px 18px;display:block}
 .journey.three .jl .yr{font-size:52px}.journey.three .jl h2{font-size:25px}.journey.three .ctx{font-size:14px;margin:8px 0 2px}
-.journey.three .opt{padding:11px 14px 9px;margin-top:8px}.journey.three .opt b{font-size:15px}
+.journey.three .opt{padding:9px 13px 8px;margin-top:6px}.journey.three .opt b{font-size:15px}
 .hud{position:absolute;z-index:3;right:max(16px,env(safe-area-inset-right,0px));top:calc(112px + env(safe-area-inset-top,0px));display:none;flex-direction:column;align-items:flex-end;gap:8px}
 .journey.three .hud{display:flex}
 .hud .clock{font-family:var(--mono);font-size:15px;letter-spacing:.04em;background:var(--glass);border:1px solid var(--line);border-radius:99px;padding:7px 14px 5px}
@@ -1569,19 +1572,24 @@ function renderJourney(){
   const nx = J.reveal ? nextDec() : null;
   q.innerHTML = `<div class="qfade"><div class="mono">${node.kind === "fork" ? "Fork in the road" : "Milestone"} &middot; ${Votes.live ? `${reached.toLocaleString()} answered so far` : `${reached.toLocaleString()} people reached this turn (sample)`}</div>
     <div class="yr">${node.y}</div><h2>${esc(node.ask)}</h2><p class="ctx">${esc(brief(node.ctx))}</p>
-    <div class="opts stats${J.reveal ? " answered" : ""}">${node.a.map((a, i) => `<button class="opt${i === mine ? " me" : ""}" data-i="${i}" ${J.reveal || walk ? "disabled" : ""}>
-      <div class="fill" data-w="${ppl[i] * 100}"></div><b>${esc(a.l)}</b>
-      <div class="meta"><span>${pct(ppl[i], 1)} of people</span><span>Forecasters ${pct(shareOf(node, i), 1)}</span></div></button>`).join("")}</div>
+    <div class="opts${J.reveal ? " answered" : ""}">${node.a.map((a, i) => `<button class="opt${i === mine ? " me" : ""}" data-i="${i}" ${J.reveal || walk ? "disabled" : ""}>
+      <div class="fill" data-w="${ppl[i] * 100}"></div>${J.reveal ? `<i class="ftick" style="left:${shareOf(node, i) * 100}%"></i>` : ""}<b>${esc(a.l)}</b>
+      ${J.reveal ? `<div class="meta"><span><em data-v="${ppl[i]}">0%</em> of people</span><span>Forecasters <em data-v="${shareOf(node, i)}">0%</em></span></div>` : ""}</button>`).join("")}</div>
     ${J.reveal ? `<p class="you">${Votes.live ? `${pct(ppl[mine], 1)} said <b>${esc(node.a[mine].l)}</b>, counting the forecasters as the first ${PRIOR} answers.` : `You and ${Math.round(reached * ppl[mine]).toLocaleString()} others said <b>${esc(node.a[mine].l)}</b> (sample).`}</p>
       ${(() => { const sh = shiftOf(J.ans.slice(0, -1), J.ans); return `<div class="shift"><div class="mono">${sh.length ? "Your city shifts" : "Your city holds steady"}</div>${sh.map(x => `<span>${x}</span>`).join("")}</div>` })()}
       ${R3 ? `<div class="walking"><i></i>${nx ? `Walking on to ${nx.y}&hellip;` : "Walking to the end of your road&hellip;"}</div>` : `<div class="acts"><button class="btn" data-j="next">${nx ? "On to " + nx.y : "See where your road ends"}</button><button class="btn ghost" data-j="back">Change my answer</button></div>`}`
       : walk ? `<div class="walking"><i></i>Walking to ${node.y}&hellip;</div>` : st.length && !R3 ? `<button class="link" data-j="back">Back to ${last.d.y}</button>` : ""}</div>`;
-  requestAnimationFrame(() => setTimeout(() => q.querySelectorAll(".fill").forEach(f => f.style.width = f.dataset.w + "%"), 60));
+  if (J.reveal) countUp(q);
+  if (J.reveal) requestAnimationFrame(() => setTimeout(() => q.querySelectorAll(".fill").forEach(f => f.style.width = f.dataset.w + "%"), 60));
 }
 function answer(i){ const d = nextDec(); if (!d || J.reveal || !J.started || (R3 && R3.api.walking())) return; Sound.init(); J.ans.push({ k: d.id, i }); J.reveal = true; store.set("ans", J.ans); Votes.send("/v1/answer", { k: d.q, i });
-  if (R3){ R3.api.choose(i); if (d.a[i].sign) R3.api.sign(d.a[i].sign, d.y); Sound.pick(); const n = J.ans.length; setTimeout(() => { if (J.reveal && J.ans.length === n) walkOn() }, 1400) } renderJourney() }
+  if (R3){ R3.api.choose(i); if (d.a[i].sign) R3.api.sign(d.a[i].sign, d.y); Sound.pick(); const n = J.ans.length; setTimeout(() => { if (J.reveal && J.ans.length === n) walkOn() }, 3400) } renderJourney() }
 /* walk on to the next question (or the end of the road) while the answer's results stay on screen */
-function walkOn(){ if (!R3) return; J.auto = true; const d = nextDec(); if (d){ r3Dec = d.id; R3.api.setNext(d, glimpses(d)) } else { const id = leafOf(); if (id) R3.api.arrive(id) } }
+function walkOn(){ if (!R3) return; const d = nextDec(); if (d){ J.reveal = false; J.auto = false; r3Dec = d.id; R3.api.setNext(d, glimpses(d)); renderJourney() } else { J.auto = true; const id = leafOf(); if (id) R3.api.arrive(id) } }
+/* the shares count up from zero once you've chosen */
+function countUp(root){ const els = [...root.querySelectorAll("em[data-v]")], t0 = performance.now(), D = 1100;
+  const f = t => { const k = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - k, 3); els.forEach(el => el.textContent = pct(+el.dataset.v * e, 1)); if (k < 1) requestAnimationFrame(f) };
+  requestAnimationFrame(f) }
 function typicalLen(){ let n = RM.root, k = 0; while (N[n]){ k++; n = N[n].a[0].to } return k }
 $("#jq").addEventListener("click", e => {
   const o = e.target.closest(".opt"); const j = e.target.closest("[data-j]")?.dataset.j;
