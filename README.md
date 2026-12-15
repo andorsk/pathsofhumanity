@@ -1,6 +1,6 @@
 # Path for Humanity
 
-Twenty years from now, which world do we wake up in? Hosted at https://pathforhumanity.com (GitHub Pages).
+Twenty years from now, which world do we wake up in? Hosted at https://pathsofhumanity.com (GitHub Pages).
 
 You walk a road through 2026–2046 in 3D. At each milestone and fork you say what you think will happen; the land
 around you shifts toward the worlds still possible. Your road ends in one of 32 worlds, which you stand in through a

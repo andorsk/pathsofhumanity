@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 V = pathlib.Path(__file__).parent
 OUT = pathlib.Path(os.path.expanduser("~/workspace/pathforhumanity"))
 SCENES = pathlib.Path(os.environ.get("PFH_SCENES", V / "w3d"))  # full-size street-view renders (capture.py)
-SITE = "https://pathforhumanity.com"
+SITE = "https://pathsofhumanity.com"
 R = json.load(open(V / "roadmap.json")); W = R["worlds"]
 KC = {"good": "#7FB2FF", "mixed": "#F2C46B", "bad": "#FF6B5E", "stall": "#A9B4BE"}
 DESC = "Walk the road through the next twenty years of AI in 3D. Predict each milestone, see which of 32 worlds you end up in, then choose the world you actually want. Every answer is counted."
@@ -56,7 +56,7 @@ q{{quotes:"\\201C" "\\201D";font-family:'Instrument Serif',serif;font-style:ital
 .ft{{position:absolute;left:64px;bottom:52px;display:flex;gap:18px;align-items:center}}
 .pill{{border:1.5px solid #eef1f4;border-radius:99px;padding:12px 22px 9px;font-weight:600;font-size:22px}}</style></head><body>
 <div class="bg"></div><div class="sh"></div><div class="t"><div class="m">Path for Humanity · the world I want</div><div class="m k">{e(w["label"])} · {w["year"]}</div>
-<h1>{e(w["end"])}</h1><q>{e(w["line"])}</q></div><div class="ft"><span class="pill">pathforhumanity.com</span><span class="m">Which world do you want?</span></div></body></html>'''
+<h1>{e(w["end"])}</h1><q>{e(w["line"])}</q></div><div class="ft"><span class="pill">pathsofhumanity.com</span><span class="m">Which world do you want?</span></div></body></html>'''
 def home():
     tiles = "".join(f'<div style="background-image:url(data:image/jpeg;base64,{base64.b64encode((V / "w" / (wid + ".jpg")).read_bytes()).decode()})"></div>' for wid in list(W)[:30])
     return f'''<!doctype html><html><head><meta charset="utf-8">{FONTS}<style>
@@ -68,7 +68,7 @@ body{{margin:0;width:1200px;height:630px;overflow:hidden;background:#07090c;colo
 h1{{font-family:'Instrument Serif',serif;font-weight:400;font-size:86px;line-height:1;margin:18px 0}}h1 em{{color:#aab3bd}}
 .ft{{position:absolute;left:64px;bottom:56px;display:flex;gap:18px;align-items:center}}.pill{{border:1.5px solid #eef1f4;border-radius:99px;padding:12px 22px 9px;font-weight:600;font-size:22px}}</style></head><body>
 <div class="mo">{tiles}</div><div class="sh"></div><div class="t"><div class="m">2026 → 2046 · 32 worlds</div><h1>Twenty years from now,<br><em>which world do we wake up in?</em></h1></div>
-<div class="ft"><span class="pill">pathforhumanity.com</span><span class="m">Walk the road. Choose yours.</span></div></body></html>'''
+<div class="ft"><span class="pill">pathsofhumanity.com</span><span class="m">Walk the road. Choose yours.</span></div></body></html>'''
 
 (OUT / "cards").mkdir(exist_ok=True)
 with sync_playwright() as p:
