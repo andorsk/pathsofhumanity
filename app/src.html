@@ -142,7 +142,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .opt b{position:relative;font-weight:600;font-size:17px}
 .opt .fill{position:absolute;inset:0 auto 0 0;width:0;background:color-mix(in srgb,var(--fg) 9%,transparent);transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
 .opt .meta{position:relative;display:none;justify-content:space-between;gap:12px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--fg3);margin-top:4px}
-.answered .opt{cursor:default}.answered .opt .meta{display:flex}
+.answered .opt{cursor:default}.opts.stats .opt .meta{display:flex}
 .answered .opt:not(.me){opacity:.6}
 .opt.me{border-color:var(--tone)}
 .opt:disabled:not(.me){cursor:default}
@@ -192,6 +192,17 @@ button{font:inherit;color:inherit;cursor:pointer}
 .sv .svt{min-width:0;flex:1}.sv b{font-family:var(--serif);font-weight:400;font-size:22px}.sv .mono{color:#5b636c}
 .sv .svroad{font-size:12px;color:#5b636c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sv .svx{background:#15181c;color:#fbfbf9;border:0;border-radius:99px;padding:9px 14px 7px;font-weight:600;font-size:13px;flex:none}
+.friend{display:flex;gap:16px;align-items:stretch;margin:0 0 28px;max-width:640px;border:1px solid var(--line);border-radius:14px;background:var(--glass);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);overflow:hidden}
+.friend .fim{flex:0 0 34%;background-size:cover;background-position:center;min-height:180px}.friend .ftx{padding:16px 16px 18px 0;min-width:0}
+.friend h3{font-family:var(--serif);font-weight:400;font-size:clamp(22px,3vw,30px);line-height:1.1;margin:6px 0 8px}.friend h3 em{font-style:italic}
+.friend .fline{display:flex;flex-wrap:wrap;gap:4px 6px;margin:10px 0 14px}.friend .fline span{font-family:var(--mono);font-size:10px;letter-spacing:.04em;color:var(--fg2);border:1px solid var(--line);border-radius:99px;padding:3px 8px}
+.score{font-size:11px;letter-spacing:.06em;color:var(--fg2);margin-top:10px}
+@media (max-width:620px){.friend{flex-direction:column}.friend .fim{min-height:120px}.friend .ftx{padding:0 16px 16px}}
+.tut{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:rgba(0,0,0,.62);padding:16px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px));opacity:0;transition:opacity .3s}
+.tut.on{opacity:1}
+.tut .tbox{width:min(540px,100%);max-height:calc(100svh - 32px);overflow:auto;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:16px;padding:26px 24px 24px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.tut h2{font-family:var(--serif);font-weight:400;font-size:clamp(28px,4vw,38px);line-height:1.05;margin:8px 0 14px}
+.tut ol{margin:0 0 22px;padding-left:22px;display:grid;gap:10px;color:var(--fg2);font-size:15px;line-height:1.45}.tut li b{color:var(--fg)}
 .svhint{position:absolute;z-index:4;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--glass);border-radius:99px;padding:6px 12px 4px;display:none;white-space:nowrap}
 .journey.svmode .svhint{display:block}
 .journey.svmode .hud{top:calc(150px + env(safe-area-inset-top,0px))}
@@ -341,8 +352,18 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="tl"><div class="tlbar" id="tlbar"></div><div class="tlyrs mono"><span>2026</span><span>Your road</span><span>2046</span></div></div>
   <div class="r3" id="r3"></div>
   <div class="hud"><div class="clock" id="hudclock">2026 · 07:00:00</div><button class="pill" id="mute" aria-pressed="true">Sound on</button><div class="pill wchip"><span id="jn2"></span></div></div>
-  <div class="sv" id="sv" hidden><span class="dot"></span><div class="svt"><b id="svname"></b> <span id="svyear"></span> &middot; <span id="svclock" class="mono"></span><div class="svroad" id="svroad"></div></div><button class="svx" id="svleave">Leave street view</button></div>
-  <div class="svhint mono">Drag to look around &middot; tap an arrow to move</div>
+  <div class="sv" id="sv" hidden><span class="dot"></span><div class="svt"><b id="svname"></b> <span id="svyear"></span> &middot; <span id="svclock" class="mono"></span><div class="svroad" id="svroad"></div></div><button class="svx" id="svshare">Share</button><button class="svx" id="svleave">Leave street view</button></div>
+  <div class="tut" id="tut" hidden role="dialog" aria-modal="true" aria-labelledby="tutH"><div class="tbox">
+    <div class="mono">How it works &middot; about 5 minutes</div>
+    <h2 id="tutH">Walk the path of humanity</h2>
+    <ol>
+      <li><b>The road forks ten times.</b> Each fork is a question about the next twenty years: how fast AI arrives, what people live on, who gets to live past 150, who's in charge.</li>
+      <li><b>Choose what you think is most likely.</b> Not what you hope for. You're mapping where we're actually headed. You'll see how other people and forecasters answered.</li>
+      <li><b>Watch the city change.</b> Every answer reshapes the streets around you, and you walk on to the next fork by yourself.</li>
+      <li><b>See where you end up.</b> Your road ends in one of 36 worlds. Walk its street, see who has written about it, and share it. Then vote for the world you actually <em>want</em>.</li>
+    </ol>
+    <button class="btn" id="tutgo">Got it: start walking</button></div></div>
+  <div class="svhint mono">Tap anywhere to walk there &middot; drag to look around</div>
   <div class="jl" id="jq"></div>
   <div class="jr"><div class="jstat"><div><span class="mono">Worlds still possible</span><b id="jn">36</b></div><div><span class="mono">Forecasters' odds of your road</span><b id="jo">100%</b></div></div><div class="jm" id="jm"></div></div>
 </section>

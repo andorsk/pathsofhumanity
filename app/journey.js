@@ -91,14 +91,12 @@ function renderJourney(){
   timeline(J.reveal ? null : node);
   sync3D();
   const q = $("#jq");
-  if (!J.started){ q.innerHTML = `<div class="qfade intro"><div class="mono">Before you start &middot; about 5 minutes</div><h2>You're about to walk the path of humanity.</h2>
-    <p>The road runs from today, 2026, to the mid-2040s. It forks ${typicalLen()} times: how fast AI comes, what people live on, whether we live past 150 and who gets to, our minds, our children, who's in charge, and whether the AI is on our side.</p>
-    <p class="key">At each fork, choose what you think will <b>most likely</b> happen, not what you hope will happen.</p>
-    <p>The city around you changes with every answer. At the end you'll see the world your road leads to and who has written about it. Then you vote for the world you actually <b>want</b>.</p>
+  if (!J.started){ q.innerHTML = `<div class="qfade intro"><div class="mono">2026 &middot; the start of the road</div><h2>You're about to walk the path of humanity.</h2>
+    <p class="key">At each fork, choose what you think will <b>most likely</b> happen.</p>
     <div class="acts"><button class="btn" data-j="go">Start walking</button></div></div>`; return }
   if (!node){ const id = leafOf(), w = by[id];
     q.innerHTML = `<div class="qfade"><div class="mono">${w.year} &middot; The end of your roadmap</div><div class="yr">${w.year}</div><h2>Your road ends in ${esc(w.end)}.</h2>
-      <div class="acts"><button class="btn" data-j="arrive">${R3 ? "Walk into it" : "See it"}</button><button class="btn ghost" data-j="restart">Start over</button></div></div>`;
+      <div class="acts"><button class="btn ghost" data-share="${w.id}">Share</button><button class="btn" data-j="arrive">${R3 ? "Walk into it" : "See it"}</button><button class="btn ghost" data-j="restart">Start over</button></div></div>`;
     return;
   }
   const ppl = people(node), mine = J.reveal ? last.i : -1, walk = !J.reveal && R3 && R3.api.walking();
@@ -106,29 +104,31 @@ function renderJourney(){
   const nx = J.reveal ? nextDec() : null;
   q.innerHTML = `<div class="qfade"><div class="mono">${node.kind === "fork" ? "Fork in the road" : "Milestone"} &middot; ${Votes.live ? `${reached.toLocaleString()} answered so far` : `${reached.toLocaleString()} people reached this turn (sample)`}</div>
     <div class="yr">${node.y}</div><h2>${esc(node.ask)}</h2><p class="ctx">${esc(brief(node.ctx))}</p>
-    <div class="opts${J.reveal ? " answered" : ""}">${node.a.map((a, i) => `<button class="opt${i === mine ? " me" : ""}" data-i="${i}" ${J.reveal || walk ? "disabled" : ""}>
+    <div class="opts stats${J.reveal ? " answered" : ""}">${node.a.map((a, i) => `<button class="opt${i === mine ? " me" : ""}" data-i="${i}" ${J.reveal || walk ? "disabled" : ""}>
       <div class="fill" data-w="${ppl[i] * 100}"></div><b>${esc(a.l)}</b>
       <div class="meta"><span>${pct(ppl[i], 1)} of people</span><span>Forecasters ${pct(shareOf(node, i), 1)}</span></div></button>`).join("")}</div>
     ${J.reveal ? `<p class="you">${Votes.live ? `${pct(ppl[mine], 1)} said <b>${esc(node.a[mine].l)}</b>, counting the forecasters as the first ${PRIOR} answers.` : `You and ${Math.round(reached * ppl[mine]).toLocaleString()} others said <b>${esc(node.a[mine].l)}</b> (sample).`}</p>
       ${(() => { const sh = shiftOf(J.ans.slice(0, -1), J.ans); return `<div class="shift"><div class="mono">${sh.length ? "Your city shifts" : "Your city holds steady"}</div>${sh.map(x => `<span>${x}</span>`).join("")}</div>` })()}
-      <div class="acts"><button class="btn" data-j="next">${nx ? "On to " + nx.y : "See where your road ends"}</button>${R3 ? "" : `<button class="btn ghost" data-j="back">Change my answer</button>`}</div>`
+      ${R3 ? `<div class="walking"><i></i>${nx ? `Walking on to ${nx.y}&hellip;` : "Walking to the end of your road&hellip;"}</div>` : `<div class="acts"><button class="btn" data-j="next">${nx ? "On to " + nx.y : "See where your road ends"}</button><button class="btn ghost" data-j="back">Change my answer</button></div>`}`
       : walk ? `<div class="walking"><i></i>Walking to ${node.y}&hellip;</div>` : st.length && !R3 ? `<button class="link" data-j="back">Back to ${last.d.y}</button>` : ""}</div>`;
-  if (J.reveal) requestAnimationFrame(() => setTimeout(() => q.querySelectorAll(".fill").forEach(f => f.style.width = f.dataset.w + "%"), 60));
+  requestAnimationFrame(() => setTimeout(() => q.querySelectorAll(".fill").forEach(f => f.style.width = f.dataset.w + "%"), 60));
 }
 function answer(i){ const d = nextDec(); if (!d || J.reveal || !J.started || (R3 && R3.api.walking())) return; Sound.init(); J.ans.push({ k: d.id, i }); J.reveal = true; store.set("ans", J.ans); Votes.send("/v1/answer", { k: d.q, i });
-  if (R3){ R3.api.choose(i); if (d.a[i].sign) R3.api.sign(d.a[i].sign, d.y); Sound.pick() } renderJourney() }
+  if (R3){ R3.api.choose(i); if (d.a[i].sign) R3.api.sign(d.a[i].sign, d.y); Sound.pick(); const n = J.ans.length; setTimeout(() => { if (J.reveal && J.ans.length === n) walkOn() }, 1400) } renderJourney() }
+/* walk on to the next question (or the end of the road) while the answer's results stay on screen */
+function walkOn(){ if (!R3) return; J.auto = true; const d = nextDec(); if (d){ r3Dec = d.id; R3.api.setNext(d, glimpses(d)) } else { const id = leafOf(); if (id) R3.api.arrive(id) } }
 function typicalLen(){ let n = RM.root, k = 0; while (N[n]){ k++; n = N[n].a[0].to } return k }
 $("#jq").addEventListener("click", e => {
   const o = e.target.closest(".opt"); const j = e.target.closest("[data-j]")?.dataset.j;
   if (o && !o.disabled) return answer(+o.dataset.i);
-  if (j === "go"){ Sound.init(); J.started = true; store.set("started", true); renderJourney(); return }
+  if (j === "go"){ showTut(); return }
   if (j === "next"){ J.reveal = false; renderJourney(); if (!R3) toTop(); return }
   if (j === "back"){ J.ans.pop(); J.reveal = false; store.set("ans", J.ans); renderJourney() }
   if (j === "arrive"){ if (R3) R3.api.arrive(leafOf()); else arrive(true) }
   if (j === "restart") restart();
 });
 function toTop(){ const r = $("#journey").getBoundingClientRect(); if (r.top < -40 || r.top > 40) $("#journey").scrollIntoView({ behavior: "smooth" }) }
-function restart(ans = []){ J.ans = ans; J.reveal = false; J.started = true; store.set("ans", J.ans); $("#arrive").hidden = true; $("#sides").hidden = true; $("#results").hidden = true; closeStreet(true);
+function restart(ans = []){ J.ans = ans; J.reveal = false; J.started = true; J.auto = false; store.set("ans", J.ans); $("#arrive").hidden = true; $("#sides").hidden = true; $("#results").hidden = true; closeStreet(true);
   S.expect = null; store.set("expect", null); if (typeof renderGrid === "function") renderGrid();
   if (R3){ R3.api.stop(); $("#r3").innerHTML = ""; R3 = null; r3Dec = null; start3D() } renderJourney(); $("#journey").scrollIntoView({ behavior: "smooth" }) }
 /* take a different turn at step idx: keep the road up to there, answer it the other way, and walk on */
@@ -153,7 +153,9 @@ function arrive(scroll){
       alts.push(`<div class="alt k-${top.kind}"><div class="im" style="background-image:url(${img(top.id)})"><span>${d.y} &middot; the other way</span></div><div class="tx"><div class="mono">If instead: ${esc(a.l)}</div><h4>${esc(top.end)}</h4>
         <p>${ids.length > 1 ? `The likeliest of ${ids.length} worlds down this road.` : "The only world down this road."} ${esc(brief(top.s))}</p>
         <div class="acts"><button class="btn" data-alt="${idx}:${j}">Walk this road</button>${R3 ? `<button class="btn ghost" data-sv="${top.id}">Street view</button>` : `<button class="btn ghost" data-open="${top.id}">Read it</button>`}</div></div></div>`) }) });
-  $("#ain").innerHTML = `<div class="mono chip">Your roadmap ends &middot; ${w.year} &middot; ${esc(w.label)}</div><h2>${esc(w.end)}</h2><q>${esc(w.line)}</q><p>${esc(w.s)}</p>`;
+  $("#ain").innerHTML = `<div class="mono chip">Your roadmap ends &middot; ${w.year} &middot; ${esc(w.label)}</div><h2>${esc(w.end)}</h2><q>${esc(w.line)}</q><p>${esc(w.s)}</p>
+    <div class="score mono">${esc(scoreLine(scoreOf(J.ans)))}</div>
+    <div class="acts"><button class="btn" data-share="${w.id}">Share your road</button></div>`;
   $("#apath").innerHTML = `<p class="story">${story}</p>` + rail("Your path", `${st.length} turns &middot; 2026&ndash;${w.year}`, pathCards) +
     (alts.length ? rail("Other paths", "Take one turn the other way", alts.reverse().join("")) : "") + readingList(w, st) +
     `<div class="acts"><button class="btn" data-a="sides">Is this the world you want?</button>${R3 ? `<button class="btn ghost" data-a="street">Back to street view</button>` : ""}<button class="btn ghost" data-a="again">Start over</button></div>`;
@@ -175,7 +177,8 @@ $("#arrive").addEventListener("click", e => { const a = e.target.closest("[data-
 
 /* street view */
 let svReturn = null;
-function openStreet(id, ret){ if (!R3) return; svReturn = ret; const w = by[id];
+let svId = null;
+function openStreet(id, ret){ if (!R3) return; svReturn = ret; svId = id; const w = by[id];
   const jr = $("#journey").getBoundingClientRect(), near = jr.bottom > innerHeight * .3 && jr.top < innerHeight * .7;
   const pin = () => window.scrollTo({ top: $("#journey").offsetTop, behavior: "instant" }); if (near || ret !== "arrive"){ pin(); requestAnimationFrame(pin); setTimeout(pin, 300) } else if (svReturn === "arrive" && !near) $("#journey").scrollIntoView({ behavior: "smooth" }); R3.api.street(id); $("#journey").classList.add("svmode");
   $("#svname").textContent = w.end; $("#svyear").textContent = w.year; $("#svroad").textContent = id === S.expect && J.ans.length ? `Your road: ${roadLine()}` : `${w.label} · a world on the roadmap`;
@@ -184,6 +187,19 @@ function openStreet(id, ret){ if (!R3) return; svReturn = ret; const w = by[id];
 function closeStreet(silent){ if (!R3 || $("#sv").hidden) return; R3.api.leaveStreet(); $("#sv").hidden = true; $("#journey").classList.remove("svmode");
   if (silent) return; if (svReturn === "arrive"){ arrive(true) } else $("#all").scrollIntoView({ behavior: "smooth" }) }
 $("#svleave").addEventListener("click", () => closeStreet());
+$("#svshare").addEventListener("click", () => shareRoad(svId));
+/* a road as a link: one digit per answer. Opening it shows that road and its score, then invites you to build your own. */
+const roadCode = ans => ans.map(a => a.i).join("");
+function roadOf(code){ const out = []; let n = RM.root; for (const ch of String(code || "")){ const i = +ch; if (!N[n] || !N[n].a[i]) break; out.push({ k: n, i }); n = N[n].a[i].to } return N[n] ? null : { ans: out, id: n } }
+function scoreOf(ans){ const st = ans.map(({ k, i }) => ({ d: decOf(k), i })), agree = st.filter(s => { const p = people(s.d); return p[s.i] >= Math.max(...p) }).length;
+  const id = roadOf(roadCode(ans))?.id, w = by[id]; return { agree, n: st.length, odds: w ? Math.max(1, Math.round(1 / w.p)) : 0 } }
+const scoreLine = sc => `Agreed with most people on ${sc.agree} of ${sc.n} questions · forecasters give this road 1 in ${sc.odds}`;
+function shareRoad(id){ const w = by[id], mine = id === S.expect && J.ans.length && roadOf(roadCode(J.ans))?.id === id, url = mine ? `${SITE}/w/${id}/?r=${roadCode(J.ans)}` : `${SITE}/w/${id}/`;
+  const sc = mine ? scoreOf(J.ans) : null;
+  const text = mine ? `My road through the future of AI ends in ${w.end}, ${w.year}. I agreed with most people on ${sc.agree} of ${sc.n} questions, and forecasters give my road 1 in ${sc.odds}. Build your own roadmap:` : `${w.end}, ${w.year}: one of ${ORDER.length} futures AI could leave us in. “${w.line}”`;
+  if (navigator.share) return navigator.share({ title: "Path for Humanity", text, url }).catch(() => {});
+  const all = `${text}\n${url}`; try { navigator.clipboard.writeText(all).then(() => toast("Link copied, ready to paste"), () => toast(url)) } catch (e){ toast(url) } }
+document.addEventListener("click", e => { const b = e.target.closest("[data-share]"); if (b) shareRoad(b.dataset.share) });
 
 /* sound + clock */
 $("#mute").addEventListener("click", () => { Sound.init(); Sound.mute(!Sound.muted()); paintMute() });
@@ -196,13 +212,30 @@ function start3D(){
   R3 = { api, THREE: window.R3THREE }; $("#journey").classList.add("three");
   api.on("pick", i => answer(i));
   api.on("step", () => Sound.step());
-  api.on("arrived-at", () => { const d = nextDec(); if (!J.reveal && d){ (d.kind === "fork" ? Sound.fork : Sound.chime)(); if ($("#jq .walking")) renderJourney() } });
+  api.on("arrived-at", () => { if (J.reveal && J.auto){ J.auto = false; J.reveal = false; renderJourney(); const n = nextDec(); if (n) Sound.fork(); return } const d = nextDec(); if (!J.reveal && d){ (d.kind === "fork" ? Sound.fork : Sound.chime)(); if ($("#jq .walking")) renderJourney() } });
   api.on("tick", ({ year, time }) => { $("#hudclock").textContent = `${year ?? $("#svyear").textContent} · ${time}`; $("#svclock").textContent = time; Sound.mix(api.look(), api.day()) });
   api.on("end", id => { arrive(false); openStreet(id, "arrive") });
   r3Dec = null; sync3D();
 }
 window.addEventListener("r3ready", () => { if (!R3){ start3D(); renderJourney(); if (leafOf() && !$("#arrive").hidden) arrive(false) } });
 if (window.R3create) start3D();
-$("#begin").addEventListener("click", () => { Sound.init(); paintMute(); $("#journey").scrollIntoView({ behavior: "smooth" }) });
+/* someone shared their road: show it at the top, then let the visitor build their own */
+(function friendRoad(){ let code = null; try { code = new URLSearchParams(location.search).get("r") } catch (e){}
+  const fr = code && roadOf(code); if (!fr || !fr.ans.length) return; const w = by[fr.id], sc = scoreOf(fr.ans);
+  const line = fr.ans.map(({ k, i }) => `<span>${N[k].y} &middot; ${esc(N[k].miles[i])}</span>`).join("");
+  const el = document.createElement("div"); el.className = `friend k-${w.kind}`; el.innerHTML = `<div class="fim" style="background-image:url(${img(w.id)})"></div><div class="ftx">
+    <div class="mono">A shared roadmap</div><h3>Their road ends in <em>${esc(w.end)}</em>, ${w.year}.</h3><div class="score mono">${esc(scoreLine(sc))}</div>
+    <div class="fline">${line}</div><div class="acts"><button class="btn" id="fbuild">Build your own roadmap</button><button class="btn ghost" data-open="${w.id}">Read about ${esc(w.end)}</button></div></div>`;
+  const hero = $("#hero .in"); hero.insertBefore(el, hero.firstChild);
+  el.addEventListener("click", e => { const op = e.target.closest("[data-open]")?.dataset.open; if (op) openWorld(op, "want") });
+  $("#fbuild").addEventListener("click", () => $("#begin").click());
+  try { history.replaceState(null, "", location.pathname + location.hash) } catch (e){} })();
+$("#begin").addEventListener("click", () => { Sound.init(); paintMute(); $("#journey").scrollIntoView({ behavior: "smooth" }); if (!J.started) setTimeout(showTut, 700) });
+/* a short tutorial before the first step */
+function showTut(){ if (J.started) return; $("#tut").hidden = false; requestAnimationFrame(() => $("#tut").classList.add("on")); setTimeout(() => $("#tutgo").focus(), 50) }
+function startWalk(){ $("#tut").classList.remove("on"); $("#tut").hidden = true; Sound.init(); paintMute(); J.started = true; store.set("started", true); renderJourney() }
+$("#tutgo").addEventListener("click", startWalk);
+$("#tut").addEventListener("keydown", e => { if (e.key === "Escape") startWalk() });
+let tutSeen = false; new IntersectionObserver(es => { if (!tutSeen && !J.started && es[0].intersectionRatio > .6){ tutSeen = true; showTut() } }, { threshold: [.6] }).observe($("#journey"));
 $("#skip").addEventListener("click", () => $("#all").scrollIntoView({ behavior: "smooth" }));
 renderJourney();

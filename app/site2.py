@@ -37,7 +37,7 @@ for wid, w in W.items():
     title = f"I want {w['end']}. Which world do you want?"
     desc = f"“{w['line']}” One of 36 worlds AI could leave us in by {w['year']}. Walk the road and choose yours."
     (d / "index.html").write_text(head(title, desc, f"{SITE}/cards/w-{wid}.jpg", f"{SITE}/w/{wid}/", f'<meta http-equiv="refresh" content="1;url=/#w-{wid}">')
-        + f'<script>location.replace("/#w-{wid}")</script><p style="padding:24px"><a href="/#w-{wid}">{e(w["end"])} · Path for Humanity</a></p></body></html>')
+        + f'<script>location.replace(location.search ? "/" + location.search : "/#w-{wid}")</script><p style="padding:24px"><a href="/#w-{wid}">{e(w["end"])} · Path for Humanity</a></p></body></html>')
 
 # ---- cards ----
 FONTS = '<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Overpass:wght@400;600&family=Overpass+Mono:wght@400;600&display=swap" rel="stylesheet">'

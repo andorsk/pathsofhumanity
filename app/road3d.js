@@ -688,8 +688,14 @@ export function create(el, data, opts = {}){
   dom.addEventListener("pointerup", e => { const d = drag; drag = null; if (d && d.moved < 6) click(e) });
   
   function hit(e, list){ const r = dom.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(ndc, camera); return ray.intersectObjects(list, false)[0] }
-  function hover(e){ const h = hit(e, mode === "street" ? street.arrows : pickables); dom.style.cursor = h ? "pointer" : "grab" }
-  function click(e){ if (mode === "street"){ const h = hit(e, street.arrows); if (h) street.go(h.object.userData.to); return }
+  function hover(e){ const h = hit(e, mode === "street" ? street.arrows : pickables); if (mode === "street" && !h){ const p = groundAt(e); dom.style.cursor = p ? "pointer" : "grab"; if (p && !street.to){ ringM.position.set(p.x, .05, p.z); ringM.visible = true } else if (!p && !street.to) ringM.visible = false; return } dom.style.cursor = h ? "pointer" : "grab" }
+  const gPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), gHit = new THREE.Vector3();
+  function groundAt(e){ if (!street.group) return null; const r = dom.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(ndc, camera);
+    if (!ray.ray.intersectPlane(gPlane, gHit)) return null; const o = street.group.position, lx = gHit.x - o.x, lz = gHit.z - o.z;
+    if (gHit.distanceTo(camera.position) > 140) return null; return new THREE.Vector3(o.x + Math.max(-7.4, Math.min(7.4, lx)), 1.65, o.z + Math.max(-118, Math.min(3, lz))) }
+  const ringM = new THREE.Mesh(new THREE.RingGeometry(.45, .62, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .8, depthWrite: false, toneMapped: false })); ringM.visible = false; scene.add(ringM);
+  function click(e){ if (mode === "street"){ const h = hit(e, street.arrows); if (h){ street.go(h.object.userData.to); return }
+      const p = groundAt(e); if (p){ street.from = camera.position.clone(); street.to = p; street.t = 0; street.rate = Math.min(1.6, 16 / Math.max(4, street.from.distanceTo(p))); ringM.position.set(p.x, .05, p.z); ringM.visible = true; emit("move", -1) } return }
     const h = hit(e, pickables); if (h && pending) emit("pick", h.object.userData.pick) }
 
   // ---------- motion ----------
@@ -727,7 +733,7 @@ export function create(el, data, opts = {}){
     T = blend([id]); target = { z: z + 2 }; arriving = id }
 
   // ---------- street view ----------
-  const street = { group: null, arrows: [], spots: [], at: 0, go(i){ street.at = i; const s = street.spots[i]; street.from = camera.position.clone(); street.to = s.clone(); street.t = 0; emit("move", i) } };
+  const street = { group: null, arrows: [], spots: [], at: 0, go(i){ street.at = i; const s = street.spots[i]; street.from = camera.position.clone(); street.to = s.clone(); street.t = 0; street.rate = .9; emit("move", i) } };
   function buildStreet(id, so){
     if (street.group) leaveStreet();
     const keep = new Set(); scene.traverse(o => { if (o.geometry) keep.add(o.geometry); (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (m){ keep.add(m); if (m.map) keep.add(m.map) } }) });
@@ -833,7 +839,7 @@ export function create(el, data, opts = {}){
     mode = "street"; cam.tyaw = cam.yaw = 0; cam.tpitch = cam.pitch = .05; street.at = 0; camera.position.copy(street.spots[0]); street.to = null;
     emit("street", id);
   }
-  function leaveStreet(){ if (!street.group) return; street.group.traverse(o => { if (o.isInstancedMesh) o.dispose() }); dom.style.touchAction = "pan-y";
+  function leaveStreet(){ if (!street.group) return; ringM.visible = false; street.group.traverse(o => { if (o.isInstancedMesh) o.dispose() }); dom.style.touchAction = "pan-y";
     const keep = street.keep || new Set(); street.group.traverse(o => { if (o.geometry && !keep.has(o.geometry)) o.geometry.dispose(); [].concat(o.material || []).forEach(m => { if (keep.has(m)) return; if (m.map && !keep.has(m.map)) m.map.dispose(); m.dispose() }) }); street.keep = null;
     for (let i = 0; i < NF; i++) setFireSpot(i, 0, -1e4, 0); fireDone(); fireSpots.length = 0; scene.remove(street.group); street.arrows.forEach(a => scene.remove(a)); street.group = null; street.arrows = []; mode = "road"; env.visible = world.visible = true; cam.tyaw = cam.yaw = 0; cam.tpitch = cam.pitch = .02 }
 
@@ -867,7 +873,7 @@ export function create(el, data, opts = {}){
       mono.position.set(roadXAt(wz - 300), 45, wz - 320); fireLight.position.set(wx, 8, wz - 30);
       [...world.children].forEach(o => { if (o.userData.fade){ o.userData.fade -= dt * .6; o.traverse(m => { if (m.material){ if (!m.userData.ownMat){ m.material = m.material.clone(); m.userData.ownMat = 1 } m.material.transparent = true; m.material.opacity = Math.max(0, o.userData.fade) * (m.material.userData.op ?? (m.material.userData.op = m.material.opacity)) } }); if (o.userData.fade <= 0){ world.remove(o); o.traverse(m => { if (m.userData.ownMat) m.material.dispose() }) } } });
     } else {
-      if (street.to){ street.t = Math.min(1, street.t + dt * .9); const s = street.t * street.t * (3 - 2 * street.t); camera.position.lerpVectors(street.from, street.to, s); if (street.t >= 1) street.to = null }
+      if (street.to){ street.t = Math.min(1, street.t + dt * (street.rate || .9)); if (street.t >= 1) ringM.visible = false; const s = street.t * street.t * (3 - 2 * street.t); camera.position.lerpVectors(street.from, street.to, s); if (street.t >= 1) street.to = null }
       cam.yaw += (cam.tyaw - cam.yaw) * .12; cam.pitch += (cam.tpitch - cam.pitch) * .12;
       const p = camera.position; camera.lookAt(p.x - Math.sin(cam.yaw) * Math.cos(cam.pitch), p.y + Math.sin(cam.pitch) - (street.at === 4 ? .35 : 0), p.z - Math.cos(cam.yaw) * Math.cos(cam.pitch));
       street.group.children.forEach(o => { if (o.userData.spin) o.rotation.y = t + o.position.z; if (o.userData.drone !== undefined){ const k = o.userData.drone; o.position.x += Math.sin(t * .7 + k) * dt * 1.5; o.position.y += Math.cos(t * .9 + k) * dt * .4; o.rotation.y = t * .3 + k } });
@@ -893,7 +899,7 @@ export function create(el, data, opts = {}){
 
   return {
     on(ev, f){ (handlers[ev] = handlers[ev] || []).push(f) },
-    setNext, choose, setTarget, arrive, sign, street: buildStreet, leaveStreet, streetGo: (i) => street.go(i),
+    setNext, choose, setTarget, arrive, sign, cam: () => camera.position.toArray(), street: buildStreet, leaveStreet, streetGo: (i) => street.go(i),
     pickPoints(){ const r = dom.getBoundingClientRect(); return pickables.filter(p => p.geometry.type === "PlaneGeometry").map(p => { const v = new THREE.Vector3(); p.getWorldPosition(v); v.project(camera); return { i: p.userData.pick, x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height } }) },
     arrowPoints(){ const r = dom.getBoundingClientRect(); return street.arrows.map((a, i) => { const v = a.position.clone().project(camera); return { i, x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height, vis: a.visible && v.z < 1 } }) },
     debugPick(px, py){ const r = dom.getBoundingClientRect(); ndc.set((px - r.left) / r.width * 2 - 1, -(py - r.top) / r.height * 2 + 1); ray.setFromCamera(ndc, camera);
