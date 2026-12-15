@@ -748,9 +748,9 @@ function create(el, data, opts = {}){
     bulbMat.color.set(0x5a5a50).lerp(new THREE.Color(0xffe2a8), Math.min(1, night * 1.6 + .15));
     mono.visible = L.monolith > .05; mono.material.opacity = L.monolith;
     beams.children.forEach((b, i) => { b.material.opacity = L.scan * .12; b.position.x = camera.position.x + Math.sin(t * .4 + i * 1.7) * 60; b.position.z = camera.position.z - 40 - i * 30; b.rotation.x = Math.sin(t * .7 + i) * .4 });
-    renderer.toneMappingExposure = (assets.ready.env ? lerp(.9, 1.1, night) : 1.05) + (L.glitch > .05 && Math.random() < L.glitch * .05 ? .8 : 0);
+    renderer.toneMappingExposure = (assets.ready.env ? lerp(1.3, 1.1, night) : 1.05) + (L.glitch > .05 && Math.random() < L.glitch * .05 ? .8 : 0);
     grade.uniforms.uTime.value = t % 100;
-    const ei = lerp(1, .12, night) * (1 - L.ruin * .3);
+    const ei = lerp(1.5, .15, night) * (1 - L.ruin * .3);
     if (Math.abs(ei - (applyLook.ei || 0)) > .02){ applyLook.ei = ei; scene.traverse(o => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; ms.forEach(m => { if (m.isMeshStandardMaterial) m.envMapIntensity = ei }) }) }
   }
 
@@ -779,7 +779,8 @@ function create(el, data, opts = {}){
     Object.assign(walkMat, { map: T.paving.map, normalMap: T.paving.normal, roughnessMap: T.paving.rough, roughness: 1 }); walkMat.color.set(0xd8d8d4); walkMat.needsUpdate = true;
     const gmap = T.concrete.map.clone(); gmap.repeat.set(280, 280); gmap.needsUpdate = true; ground.material.map = gmap; ground.material.needsUpdate = true;
     facadeU.tBrick.value = T.brick.map; facadeU.tConc.value = T.concrete.map; facadeU.uHasTex.value = 1; assets.ready.tex = true;
-    await Promise.all(Object.entries(man.hdr).map(async ([k, p]) => { const t = await rgbe.loadAsync(ABASE + p); assets.env[k] = pmrem.fromEquirectangular(t).texture; t.dispose() }));
+    // image-based lighting from the same sky panoramas (prefiltered), so no HDR files are needed
+    for (const [k, t] of Object.entries(assets.sky)) assets.env[k] = pmrem.fromEquirectangular(t).texture;
     assets.ready.env = true; emit("assets", "light");
     if (typeof loadModels === "function") await loadModels(man);
   }

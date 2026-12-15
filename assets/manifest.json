@@ -1,10 +1,4 @@
 {
- "hdr": {
-  "day": "hdr/day.hdr",
-  "dusk": "hdr/dusk.hdr",
-  "overcast": "hdr/overcast.hdr",
-  "night": "hdr/night.hdr"
- },
  "sky": {
   "day": "sky/day.jpg",
   "dusk": "sky/dusk.jpg",
@@ -39,15 +33,15 @@
   }
  },
  "models": {
-  "street_lamp_01": "models/street_lamp_01/street_lamp_01.gltf",
-  "painted_wooden_bench": "models/painted_wooden_bench/painted_wooden_bench.gltf",
-  "planter_box_01": "models/planter_box_01/planter_box_01.gltf",
-  "shrub_03": "models/shrub_03/shrub_03.gltf",
-  "shrub_04": "models/shrub_04/shrub_04.gltf",
-  "covered_car": "models/covered_car/covered_car.gltf"
+  "street_lamp_01": "models/street_lamp_01/street_lamp_01.json",
+  "painted_wooden_bench": "models/painted_wooden_bench/painted_wooden_bench.json",
+  "planter_box_01": "models/planter_box_01/planter_box_01.json",
+  "shrub_03": "models/shrub_03/shrub_03.json",
+  "shrub_04": "models/shrub_04/shrub_04.json",
+  "covered_car": "models/covered_car/covered_car.json"
  },
  "people": {
-  "michelle": "people/Michelle.glb",
-  "soldier": "people/Soldier.glb"
+  "michelle": "people/Michelle.json",
+  "soldier": "people/Soldier.json"
  }
 }

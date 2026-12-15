@@ -29,7 +29,7 @@ page = page.replace("<title>Path for Humanity</title>", "", 1)
 for f in (V / "w").glob("*.jpg"): shutil.copy(f, OUT / "w" / f.name)
 # the 3D assets (skies, textures, models, people) live next to the page
 if (OUT / "assets").exists(): shutil.rmtree(OUT / "assets")
-shutil.copytree(V / "assets", OUT / "assets", ignore=shutil.ignore_patterns("*.py", "_raw"))
+shutil.copytree(V / "assets", OUT / "assets", ignore=shutil.ignore_patterns("*.py", "_raw", "*.hdr", "*.gltf", "*.glb", "*.bin", "hdr"))
 
 # ---- one share page per world: preview card, then into the page with that world open ----
 for wid, w in W.items():
