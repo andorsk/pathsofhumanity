@@ -21,6 +21,14 @@ From https://polyhaven.com, no attribution required. Fetched by `fetch.py`.
   - shrub_04
   - covered_car
 
+## Poly Haven: CC0, street detail
+Fetched by `fetch_city.py` (needs Pillow; textures are downscaled to keep the download small).
+- **Facade textures** (`walls/`): red_brick_03, painted_brick, plastered_wall_04, sandstone_blocks_05, precast_concrete_wall,
+  rectangular_facade_tiles, concrete_tile_facade, beige_wall_001
+- **Models** (`models/`): fire_hydrant, metal_trash_can, utility_box_01, exterior_aircon_unit, modular_fire_escape,
+  concrete_road_barrier, security_camera_01, street_lamp_02, rollershutter_door, modular_metal_gutter
+- **Leaves** (`tex/leaves_*`): the leaf texture of island_tree_02, cut out at runtime into the procedural trees' leaf cards
+
 ## three.js examples: Mixamo characters
 - **Files:** `people/Michelle.glb` and `people/Soldier.glb`, from https://github.com/mrdoob/three.js (r160, `examples/models/gltf`).
 - **Origin:** both characters and their animations were made with Adobe Mixamo.

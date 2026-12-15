@@ -8,7 +8,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(executable_path=CH,args=ARGS); pg=b.new_page(viewport={'width':1200,'height':630}); pg.set_default_timeout(300000)
     pg.add_init_script("window.PFH_TIER=2")
     import os; pg.goto(os.environ.get("PFH_URL", "http://127.0.0.1:8841/index.html")); pg.wait_for_function("document.querySelector('#journey').classList.contains('three')")
-    pg.add_style_tag(content=".bar,.hud,.sv,.svhint,.tl,#jq,.prog,.toast{display:none!important}")
+    pg.add_style_tag(content=".bar,.hud,.sv,.svhint,.tl,#jq,.prog,.toast,.tut,.r3load{display:none!important}")
     pg.evaluate("window.scrollTo(0, document.querySelector('#journey').offsetTop)")
     pg.wait_for_function("R3.api.assetsReady().models")
     for wid in ids:

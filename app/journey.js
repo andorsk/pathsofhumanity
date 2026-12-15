@@ -215,6 +215,10 @@ function start3D(){
   if (!window.R3create) return;
   let api; try { api = window.R3create($("#r3"), RM, { assets: "assets/", tier: window.PFH_TIER }) } catch (e) { console.warn("3D unavailable", e); return }
   R3 = { api, THREE: window.R3THREE }; $("#journey").classList.add("three");
+  /* loading screen over the 3D view until the city's textures and models are in (never longer than 45 s) */
+  const ld = document.createElement("div"); ld.className = "r3load"; ld.innerHTML = `<div class="mono">Building the city<b>0%</b></div><i><s></s></i>`; $("#journey").appendChild(ld);
+  const done = () => { ld.classList.add("gone"); setTimeout(() => ld.remove(), 700) }; const cap = setTimeout(done, 45000);
+  api.on("progress", p => { ld.querySelector("b").textContent = Math.round(p * 100) + "%"; ld.querySelector("s").style.width = p * 100 + "%"; if (p >= 1){ clearTimeout(cap); setTimeout(done, 400) } });
   api.on("pick", i => answer(i));
   api.on("step", () => Sound.step());
   api.on("arrived-at", () => { if (J.reveal && J.auto){ J.auto = false; J.reveal = false; renderJourney(); const n = nextDec(); if (n) Sound.fork(); return } const d = nextDec(); if (!J.reveal && d){ (d.kind === "fork" ? Sound.fork : Sound.chime)(); if ($("#jq .walking")) unlock() } });
