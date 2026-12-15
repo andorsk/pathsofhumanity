@@ -1199,7 +1199,7 @@ const WANTB = () => Votes.live ? Object.fromEntries(W.map(w => [w.id, PRIOR / W.
 const EXPECTB = () => Votes.live ? Object.fromEntries(W.map(w => [w.id, PRIOR * w.p + (Votes.t.expect[w.id] || 0)])) : SAMPLE_EXPECT;
 const tally = (base, mine) => { const t = { ...base }; if (mine && !Votes.live) t[mine] = (t[mine] || 0) + 1; return t };
 const peopleCount = () => Votes.live ? Votes.t.voters : sum(tally(SAMPLE_WANT, S.want));
-const countLabel = () => Votes.live ? `${peopleCount().toLocaleString()} ${peopleCount() === 1 ? "person has" : "people have"} answered` : (VOTE_API ? `Counting opens soon · sample counts for now` : `Sample counts · live on pathforhumanity.com`);
+const countLabel = () => Votes.live ? `${peopleCount().toLocaleString()} ${peopleCount() === 1 ? "person has" : "people have"} answered` : (VOTE_API ? `Counting opens soon · sample counts for now` : `Sample counts · live counting opens soon`);
 const sum = t => Object.values(t).reduce((a, b) => a + b, 0);
 const pct = (n, t) => { const v = n / t * 100; return v < 1 ? v.toFixed(1) + "%" : Math.round(v) + "%" };
 const rank = t => Object.entries(t).sort((a, b) => b[1] - a[1]);
