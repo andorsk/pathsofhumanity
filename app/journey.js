@@ -104,7 +104,7 @@ function renderJourney(){
   const nx = J.reveal ? nextDec() : null;
   q.innerHTML = `<div class="qfade"><div class="mono">${node.kind === "fork" ? "Fork in the road" : "Milestone"} &middot; ${Votes.live ? `${reached.toLocaleString()} answered so far` : `${reached.toLocaleString()} people reached this turn (sample)`}</div>
     <div class="yr">${node.y}</div><h2>${esc(node.ask)}</h2><p class="ctx">${esc(brief(node.ctx))}</p>
-    <div class="opts${J.reveal ? " answered" : ""}">${node.a.map((a, i) => `<button class="opt${i === mine ? " me" : ""}" data-i="${i}" ${J.reveal || walk ? "disabled" : ""}>
+    <div class="opts${J.reveal ? " answered" : walk ? " waiting" : ""}">${node.a.map((a, i) => `<button class="opt${i === mine ? " me" : ""}" data-i="${i}" ${J.reveal || walk ? "disabled" : ""}>
       <div class="fill" data-w="${ppl[i] * 100}"></div>${J.reveal ? `<i class="ftick" style="left:${shareOf(node, i) * 100}%"></i>` : ""}<b>${esc(a.l)}</b>
       ${J.reveal ? `<div class="meta"><span><em data-v="${ppl[i]}">0%</em> of people</span><span>Forecasters <em data-v="${shareOf(node, i)}">0%</em></span></div>` : ""}</button>`).join("")}</div>
     ${J.reveal ? `<p class="you">${Votes.live ? `${pct(ppl[mine], 1)} said <b>${esc(node.a[mine].l)}</b>, counting the forecasters as the first ${PRIOR} answers.` : `You and ${Math.round(reached * ppl[mine]).toLocaleString()} others said <b>${esc(node.a[mine].l)}</b> (sample).`}</p>
@@ -117,7 +117,7 @@ function renderJourney(){
 function answer(i){ const d = nextDec(); if (!d || J.reveal || !J.started || (R3 && R3.api.walking())) return; Sound.init(); J.ans.push({ k: d.id, i }); J.reveal = true; store.set("ans", J.ans); Votes.send("/v1/answer", { k: d.q, i });
   if (R3){ R3.api.choose(i); if (d.a[i].sign) R3.api.sign(d.a[i].sign, d.y); Sound.pick(); const n = J.ans.length; setTimeout(() => { if (J.reveal && J.ans.length === n) walkOn() }, 3400) } renderJourney() }
 /* walk on to the next question (or the end of the road) while the answer's results stay on screen */
-function walkOn(){ if (!R3) return; const d = nextDec(); if (d){ J.reveal = false; J.auto = false; r3Dec = d.id; R3.api.setNext(d, glimpses(d)); renderJourney() } else { J.auto = true; const id = leafOf(); if (id) R3.api.arrive(id) } }
+function walkOn(){ if (!R3) return; const d = nextDec(); if (d){ J.reveal = false; J.auto = false; r3Dec = d.id; R3.api.setNext(d, glimpses(d)); const f = $("#jq .qfade"); if (f) f.classList.add("out"); setTimeout(renderJourney, 280) } else { J.auto = true; const id = leafOf(); if (id) R3.api.arrive(id) } }
 /* the shares count up from zero once you've chosen */
 function countUp(root){ const els = [...root.querySelectorAll("em[data-v]")], t0 = performance.now(), D = 1100;
   const f = t => { const k = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - k, 3); els.forEach(el => el.textContent = pct(+el.dataset.v * e, 1)); if (k < 1) requestAnimationFrame(f) };
@@ -217,7 +217,10 @@ function start3D(){
   R3 = { api, THREE: window.R3THREE }; $("#journey").classList.add("three");
   api.on("pick", i => answer(i));
   api.on("step", () => Sound.step());
-  api.on("arrived-at", () => { if (J.reveal && J.auto){ J.auto = false; J.reveal = false; renderJourney(); const n = nextDec(); if (n) Sound.fork(); return } const d = nextDec(); if (!J.reveal && d){ (d.kind === "fork" ? Sound.fork : Sound.chime)(); if ($("#jq .walking")) renderJourney() } });
+  api.on("arrived-at", () => { if (J.reveal && J.auto){ J.auto = false; J.reveal = false; renderJourney(); const n = nextDec(); if (n) Sound.fork(); return } const d = nextDec(); if (!J.reveal && d){ (d.kind === "fork" ? Sound.fork : Sound.chime)(); if ($("#jq .walking")) unlock() } });
+/* reaching the fork: the same question stays put, the answers simply wake up */
+function unlock(){ const o = $("#jq .opts.waiting"); if (!o) return renderJourney(); o.classList.remove("waiting"); o.querySelectorAll(".opt").forEach(b => b.disabled = false);
+  const w = $("#jq .walking"); if (w){ w.classList.add("gone"); setTimeout(() => w.remove(), 450) } }
   api.on("tick", ({ year, time }) => { $("#hudclock").textContent = `${year ?? $("#svyear").textContent} · ${time}`; $("#svclock").textContent = time; Sound.mix(api.look(), api.day()) });
   api.on("end", id => { arrive(false); openStreet(id, "arrive") });
   r3Dec = null; sync3D();
