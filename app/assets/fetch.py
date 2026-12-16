@@ -8,7 +8,7 @@ API = "https://api.polyhaven.com/files/"
 SKIES = {"day": "kloofendal_48d_partly_cloudy_puresky", "dusk": "industrial_sunset_puresky",
          "overcast": "kloofendal_overcast_puresky", "night": "kloppenheim_02_puresky"}
 TEX = {"asphalt": "asphalt_02", "paving": "brick_pavement_02", "brick": "brick_wall_09", "concrete": "concrete_wall_008", "bark": "bark_willow_02"}
-MODELS = ["street_lamp_01", "painted_wooden_bench", "planter_box_01", "shrub_03", "shrub_04", "covered_car"]
+MODELS = ["street_lamp_01", "painted_wooden_bench", "planter_box_01", "shrub_04"]
 PEOPLE = {"michelle": "Michelle.glb", "soldier": "Soldier.glb"}
 THREE_RAW = "https://raw.githubusercontent.com/mrdoob/three.js/r160/examples/models/gltf/"
 

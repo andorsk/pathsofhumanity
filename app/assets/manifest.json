@@ -7,43 +7,43 @@
  },
  "tex": {
   "asphalt": {
-   "map": "tex/asphalt_map.jpg",
-   "normal": "tex/asphalt_normal.jpg",
-   "rough": "tex/asphalt_rough.jpg"
+   "map": "tex/asphalt_map.webp",
+   "normal": "tex/asphalt_normal.webp",
+   "rough": "tex/asphalt_rough.webp"
   },
   "paving": {
-   "map": "tex/paving_map.jpg",
-   "normal": "tex/paving_normal.jpg",
-   "rough": "tex/paving_rough.jpg"
+   "map": "tex/paving_map.webp",
+   "normal": "tex/paving_normal.webp",
+   "rough": "tex/paving_rough.webp"
   },
   "brick": {
-   "map": "tex/brick_map.jpg",
-   "normal": "tex/brick_normal.jpg",
-   "rough": "tex/brick_rough.jpg"
+   "map": "tex/brick_map.webp",
+   "normal": "tex/brick_normal.webp",
+   "rough": "tex/brick_rough.webp"
   },
   "concrete": {
-   "map": "tex/concrete_map.jpg",
-   "normal": "tex/concrete_normal.jpg",
-   "rough": "tex/concrete_rough.jpg"
+   "map": "tex/concrete_map.webp",
+   "normal": "tex/concrete_normal.webp",
+   "rough": "tex/concrete_rough.webp"
   },
   "bark": {
-   "map": "tex/bark_map.jpg",
-   "normal": "tex/bark_normal.jpg",
-   "rough": "tex/bark_rough.jpg"
+   "map": "tex/bark_map.webp",
+   "normal": "tex/bark_normal.webp",
+   "rough": "tex/bark_rough.webp"
   },
   "leaves": {
-   "map": "tex/leaves_map.jpg",
-   "normal": "tex/leaves_normal.jpg"
+   "map": "tex/leaves_map.webp",
+   "normal": "tex/leaves_normal.webp"
   },
   "grass": {
-   "map": "tex/grass_map.jpg",
-   "normal": "tex/grass_normal.jpg",
-   "rough": "tex/grass_rough.jpg"
+   "map": "tex/grass_map.webp",
+   "normal": "tex/grass_normal.webp",
+   "rough": "tex/grass_rough.webp"
   },
   "setts": {
-   "map": "tex/setts_map.jpg",
-   "normal": "tex/setts_normal.jpg",
-   "rough": "tex/setts_rough.jpg"
+   "map": "tex/setts_map.webp",
+   "normal": "tex/setts_normal.webp",
+   "rough": "tex/setts_rough.webp"
   }
  },
  "models": {
@@ -60,7 +60,21 @@
   "security_camera_01": "models/security_camera_01/security_camera_01.json",
   "street_lamp_02": "models/street_lamp_02/street_lamp_02.json",
   "rollershutter_door": "models/rollershutter_door/rollershutter_door.json",
-  "modular_metal_gutter": "models/modular_metal_gutter/modular_metal_gutter.json"
+  "modular_metal_gutter": "models/modular_metal_gutter/modular_metal_gutter.json",
+  "trashbag": "models/trashbag/trashbag.json",
+  "old_tyre": "models/old_tyre/old_tyre.json",
+  "cardboard_box_01": "models/cardboard_box_01/cardboard_box_01.json",
+  "Barrel_01": "models/Barrel_01/Barrel_01.json",
+  "rusted_wheel_rim_01": "models/rusted_wheel_rim_01/rusted_wheel_rim_01.json",
+  "water_manhole_cover": "models/water_manhole_cover/water_manhole_cover.json",
+  "modular_chainlink_fence": "models/modular_chainlink_fence/modular_chainlink_fence.json",
+  "security_light": "models/security_light/security_light.json",
+  "utility_box_02": "models/utility_box_02/utility_box_02.json",
+  "concrete_road_barrier_02": "models/concrete_road_barrier_02/concrete_road_barrier_02.json",
+  "dead_tree_trunk": "models/dead_tree_trunk/dead_tree_trunk.json",
+  "modular_street_seating": "models/modular_street_seating/modular_street_seating.json",
+  "wooden_crate_01": "models/wooden_crate_01/wooden_crate_01.json",
+  "modular_urban_apartments_facade": "models/modular_urban_apartments_facade/modular_urban_apartments_facade.json"
  },
  "people": {
   "michelle": "people/Michelle.json",
@@ -69,59 +83,59 @@
  "walls": [
   {
    "id": "red_brick_03",
-   "m": 1.0,
-   "map": "walls/red_brick_03_map.jpg",
-   "normal": "walls/red_brick_03_normal.jpg",
-   "rough": "walls/red_brick_03_rough.jpg"
+   "m": 1,
+   "map": "walls/red_brick_03_map.webp",
+   "normal": "walls/red_brick_03_normal.webp",
+   "rough": "walls/red_brick_03_rough.webp"
   },
   {
    "id": "painted_brick",
    "m": 1.8,
-   "map": "walls/painted_brick_map.jpg",
-   "normal": "walls/painted_brick_normal.jpg",
-   "rough": "walls/painted_brick_rough.jpg"
+   "map": "walls/painted_brick_map.webp",
+   "normal": "walls/painted_brick_normal.webp",
+   "rough": "walls/painted_brick_rough.webp"
   },
   {
    "id": "plastered_wall_04",
    "m": 3.2,
-   "map": "walls/plastered_wall_04_map.jpg",
-   "normal": "walls/plastered_wall_04_normal.jpg",
-   "rough": "walls/plastered_wall_04_rough.jpg"
+   "map": "walls/plastered_wall_04_map.webp",
+   "normal": "walls/plastered_wall_04_normal.webp",
+   "rough": "walls/plastered_wall_04_rough.webp"
   },
   {
    "id": "sandstone_blocks_05",
-   "m": 3.0,
-   "map": "walls/sandstone_blocks_05_map.jpg",
-   "normal": "walls/sandstone_blocks_05_normal.jpg",
-   "rough": "walls/sandstone_blocks_05_rough.jpg"
+   "m": 3,
+   "map": "walls/sandstone_blocks_05_map.webp",
+   "normal": "walls/sandstone_blocks_05_normal.webp",
+   "rough": "walls/sandstone_blocks_05_rough.webp"
   },
   {
    "id": "precast_concrete_wall",
    "m": 1.59,
-   "map": "walls/precast_concrete_wall_map.jpg",
-   "normal": "walls/precast_concrete_wall_normal.jpg",
-   "rough": "walls/precast_concrete_wall_rough.jpg"
+   "map": "walls/precast_concrete_wall_map.webp",
+   "normal": "walls/precast_concrete_wall_normal.webp",
+   "rough": "walls/precast_concrete_wall_rough.webp"
   },
   {
    "id": "rectangular_facade_tiles",
-   "m": 2.0,
-   "map": "walls/rectangular_facade_tiles_map.jpg",
-   "normal": "walls/rectangular_facade_tiles_normal.jpg",
-   "rough": "walls/rectangular_facade_tiles_rough.jpg"
+   "m": 2,
+   "map": "walls/rectangular_facade_tiles_map.webp",
+   "normal": "walls/rectangular_facade_tiles_normal.webp",
+   "rough": "walls/rectangular_facade_tiles_rough.webp"
   },
   {
    "id": "concrete_tile_facade",
    "m": 2.09,
-   "map": "walls/concrete_tile_facade_map.jpg",
-   "normal": "walls/concrete_tile_facade_normal.jpg",
-   "rough": "walls/concrete_tile_facade_rough.jpg"
+   "map": "walls/concrete_tile_facade_map.webp",
+   "normal": "walls/concrete_tile_facade_normal.webp",
+   "rough": "walls/concrete_tile_facade_rough.webp"
   },
   {
    "id": "beige_wall_001",
-   "m": 3.0,
-   "map": "walls/beige_wall_001_map.jpg",
-   "normal": "walls/beige_wall_001_normal.jpg",
-   "rough": "walls/beige_wall_001_rough.jpg"
+   "m": 3,
+   "map": "walls/beige_wall_001_map.webp",
+   "normal": "walls/beige_wall_001_normal.webp",
+   "rough": "walls/beige_wall_001_rough.webp"
   }
  ]
 }

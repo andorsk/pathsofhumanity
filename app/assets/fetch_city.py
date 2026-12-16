@@ -3,7 +3,8 @@
 - city models: hydrants, bins, utility boxes, AC units, fire escapes, barriers, cameras, a second lamp, shutters, gutters
 - a leaf texture for the procedural trees, grass for planted medians and stone setts for tram beds
 Model textures are downscaled (props to 512 px) so the whole set stays small. Needs Pillow (pip install pillow).
-Models are then packed as self-contained glTF JSON, like pack.py does. Rerunnable: files already present are skipped."""
+Models are then packed as self-contained glTF JSON, like pack.py does. Rerunnable: files already present are skipped.
+Afterwards run tools/pack2.mjs (models) and tools/tex.mjs (textures to WebP)."""
 import base64, io, json, pathlib, urllib.request
 from PIL import Image
 
@@ -14,13 +15,20 @@ WALLS = ["red_brick_03", "painted_brick", "plastered_wall_04", "sandstone_blocks
          "rectangular_facade_tiles", "concrete_tile_facade", "beige_wall_001"]
 MODELS = {"fire_hydrant": 512, "metal_trash_can": 512, "utility_box_01": 512, "exterior_aircon_unit": 512,
           "modular_fire_escape": 1024, "concrete_road_barrier": 512, "security_camera_01": 256, "street_lamp_02": 512,
-          "rollershutter_door": 512, "modular_metal_gutter": 256}
+          "rollershutter_door": 512, "modular_metal_gutter": 256,
+          # street clutter and the destruction kit
+          "trashbag": 512, "old_tyre": 512, "cardboard_box_01": 512, "Barrel_01": 512, "rusted_wheel_rim_01": 512, "water_manhole_cover": 512,
+          "modular_chainlink_fence": 512, "security_light": 256, "utility_box_02": 512, "concrete_road_barrier_02": 512, "dead_tree_trunk": 512,
+          "modular_street_seating": 512, "wooden_crate_01": 512,
+          # a modular apartment facade kit for the street-view buildings
+          "modular_urban_apartments_facade": 1024}
 LEAVES = "island_tree_02"
 GROUND = {"grass": "leafy_grass", "setts": "cobblestone_floor_08"}   # the planted median and the tram bed
 
 def js(url): return json.load(urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60))
 def raw(url):
     with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=300) as r: return r.read()
+def have(p): return p.exists() or (A / "_raw" / p.relative_to(A)).exists()   # packed copies live in _raw after tools/tex.mjs
 def jpg(data, size, dest, q=84):
     im = Image.open(io.BytesIO(data)); im = im.convert("RGB")
     if max(im.size) > size: im = im.resize((size, size * im.size[1] // im.size[0]), Image.LANCZOS)
@@ -32,7 +40,7 @@ for aid in WALLS:
     f, info = js(API + aid), js(INFO + aid); d = A / "walls"; e = {"id": aid, "m": round(info.get("dimensions", [1000])[0] / 1000, 2)}
     for m, key, size in (("map", "Diffuse", 1024), ("normal", "nor_gl", 1024), ("rough", "Rough", 512)):
         p = d / f"{aid}_{m}.jpg"
-        if not p.exists(): jpg(raw(f[key]["1k"]["jpg"]["url"]), size, p)
+        if not have(p): jpg(raw(f[key]["1k"]["jpg"]["url"]), size, p)
         e[m] = p.relative_to(A).as_posix()
     man["walls"].append(e)
 
@@ -52,7 +60,7 @@ for aid, size in MODELS.items():
 lf = js(API + LEAVES)["gltf"]["1k"]["gltf"]["include"]
 for m, key in (("map", "leaves_diff"), ("normal", "leaves_nor_gl")):
     p = A / "tex" / f"leaves_{m}.jpg"
-    if not p.exists(): jpg(raw(next(v["url"] for k, v in lf.items() if key in k)), 512, p)
+    if not have(p): jpg(raw(next(v["url"] for k, v in lf.items() if key in k)), 512, p)
     man["tex"]["leaves"] = man["tex"].get("leaves", {}); man["tex"]["leaves"][m] = p.relative_to(A).as_posix()
 
 for k, aid in GROUND.items():
@@ -60,7 +68,7 @@ for k, aid in GROUND.items():
     for m, key, size in (("map", "Diffuse", 1024), ("normal", "nor_gl", 1024), ("rough", "Rough", 512)):
         if key not in f: continue
         p = A / "tex" / f"{k}_{m}.jpg"
-        if not p.exists(): jpg(raw(f[key]["1k"]["jpg"]["url"]), size, p)
+        if not have(p): jpg(raw(f[key]["1k"]["jpg"]["url"]), size, p)
         man["tex"][k][m] = p.relative_to(A).as_posix()
 
 (A / "manifest.json").write_text(json.dumps(man, indent=1)); print("manifest:", len(man["walls"]), "walls,", len(man["models"]), "models")

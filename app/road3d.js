@@ -4,6 +4,7 @@
 import * as THREE from "three";
 import { RGBELoader } from "three/addons/loaders/RGBELoader.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import * as SkeletonUtils from "three/addons/utils/SkeletonUtils.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
@@ -236,7 +237,7 @@ export function create(el, data, opts = {}){
   winTex.wrapS = winTex.wrapT = THREE.RepeatWrapping; winTex.colorSpace = THREE.NoColorSpace;
   const blank = new THREE.DataTexture(new Uint8Array([140, 140, 140, 255]), 1, 1); blank.needsUpdate = true;
   const blankArr = (() => { const t = new THREE.DataArrayTexture(new Uint8Array([140, 140, 140, 255, 128, 128, 255, 255]), 1, 1, 2); t.needsUpdate = true; return t })();
-  const facadeU = { tBrick: { value: blank }, tConc: { value: blank }, tWallA: { value: blankArr }, tWallN: { value: blankArr }, tWallR: { value: blankArr }, uWallM: { value: [1, 1, 1, 1, 1, 1, 1, 1] }, uWalls: { value: 0 }, uIM: { value: 1 }, uLit: { value: .3 }, uRuin: { value: 0 }, uWinC: { value: C("#FFD58A") }, uCrystal: { value: 0 }, uHasTex: { value: 0 }, uNight: { value: 0 }, uVGreen: { value: 0 }, uDecay: { value: 0 }, uUni: { value: 0 }, uTint: { value: C("#FFFFFF") } }; facadeU.uIM.value = tier >= 1 || opts.interiors ? 1 : 0;
+  const facadeU = { tBrick: { value: blank }, tConc: { value: blank }, tWallA: { value: blankArr }, tWallN: { value: blankArr }, tWallR: { value: blankArr }, uWallM: { value: [1, 1, 1, 1, 1, 1, 1, 1] }, uWalls: { value: 0 }, uIM: { value: 1 }, uLit: { value: .3 }, uRuin: { value: 0 }, uWinC: { value: C("#FFD58A") }, uCrystal: { value: 0 }, uHasTex: { value: 0 }, uNight: { value: 0 }, uVGreen: { value: 0 }, uDecay: { value: 0 }, uUni: { value: 0 }, uBurn: { value: 0 }, uTint: { value: C("#FFFFFF") } }; facadeU.uIM.value = tier >= 1 || opts.interiors ? 1 : 0;
   function facadeMaterial(){ const m = new THREE.MeshStandardMaterial({ color: 0xffffff, map: blank, roughness: .8, metalness: 0, emissive: 0xffffff });
     m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, facadeU);
       sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aType; varying float vType; varying vec2 vFac; varying float vRoof; varying float vSeed; varying vec3 vWP; varying vec3 vTW; varying vec3 vNW;")
@@ -256,7 +257,7 @@ export function create(el, data, opts = {}){
       sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>
         precision highp sampler2DArray;
         uniform sampler2D tBrick, tConc; uniform sampler2DArray tWallA, tWallN, tWallR; uniform float uWallM[8]; uniform float uWalls, uIM;
-        uniform float uLit, uRuin, uCrystal, uHasTex, uNight, uVGreen, uDecay, uUni; uniform vec3 uWinC, uTint;
+        uniform float uLit, uRuin, uCrystal, uHasTex, uNight, uVGreen, uDecay, uUni, uBurn; uniform vec3 uWinC, uTint;
         varying float vType; varying vec2 vFac; varying float vRoof; varying float vSeed; varying vec3 vWP; varying vec3 vTW; varying vec3 vNW;
         float fh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
         float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(fh(i), fh(i + vec2(1.0, 0.0)), f.x), mix(fh(i + vec2(0.0, 1.0)), fh(i + vec2(1.0, 1.0)), f.x), f.y); }
@@ -294,7 +295,7 @@ export function create(el, data, opts = {}){
           c *= mix(1.0, 0.3, clamp(t / (D * 1.3), 0.0, 1.0) * (1.0 - lit * 0.35));
           return c; }`)
         .replace("#include <map_fragment>", `
-        vec3 facC; float isWin = 0.0; float reflOcc = 1.0; float fRough = 0.85; float fMetal = 0.0; vec2 cellC = vec2(0.0); vec3 nT = vec3(0.0, 0.0, 1.0); vec3 emis = vec3(0.0);
+        vec3 facC; float isWin = 0.0; float reflOcc = 1.0; vec3 roomC = vec3(0.02); float fRough = 0.85; float fMetal = 0.0; vec2 cellC = vec2(0.0); vec3 nT = vec3(0.0, 0.0, 1.0); vec3 emis = vec3(0.0);
         vec3 V = normalize(vWP - cameraPosition); vec3 Nw = normalize(vNW), Tw = normalize(vTW);
         vec3 rd = vec3(dot(V, Tw), V.y, -dot(V, Nw));
         vec2 fwb = fwidth(vFac / vec2(3.0, 3.4)); float aa = clamp(max(fwb.x, fwb.y) * 3.0 - 0.6, 0.0, 1.0);
@@ -321,7 +322,7 @@ export function create(el, data, opts = {}){
         if (shop > 0.5){ float mul = step(abs(fract((s.x - pa.x) / 0.9 + 0.5) - 0.5) * 0.9, 0.035) * step(1.0, s.y); float riser = step(s.y, pa.y + 0.38);
           float door = step(abs(s.x - bay.x * (fh(cellC + 21.0) < 0.5 ? 0.25 : 0.75)), 0.5) * step(s.y, 2.5);
           inPane *= 1.0 - max(mul, riser * (1.0 - door)); facC = vec3(0.0); }
-        if (shop > 0.5) lit = step(0.25, fh(cellC + sIdx + 3.0)) * step(uDecay, 0.6) * (1.0 - uRuin);
+        if (shop > 0.5) lit = step(0.25, fh(cellC + sIdx + 3.0)) * step(uDecay, 0.6) * (1.0 - uRuin) * (1.0 - uBurn);
         if (glassT){ facC = vec3(0.16, 0.17, 0.18); fRough = 0.35; fMetal = 0.85; }
         else { facC = wallA; nT = normalize(vec3(wallN.xy * 1.2, wallN.z)); fRough = wallR; }
         if (shop > 0.5 && inPane < 0.5 && s.y > pa.y - 0.05 && s.y < pb.y + 0.05 && s.x > pa.x - 0.05 && s.x < pb.x + 0.05){ facC = mix(vec3(0.12, 0.13, 0.14), vec3(0.32, 0.18, 0.1), step(0.6, fh(cellC + 23.0))); fRough = 0.4; fMetal = 0.3; nT = vec3(0.0, 0.0, 1.0); }
@@ -339,8 +340,9 @@ export function create(el, data, opts = {}){
           float onGlass = step(pa.x, sg.x) * step(sg.x, pb.x) * step(pa.y, sg.y) * step(sg.y, pb.y);
           if (onGlass < 0.5){ facC = (glassT ? vec3(0.12) : wallA) * 0.45; nT = vec3(0.0, 0.0, 1.0); fRough = 0.9; fMetal = 0.0; }
           else {
-            isWin = 1.0; float glow = 0.0; vec3 rc = vec3(0.05);
+            isWin = 1.0; float glow = 0.0; vec3 rc = vec3(0.05); roomC = rc;
             if (uIM > 0.5 && aa < 0.95){ rc = room(sg - pa + vec2(0.0, pa.y), rd, vec2(pb.x - pa.x, bay.y), D, cellC + sIdx, lit, shop, glow);
+              roomC = rc;
               // blinds and curtains
               float bl = fh(cellC + sIdx + 13.0); vec2 gq = (sg - pa) / (pb - pa);
               if (shop < 0.5 && bl > 0.45){ float drop = (bl - 0.45) * 1.4; if (gq.y > 1.0 - drop) rc = vec3(0.74, 0.7, 0.62) * (0.85 + 0.15 * step(0.5, fract(sg.y * 14.0))); }
@@ -377,9 +379,25 @@ export function create(el, data, opts = {}){
           facC *= 1.0 - uDecay * 0.5 * streak * (0.4 + 0.6 * smoothstep(30.0, 0.0, vFac.y));
         }
         if (vRoof > 0.5){ facC = mix(vec3(0.2), vec3(0.16, 0.29, 0.1), step(vSeed, uVGreen)); isWin = 0.0; emis = vec3(0.0); fRough = 0.9; fMetal = 0.0; nT = vec3(0.0, 0.0, 1.0); }
-        float broken = uRuin * step(0.45, fh(cellC + 3.0));
-        facC *= 1.0 - uRuin * 0.55; emis *= 1.0 - broken; fRough = mix(fRough, 0.95, broken * isWin); facC = mix(facC, vec3(0.01), broken * isWin);
+        // fire and ruin: windows burnt out to charred rooms, soot licking up the wall above them, scorched lower floors, blown-out holes
+        float dmg = max(uRuin, uBurn * 0.85);
+        float broken = step(0.0001, dmg) * step(fh(cellC + 3.0), 0.25 + 0.5 * dmg), brokenBelow = step(0.0001, dmg) * step(fh(cellC - vec2(0.0, 1.0) + 3.0), 0.25 + 0.5 * dmg);
+        facC *= 1.0 - uRuin * 0.45; emis *= 1.0 - broken;
+        fRough = mix(fRough, 0.97, broken * isWin); reflOcc = mix(reflOcc, 0.0, broken * isWin);
+        facC = mix(facC, roomC * vec3(0.16, 0.13, 0.11) + vec3(0.008), broken * isWin);
+        if (vRoof < 0.5 && dmg > 0.0){
+          float wn = vn(vec2(vFac.x * 2.2, vFac.y * 0.6) + vSeed * 13.0), cx = (s.x - (pa.x + pb.x) * 0.5) / max(0.4, (pb.x - pa.x) * 0.5);
+          float up = (s.y - pb.y) / max(0.5, bay.y - pb.y + pa.y), wide = 1.0 - smoothstep(0.55 + 0.5 * up, 1.0 + 0.6 * up, abs(cx) + (wn - 0.5) * 0.5);
+          float sootA = broken * step(pb.y, s.y) * (1.0 - smoothstep(0.0, 1.0, up)) * wide;
+          float sootB = brokenBelow * step(s.y, pa.y) * (1.0 - smoothstep(0.0, 1.0, (s.y + bay.y - pb.y) / max(0.5, bay.y - pb.y + pa.y))) * wide;
+          float soot = clamp(max(sootA, sootB) * (0.7 + 0.5 * wn), 0.0, 1.0) * (1.0 - isWin);
+          facC = mix(facC, vec3(0.02, 0.018, 0.016), soot * 0.92); fRough = mix(fRough, 1.0, soot);
+          facC *= mix(1.0, mix(0.25, 1.0, smoothstep(0.0, 5.0, vFac.y + (wn - 0.5) * 2.0)), dmg);
+          // whole panels gone: deep dark openings with ragged edges
+          float hole = uRuin * smoothstep(0.70, 0.74, vn(vFac * vec2(0.16, 0.11) + vSeed * 5.0) + vn(vFac * 1.7) * 0.08) * step(4.0, vFac.y);
+          facC = mix(facC, vec3(0.006), hole); emis *= 1.0 - hole; isWin *= 1.0 - hole; fRough = mix(fRough, 1.0, hole); reflOcc *= 1.0 - hole; }
         facC *= mix(0.6, 1.0, smoothstep(0.0, 6.0, vFac.y));
+        if (vType > 2.5 && vNW.x * vWP.x < -0.1 && vRoof < 0.5){ facC = vec3(0.03); emis = vec3(0.0); isWin = 0.0; fRough = 1.0; reflOcc = 0.0; }
         diffuseColor.rgb = facC;`)
         .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n roughnessFactor = fRough;")
         .replace("#include <metalnessmap_fragment>", "#include <metalnessmap_fragment>\n metalnessFactor = fMetal;")
@@ -451,26 +469,61 @@ export function create(el, data, opts = {}){
   const clouds = Array.from({ length: 22 }, (_, i) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudTex, transparent: true, depthWrite: false, opacity: 0, fog: false })); m.scale.set(90 + rnd(i + 7000) * 80, 28 + rnd(i + 7100) * 20, 1); scene.add(m); return { m, s: rnd(i + 7200), s2: rnd(i + 7300) } });
   [rounds, roofs, spires, builds, tops, trees, trunks, drones, droneRot, droneLed, crystals, fires, neons, lampPoles, lampBulbs].forEach(m => m.frustumCulled = false);
   // ---- fire and smoke: particles rising from fire spots (road: up to NF spots; street view reuses them) ----
-  const FPER = 14, SPER = 10, fireU = { uTime: { value: 0 }, uScale: { value: 400 } };
-  function particles(per, smoke){
-    const n = NF * per, geo = new THREE.BufferGeometry(), base = new Float32Array(n * 3), seed = new Float32Array(n);
-    for (let i = 0; i < n; i++){ base[i * 3 + 1] = -1e4; seed[i] = Math.random() }
-    geo.setAttribute("position", new THREE.BufferAttribute(base, 3)); geo.setAttribute("seed", new THREE.BufferAttribute(seed, 1));
-    const mat = new THREE.ShaderMaterial({ uniforms: fireU, transparent: true, depthWrite: false, blending: smoke ? THREE.NormalBlending : THREE.AdditiveBlending, fog: false,
-      vertexShader: `attribute float seed; uniform float uTime, uScale; varying float vLife; varying float vSeed;
-        void main(){ float life = fract(uTime * ${smoke ? "0.22" : "0.9"} + seed); vLife = life; vSeed = seed;
-          vec3 p = position + vec3(sin(seed * 40.0 + uTime) * ${smoke ? "2.5" : "0.5"} * life, life * ${smoke ? "22.0" : "3.2"}, cos(seed * 31.0 + uTime) * ${smoke ? "2.5" : "0.5"} * life);
-          vec4 mv = modelViewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * mv;
-          gl_PointSize = ${smoke ? "(2.0 + life * 9.0)" : "(1.0 - life) * 2.6 + 0.4"} * uScale / -mv.z; }`,
-      fragmentShader: `varying float vLife; varying float vSeed;
-        void main(){ vec2 d = gl_PointCoord - 0.5; float r = length(d); if (r > 0.5) discard; float a = smoothstep(0.5, 0.0, r);
-          ${smoke ? 'gl_FragColor = vec4(vec3(0.16 + 0.08 * vSeed), a * 0.32 * (1.0 - vLife) * smoothstep(0.0, 0.15, vLife));' :
-            'vec3 c = mix(vec3(4.0, 2.6, 1.1), vec3(2.2, 0.5, 0.08), smoothstep(0.1, 0.7, vLife)); gl_FragColor = vec4(c * a, a * (1.0 - vLife));'} }` });
-    const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; scene.add(pts); return { pts, base, per };
+  // ---- fire: shader flames on upright cards, rising lit smoke, embers. Everything is procedural (noise in the shader), nothing to download.
+  // setFireSpot(i, x, y, z, size) places spot i (size 1 = a burning car); y = -1e4 hides it. Road: up to NF spots; street view reuses them.
+  const fireU = { uTime: { value: 0 }, uScale: { value: 400 }, uAmb: { value: new THREE.Color(.35, .36, .4) }, uSunC: { value: new THREE.Color(1, .95, .85) }, uWind: { value: new THREE.Vector2(.35, -.15) } };
+  const NOISE = `float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+    float vn2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }
+    float fbm(vec2 p){ float v = 0.0, a = 0.5; for (int k = 0; k < 5; k++){ v += a * vn2(p); p = p * 2.03 + 17.1; a *= 0.5; } return v; }`;
+  function fireSystem(per, kind){
+    const n = NF * per, quad = new THREE.PlaneGeometry(1, 1).translate(0, .5, 0), geo = new THREE.InstancedBufferGeometry(); geo.index = quad.index;
+    geo.setAttribute("position", quad.attributes.position); geo.setAttribute("uv", quad.attributes.uv); geo.instanceCount = n;
+    const spot = new Float32Array(n * 4), seed = new Float32Array(n); for (let i = 0; i < n; i++){ spot[i * 4 + 1] = -1e4; spot[i * 4 + 3] = 1; seed[i] = Math.random() }
+    geo.setAttribute("aSpot", new THREE.InstancedBufferAttribute(spot, 4)); geo.setAttribute("aSeed", new THREE.InstancedBufferAttribute(seed, 1));
+    const flame = kind === "flame", ember = kind === "ember";
+    const vs = `attribute vec4 aSpot; attribute float aSeed; uniform float uTime; uniform vec2 uWind; varying vec2 vUv; varying float vSeed, vLife;
+      void main(){ vUv = uv; vSeed = aSeed; float s = aSpot.w; vec3 c = aSpot.xyz;
+        ${flame ? `// upright card turned to the camera about the vertical axis; three cards per spot, offset and sized by seed
+          c.xz += (vec2(fract(aSeed * 7.1), fract(aSeed * 13.7)) - 0.5) * 0.9 * s; vLife = 0.0;
+          vec3 toC = cameraPosition - c; vec3 r = normalize(vec3(toC.z, 0.0, -toC.x)); float w = (1.0 + 0.7 * aSeed) * s, h = (1.4 + 1.6 * fract(aSeed * 3.3)) * s * (0.9 + 0.12 * sin(uTime * 7.0 + aSeed * 40.0));
+          vec3 p = c + r * (position.x * w) + vec3(0.0, position.y * h, 0.0); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);` :
+        ember ? `float life = fract(uTime * (0.55 + 0.4 * aSeed) + aSeed * 9.0); vLife = life;
+          vec3 p = c + vec3(sin(aSeed * 50.0 + uTime * 2.0) * 0.8 * life + uWind.x * life * 4.0, life * (5.0 + 4.0 * aSeed) * s, cos(aSeed * 31.0 + uTime * 1.7) * 0.8 * life + uWind.y * life * 4.0);
+          vec4 mv = viewMatrix * vec4(p, 1.0); mv.xy += (position.xy - vec2(0.0, 0.5)) * 0.06 * (1.0 - life); gl_Position = projectionMatrix * mv;` :
+        `// smoke: puffs rise, widen and drift downwind over their life; camera-facing
+          float life = fract(uTime * (0.045 + 0.03 * aSeed) + aSeed * 7.0); vLife = life; float H = (9.0 + 10.0 * s) * s;
+          vec3 p = c + vec3((fract(aSeed * 5.3) - 0.5) * 1.2 * s + uWind.x * life * H * 0.7, 1.2 * s + life * H, (fract(aSeed * 9.1) - 0.5) * 1.2 * s + uWind.y * life * H * 0.7);
+          float size = (1.8 + life * 9.0) * s; float a = aSeed * 6.28 + uTime * 0.1 * (aSeed - 0.5); mat2 R = mat2(cos(a), sin(a), -sin(a), cos(a));
+          vec4 mv = viewMatrix * vec4(p, 1.0); mv.xy += R * (position.xy - vec2(0.0, 0.5)) * size; gl_Position = projectionMatrix * mv;`} }`;
+    const fs = `uniform float uTime; uniform vec3 uAmb, uSunC; varying vec2 vUv; varying float vSeed, vLife; ${NOISE}
+      void main(){ ${flame ? `
+        vec2 p = vUv; float t = uTime * (1.6 + 0.5 * vSeed);
+        // turbulent tongues: warped noise rising fast; the outline breaks up toward the top into separate licks
+        vec2 q = vec2(p.x * 3.4 + vSeed * 11.0, p.y * 2.2 - t); float w = fbm(q * 1.6 + vec2(0.0, -t * 0.6)); float n = fbm(q + vec2(w * 1.2, w * 0.6));
+        float lick = fbm(vec2(p.x * 7.0 + vSeed * 3.0, p.y * 3.0 - t * 1.6));
+        // a noise field thresholded against height and distance from the axis: ragged tongues that split, detach and flicker
+        float d = abs(p.x - 0.5 + (n - 0.5) * 0.5 * p.y) * 2.0;
+        float field = n * 1.25 + lick * 0.55 - p.y * 1.05 - d * d * 1.6 + 0.08;
+        float body = smoothstep(0.32, 0.62, field) * smoothstep(0.0, 0.05, p.y) * (1.0 - smoothstep(0.85, 1.0, d));
+        float T = clamp(body * (1.1 - p.y * 0.7) * (0.5 + 0.7 * n) + smoothstep(0.5, 0.9, field) * 0.35, 0.0, 1.0);
+        vec3 col = mix(vec3(0.35, 0.02, 0.0), vec3(0.95, 0.2, 0.01), smoothstep(0.03, 0.3, T)); col = mix(col, vec3(1.0, 0.5, 0.08), smoothstep(0.3, 0.6, T)); col = mix(col, vec3(1.0, 0.8, 0.45), smoothstep(0.78, 0.98, T));
+        float a = smoothstep(0.02, 0.25, T); gl_FragColor = vec4(col * (0.22 + 1.05 * T) * a, 1.0);` : ember ? `
+        float r = length(vUv - 0.5) * 2.0; float a = (1.0 - smoothstep(0.2, 1.0, r)) * (1.0 - vLife) * (0.6 + 0.4 * sin(uTime * 30.0 + vSeed * 50.0));
+        gl_FragColor = vec4(vec3(4.0, 1.4, 0.3) * a, 1.0);` : `
+        vec2 uv = vUv - 0.5; float r = length(uv) * 2.0; float n = fbm(vUv * 3.2 + vSeed * 13.0 + vLife * 1.3), n2 = fbm(vUv * 7.0 - vSeed * 5.0);
+        float a = 1.0 - smoothstep(0.15, 1.0, r + (n - 0.5) * 0.8); a *= smoothstep(0.0, 0.06, vLife) * pow(1.0 - vLife, 0.9) * (0.65 + 0.5 * n2);
+        // dark soot low down, greyer and thinner as it rises; lit from above by the sky and sun, from below by the fire
+        vec3 base = mix(vec3(0.02, 0.018, 0.017), vec3(0.2, 0.19, 0.185), smoothstep(0.05, 0.9, vLife));
+        vec3 lit = base * (uAmb * 1.2 + uSunC * 0.55 * (0.4 + 0.9 * n) * smoothstep(-0.3, 0.4, uv.y + n * 0.3));
+        lit += vec3(1.0, 0.36, 0.08) * 1.6 * pow(1.0 - smoothstep(0.0, 0.3, vLife), 2.0) * smoothstep(0.3, -0.4, uv.y);
+        gl_FragColor = vec4(lit, clamp(a * 1.25, 0.0, 0.95));`} }`;
+    const mat = new THREE.ShaderMaterial({ uniforms: fireU, vertexShader: vs, fragmentShader: fs, transparent: true, depthWrite: false, fog: false,
+      blending: kind === "smoke" ? THREE.NormalBlending : THREE.AdditiveBlending, side: THREE.DoubleSide });
+    const mesh = new THREE.Mesh(geo, mat); mesh.frustumCulled = false; mesh.renderOrder = kind === "smoke" ? 2 : 3; scene.add(mesh); return { mesh, spot, per };
   }
-  const flames = particles(FPER, false), smoke = particles(SPER, true);
-  function setFireSpot(i, x, y, z){ for (const sys of [flames, smoke]) for (let k = 0; k < sys.per; k++){ const j = (i * sys.per + k) * 3; sys.base[j] = x + (Math.random() - .5) * 1.6; sys.base[j + 1] = y; sys.base[j + 2] = z + (Math.random() - .5) * 1.6 } }
-  function fireDone(){ flames.pts.geometry.attributes.position.needsUpdate = true; smoke.pts.geometry.attributes.position.needsUpdate = true }
+  const flames = fireSystem(5, "flame"), smoke = fireSystem(24, "smoke"), embers = fireSystem(14, "ember");
+  function setFireSpot(i, x, y, z, s = 1){ for (const sys of [flames, smoke, embers]) for (let k = 0; k < sys.per; k++){ const j = (i * sys.per + k) * 4; sys.spot[j] = x; sys.spot[j + 1] = y; sys.spot[j + 2] = z; sys.spot[j + 3] = s } }
+  function fireDone(){ for (const sys of [flames, smoke, embers]) sys.mesh.geometry.attributes.aSpot.needsUpdate = true }
   fires.visible = false;
   // ---- rain streaks ----
   const NR = 1800, rainGeo = new THREE.BufferGeometry(), rainPos = new Float32Array(NR * 6);
@@ -704,16 +757,16 @@ export function create(el, data, opts = {}){
     { const ext = mode === "street" ? 42 : 70; if (sun.shadow.camera.right !== ext){ Object.assign(sun.shadow.camera, { left: -ext, right: ext, top: ext, bottom: -ext }); sun.shadow.camera.updateProjectionMatrix() } }
     sun.target.position.set(fc.x, 0, fc.z - 20); sun.position.set(fc.x + sd.x * 150, Math.max(20, sd.y * 150), fc.z - 20 + sd.z * 150);
     facadeU.uWinC.value.copy(L.winC); facadeU.uLit.value = Math.min(.62, L.winLit * .5 + night * .42) * (1 - L.ruin * .9); facadeU.uRuin.value = L.ruin; facadeU.uNight.value = night; headMat.emissiveIntensity = .25 + night * 3.2; if (leafMat.map) leafMat.color.setRGB(1, 1, 1).lerp(new THREE.Color(1.25, .85, .45), Math.min(.8, L.decay * .7 + L.snow * .4)); tailMat.emissiveIntensity = .35 + night * 2.4; facadeU.uCrystal.value = L.crystal;
-    facadeU.uVGreen.value = L.vgreen; facadeU.uDecay.value = Math.max(L.decay, L.ruin * .6); facadeU.uUni.value = L.uni; facadeU.uTint.value.copy(L.facT);
+    facadeU.uVGreen.value = L.vgreen; facadeU.uDecay.value = Math.max(L.decay, L.ruin * .6); facadeU.uUni.value = L.uni; facadeU.uBurn.value = Math.min(1, Math.max(L.fire * 1.4, L.ruin)); facadeU.uTint.value.copy(L.facT);
     roofMat.color.set(0x4e2a22).lerp(new THREE.Color(0x3d5a2c), L.vgreen * .6).multiplyScalar(1 - L.decay * .35);
     if (assets.ready.sky) skyPick(h);
     ground.material.color.set(assets.ready.tex ? 0x8a8a86 : 0x2b2f2a).lerp(new THREE.Color(0x56704a), L.green * .3).lerp(new THREE.Color(0xe8edf0), L.snow * .8).lerp(new THREE.Color(0x1a1412), L.ruin * .6);
     fires.material.opacity = .75; fireLight.intensity = L.fire * 60 * (1 + Math.sin(t * 13) * .2);
-    precip.material.opacity = L.snow * .85; precip.material.size = .14; rain.material.opacity = Math.min(.55, L.rain * .7);
+    const ash = Math.max(L.ruin, L.fire * .8); precip.material.opacity = Math.max(L.snow * .85, ash * .55); precip.material.size = ash > L.snow ? .1 : .14; precip.material.color.set(ash > L.snow ? 0x8f8a84 : 0xffffff); rain.material.opacity = Math.min(.55, L.rain * .7);
     const wet = Math.min(1, L.rain * 1.3); roadMat.roughness = 1 - wet * .65; walkMat.roughness = 1 - wet * .5; roadMat.envMapIntensity = (applyLook.ei || 1) * (1 + wet * 2);
-    fireU.uTime.value = t; fireU.uScale.value = renderer.domElement.height * .55;
+    fireU.uTime.value = t; fireU.uScale.value = renderer.domElement.height * .55; fireU.uAmb.value.copy(hemi.color).multiplyScalar(hemi.intensity * .45); fireU.uSunC.value.copy(sun.color).multiplyScalar(Math.min(1.2, sun.intensity * .6));
     DRONE.ledMat.emissiveIntensity = (t * 1.1) % 1 < .12 ? 6 : .4;
-    rubbleMat.color.set(0xd2cabd); if (assets.tex.concrete && !rubbleMat.map){ rubbleMat.map = assets.tex.concrete.map; rubbleMat.needsUpdate = true }
+    rubbleMat.color.set(0xc9bba8); if (assets.tex.concrete && !rubbleMat.map){ rubbleMat.map = assets.tex.concrete.map; rubbleMat.needsUpdate = true }
     mono.material.metalness = .35; mono.material.roughness = .07;
     const tr = tier >= 2 && L.crystal > .05 ? .92 : 0; if (crystals.material.transmission !== tr){ crystals.material.transmission = tr; crystals.material.needsUpdate = true } crystals.visible = L.crystal > .01;
     neonMat.opacity = Math.min(1, L.neon * 1.2); neonMat.color.setHSL((t * .05) % 1, .95, .55).multiplyScalar(2.6);
@@ -731,7 +784,7 @@ export function create(el, data, opts = {}){
   // ---------- real assets: skies, image lighting, textures (models and people come next) ----------
   const ABASE = opts.assets || "assets/";
   const assets = { ready: {}, sky: {}, env: {}, tex: {}, models: {}, people: {} };
-  const texL = new THREE.TextureLoader(), rgbe = new RGBELoader(), gltfL = new GLTFLoader(), pmrem = new THREE.PMREMGenerator(renderer);
+  const texL = new THREE.TextureLoader(), rgbe = new RGBELoader(), gltfL = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), pmrem = new THREE.PMREMGenerator(renderer);
   let envKey = null;
   function skyPick(h){
     const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t) };
@@ -907,7 +960,7 @@ export function create(el, data, opts = {}){
     if (P.cam && o.scan > .25 && r(5) < o.scan) for (const u of [.4, wz - .4]) if (P.cam.n < P.cam.cap) P.cam.set(P.cam.n++, at2(u, 4.7, 1.2, 1.2, 1.2));
   }
   function detailOpts(night, far){ return { stone: new THREE.Color(0xd8d2c6).lerp(L.facT, .25), metal: new THREE.Color(0x2a2d31), shops: L.ruin < .6 && L.space < .5, awn: L.decay < .7,
-    shut: Math.min(1, L.decay * 1.2 + L.ruin + night * .35), lamps: L.ruin < .5, bal: .55 * (1 - L.uni * .6), decay: Math.max(L.decay, L.ruin), scan: L.scan, far } }
+    shut: Math.min(1, L.decay * 1.2 + L.ruin + L.fire * 1.2 + night * .35), lamps: L.ruin < .5, bal: .55 * (1 - L.uni * .6), decay: Math.max(L.decay, L.ruin), scan: L.scan, far } }
   // ---------- trees: a branching trunk with clusters of leaf cards (leaf photos from Poly Haven, cut out on a canvas) ----------
 
   function leafCluster(img){ const W = img.width, H = img.height, sc = document.createElement("canvas"); sc.width = W; sc.height = H; const sx = sc.getContext("2d", { willReadFrequently: true }); sx.drawImage(img, 0, 0);
@@ -965,6 +1018,67 @@ export function create(el, data, opts = {}){
       ...[rear, front].flatMap(c => Array.from({ length: 8 }, (_, k) => tube(c, [0, c[1] + Math.sin(k * Math.PI / 4) * (wR - .02), c[2] + Math.cos(k * Math.PI / 4) * (wR - .02)], .004)))]);
     return SPROPS = { ads, holo, banner, frame, wheels }
   }
+  // ---------- destruction: debris piles against the facades, litter, scorch marks, fires on wrecks and debris, smoke columns over the roofs ----------
+  let SCORCH = null;
+  function destruction(g, props, wrecks, keep){ const M = assets.models, add = (m, x, y, z) => { m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; g.add(m); return m };
+    const fire = props.has("fire"), ruins = props.has("ruins");
+    // heaps of broken concrete against the buildings, highest in the middle
+    const NPILE = 10, chunks = new THREE.InstancedMesh(rubbleGeo, rubbleMat, NPILE * 26); let n = 0; const piles = [];
+    for (let k = 0; k < NPILE; k++){ const side = k % 2 ? 1 : -1, cz = -6 - k * 11 - rnd(k + 900) * 4, cx = side * (7.6 + rnd(k + 901) * .8), R = 1.6 + rnd(k + 902) * 1.6; piles.push([cx, cz, R]);
+      for (let c = 0; c < 26; c++){ const a = rnd(k * 31 + c) * 6.28, r = Math.sqrt(rnd(k * 37 + c + 5)) * R, hgt = (1 - r / R) * R * .55, sc = .35 + rnd(k * 41 + c) * .75 * (1 - r / R * .5);
+        mat4.compose(v4.set(cx + Math.cos(a) * r, hgt * rnd(k * 43 + c) + sc * .12, cz + Math.sin(a) * r * 1.4), q4.setFromEuler(new THREE.Euler(rnd(c + k) * 3, rnd(c * 2 + k) * 3, rnd(c * 3 + k) * 3)), s4.set(sc, sc, sc)); chunks.setMatrixAt(n++, mat4) } }
+    chunks.count = n; chunks.castShadow = chunks.receiveShadow = true; g.add(chunks);
+    // litter: bags, tyres, boxes, barrels, crates, wheel rims
+    const litter = ["trashbag", "old_tyre", "cardboard_box_01", "Barrel_01", "wooden_crate_01", "rusted_wheel_rim_01"].filter(k => M[k]).map(k => prep(M[k]));
+    if (litter.length) for (let i = 0; i < 26; i++){ const it = litter[i % litter.length].clone(), side = rnd(i + 950) < .5 ? -1 : 1;
+      const x = rnd(i + 951) < .75 ? side * (5.4 + rnd(i + 952) * 3.2) : side * (3.6 + rnd(i + 953) * 1.2), z = -3 - rnd(i + 954) * 80; add(it, x, rnd(i) < .7 && Math.abs(x) > 5.2 ? .18 : 0, z);
+      it.rotation.set(i % 6 === 1 && rnd(i + 3) < .5 ? Math.PI / 2 : 0, rnd(i + 955) * 6.28, 0); it.scale.multiplyScalar(.85 + rnd(i + 956) * .4) }
+    if (M.dead_tree_trunk && ruins) for (let i = 0; i < 2; i++){ const t = add(prep(M.dead_tree_trunk), (i ? 1 : -1) * 6.2, .18, -22 - i * 31); t.rotation.set(0, rnd(i) * 6, (rnd(i + 1) - .5) * .3) }
+    // scorch marks: soft-edged black stains on the road
+    if (!SCORCH) SCORCH = canvasTex(256, 256, (x) => { const r = x.createRadialGradient(128, 128, 10, 128, 128, 128); r.addColorStop(0, "rgba(0,0,0,.95)"); r.addColorStop(.55, "rgba(0,0,0,.6)"); r.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = r; x.fillRect(0, 0, 256, 256);
+      for (let k = 0; k < 400; k++){ x.fillStyle = `rgba(0,0,0,${Math.random() * .25})`; const a = Math.random() * 6.28, d = 60 + Math.random() * 70; x.beginPath(); x.arc(128 + Math.cos(a) * d, 128 + Math.sin(a) * d, 2 + Math.random() * 7, 0, 6.28); x.fill() } });
+    keep.add(SCORCH); const scorchM = new THREE.MeshStandardMaterial({ color: 0x050403, roughness: 1, transparent: true, alphaMap: SCORCH, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }); scorchM.alphaMap.colorSpace = THREE.NoColorSpace;
+    const scorch = (x, z, r) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(r * 2, r * 2).rotateX(-Math.PI / 2), scorchM); m.position.set(x, .03, z); m.rotation.y = rnd(x * 7 + z) * 6; m.receiveShadow = true; g.add(m) };
+    // fires: on wrecks first, then on the debris piles; plus smoke columns rising behind the roofs
+    for (let i = 0; i < NF; i++) setFireSpot(i, 0, -1e4, 0);
+    let f = 0; const lightAt = [];
+    if (fire){ for (const [x, z] of wrecks.slice(0, 3)){ setFireSpot(f++, g.position.x + x, .55, g.position.z + z, 1.25); scorch(x, z, 3.2); lightAt.push([x, z, 1.25]) }
+      for (const [x, z, R] of piles.slice(0, 7 - f)){ const sz = .7 + R * .25; setFireSpot(f++, g.position.x + x, R * .35, g.position.z + z, sz); scorch(x * .85, z, R * 1.4); lightAt.push([x, z, sz]) } }
+    else for (const [x, z] of wrecks.slice(0, 4)) scorch(x, z, 2.8);
+    for (let k = 0; k < 4; k++){ const side = k % 2 ? 1 : -1; setFireSpot(f++, g.position.x + side * (30 + rnd(k + 970) * 40), fire ? 6 : 14, g.position.z - 60 - k * 45 - rnd(k + 971) * 20, fire ? 3.2 : 2.6) }
+    fireDone();
+    lightAt.slice(0, 4).forEach(([x, z, sz], i) => { const fl = new THREE.PointLight(0xff7a2a, 0, 22 * sz, 1.6); fl.position.set(x, 1.4 * sz + .5, z); fl.userData.fire = { k: i, s: sz };
+      if (tier >= 2 && i < 2){ fl.castShadow = true; fl.shadow.mapSize.set(512, 512); fl.shadow.bias = -.002 } g.add(fl) });
+  }
+  // ---------- facade kit (Poly Haven modular_urban_apartments_facade): real 3 m wall panels with window inserts, piers, base, string courses, crown ----------
+  // Modules are drawn in a local frame: x runs -3..0 along the wall, y up, +z out of the wall.
+  let KITP = null;
+  function kitParts(){ if (KITP) return KITP; const root = assets.models.modular_urban_apartments_facade; if (!root) return null; const parts = {};
+    root.traverse(o => { if (!o.name || parts[o.name] || !/^(wall_|window_|door_|base_|dado_|cornice_|crown_)/.test(o.name)) return; const list = [];
+      o.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(o.matrixWorld).invert();
+      o.traverse(m => { if (m.isMesh) list.push({ geo: m.geometry, mat: m.material, local: new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld) }) }); if (list.length) parts[o.name] = list });
+    const glass = new THREE.MeshPhysicalMaterial({ color: 0x0a0d10, roughness: .06, metalness: 0, clearcoat: .6, envMapIntensity: 1.1 });
+    const lit = new THREE.MeshStandardMaterial({ color: 0x15120e, roughness: .2, emissive: 0xffc98a, emissiveIntensity: 0 });
+    for (const list of Object.values(parts)) for (const it of list){ if (/glass/.test(it.mat.name)){ it.glass = true } if (/plaster/.test(it.mat.name)) it.plaster = true }
+    return KITP = { parts, glass, lit } }
+  // place a facade on one building face. base: building face frame (origin at one end of the face, +z out to the street); W, floors; returns the roof height
+  function kitFacade(out, base, W, floors, seed, litP){ const K = kitParts(), r = (k) => rnd(seed * 71 + k), n = Math.max(1, Math.floor((W - .3) / 3.25)), used = n * 3 + (n + 1) * .25, u0 = (W - used) / 2;
+    const tint = new THREE.Color().setHSL(.08 + r(1) * .05, .05 + r(2) * .16, .7 + r(3) * .14), wt = ["small", "large", "double"][Math.floor(r(4) * 3)];
+    const put = (name, x, y, lit) => { const P = K.parts[name]; if (!P) return; const m = new THREE.Matrix4().makeTranslation(x, y, .02).premultiply(base); for (const it of P) (out[name + "|" + P.indexOf(it)] = out[name + "|" + P.indexOf(it)] || { it, mats: [], cols: [], lit: [] }).mats.push(m), out[name + "|" + P.indexOf(it)].cols.push(tint), out[name + "|" + P.indexOf(it)].lit.push(lit) };
+    const door = Math.floor(n / 2);
+    for (let c = 0; c < n; c++){ const x = u0 + .25 + c * 3.25 + 3;
+      put(c === door ? "wall_door_centered_large_01" : "wall_door_window_small_01", x, 0); put(c === door ? "door_centered_large_01" : "door_window_small_01", x, 0, r(10 + c) < litP);
+      put("base_standard_01", x, 0); put("dado_standard_standard_01", x, 3);
+      for (let f = 1; f < floors; f++){ const v = f === floors - 1 ? "03" : f === 1 ? "02" : "01", y = f * 3; put(`wall_window_centered_${wt}_${v}`, x, y); put(`window_centered_${wt}_${v}`, x, y, r(20 + c * 31 + f) < litP); if (f > 1) put("cornice_standard_standard_01", x, y) }
+      put("crown_standard_standard_01", x, floors * 3) }
+    for (let c = 0; c <= n; c++){ const x = u0 + .125 + c * 3.25; for (let f = 0; f < floors; f++) put("wall_pier_standard_01", x, f * 3); put("crown_pier_pedestal_01", x, floors * 3); put("dado_pier_pedestal_01", x, 3) }
+    return floors * 3 + .75 }
+  function kitBuild(out, parent){ const K = kitParts(); const meshes = [];
+    for (const { it, mats, cols, lit } of Object.values(out)){
+      const groups = it.glass ? [[mats.filter((_, i) => !lit[i]), K.glass], [mats.filter((_, i) => lit[i]), K.lit]] : [[mats, it.mat]];
+      for (const [ms, mat] of groups){ if (!ms.length) continue; const im = new THREE.InstancedMesh(it.geo, mat, ms.length); im.castShadow = !it.glass; im.receiveShadow = true; im.frustumCulled = false;
+        ms.forEach((m, i) => { im.setMatrixAt(i, new THREE.Matrix4().multiplyMatrices(m, it.local)); if (it.plaster) im.setColorAt(i, cols[mats.indexOf(m)] || cols[i]) }); parent.add(im); meshes.push(im) } }
+    return meshes }
   function streetFurniture(g, w, props, keep, park){
     const add = (m, x, y, z) => { m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; g.add(m); return m };
     const kerbMat = new THREE.MeshStandardMaterial({ color: 0xb9b6ae, roughness: .85, map: assets.tex.concrete ? assets.tex.concrete.map : null });
@@ -1115,7 +1229,7 @@ export function create(el, data, opts = {}){
     const sGeo = bGeo.clone(); const sType = new THREE.InstancedBufferAttribute(new Float32Array(18), 1); sGeo.setAttribute("aType", sType);
     const sB = new THREE.InstancedMesh(sGeo, bMat, 18); sB.castShadow = sB.receiveShadow = true; sB.frustumCulled = false; g.add(sB); let sbi = 0;
     const srGeo = roundGeo(), srType = new THREE.InstancedBufferAttribute(new Float32Array(18), 1); srGeo.setAttribute("aType", srType);
-    const sR = new THREE.InstancedMesh(srGeo, bMat, 18); sR.castShadow = sR.receiveShadow = true; sR.frustumCulled = false; g.add(sR); let sri = 0; const sP = [], sS = [], sDress = [];
+    const kitOut = {}; const sR = new THREE.InstancedMesh(srGeo, bMat, 18); sR.castShadow = sR.receiveShadow = true; sR.frustumCulled = false; g.add(sR); let sri = 0; const sP = [], sS = [], sDress = [];
     for (const side of [-1, 1]) for (let i = 0; i < 9; i++){
       let h = props.has("split") && side < 0 ? 7 + rnd(i) * 6 : 6.5 + rnd(i * 3 + side) * 62 * Math.pow(L.cityH, 1.3) + (L.cityH > .6 ? 8 : 0);
       if (!props.has("split")) h = lerp(h, 16 + L.cityH * 30, L.uni * .9);
@@ -1123,6 +1237,12 @@ export function create(el, data, opts = {}){
       const pitched = !isRound && !props.has("ruins") && h < 24 && rnd(i * 5 + side + 600) < L.pitch;
       if (L.green > .7 && L.cityH < .45 && (i % 2)) continue;
       const styp = props.has("split") ? (side < 0 ? 1 : 0) : props.has("crystal") ? 0 : props.has("ruins") ? 2 : rnd(i + 62 + side) < L.uni * .9 ? 2 : rnd(i + 60 + side) < L.glass * (h > 28 ? 1.5 : .55) ? 0 : rnd(i + 61 + side) < L.brick * (h < 28 ? 1.25 : .45) ? 1 : 2;
+      // classic apartment blocks get the real facade kit on their street face (tier 1+)
+      const kitB = D && tier >= 1 && kitParts() && styp >= 1 && !isRound && !props.has("ruins") && !props.has("crystal") && !props.has("split") && L.uni < .5 && rnd(i * 3 + side + 800) < .7;
+      if (kitB){ const floors = Math.max(3, Math.min(10, Math.round((h - .75) / 3))); h = floors * 3 + .3;
+        const B = new THREE.Matrix4().makeRotationY(side < 0 ? Math.PI / 2 : -Math.PI / 2).setPosition(side * 9.2, 0, -i * 15 + (side < 0 ? 6.7 : -6.7));
+        kitFacade(kitOut, B, 13.4, floors, i * 2 + (side > 0 ? 1 : 0) + 40, Math.min(.6, .2 + L.winLit * .5));
+        sType.array[sbi] = 3; sB.setMatrixAt(sbi++, mat4.compose(v4.set(side * 13.2, 0, -i * 15), q4.identity(), s4.set(8, h, 13.4))); continue }
       sType.array[sbi] = styp;
       if (isRound){ const d = 9.5; srType.array[sri] = styp === 1 ? 0 : styp; sR.setMatrixAt(sri++, mat4.compose(v4.set(side * 14, 0, -i * 15), q4.identity(), s4.set(d, h, d))); if (h > 34 && rnd(i + 700 + side) < L.spire * 1.4) sS.push([side * 14, h, -i * 15]); continue }
       if (pitched) sP.push([side * 13.2, h, -i * 15]);
@@ -1130,14 +1250,15 @@ export function create(el, data, opts = {}){
       const ruinS = props.has("ruins") ? .4 + rnd(i + 50) * .6 : 1;
       if (!props.has("ruins")) sDress.push([side * 13.2, -i * 15, h, styp, -side, i * 2 + (side > 0 ? 1 : 0), pitched]);
       sB.setMatrixAt(sbi++, mat4.compose(v4.set(side * 13.2, 0, -i * 15), q4.setFromAxisAngle(new THREE.Vector3(0, 0, 1), props.has("ruins") ? (rnd(i + 40) - .5) * .25 : 0), s4.set(8, h * ruinS, 13.4))) }
-    sB.count = sbi; sB.instanceMatrix.needsUpdate = true; sType.needsUpdate = true; sR.count = sri; sR.instanceMatrix.needsUpdate = true; srType.needsUpdate = true;
+    sB.count = sbi; sB.instanceMatrix.needsUpdate = true; sType.needsUpdate = true;
+    street.kitN = Object.keys(kitOut).length; if (Object.keys(kitOut).length){ kitBuild(kitOut, g); keep.add(KITP.glass); keep.add(KITP.lit) } sR.count = sri; sR.instanceMatrix.needsUpdate = true; srType.needsUpdate = true;
     for (const [x, y, z] of sP){ const r = new THREE.Mesh(roofGeo, roofMat); r.position.set(x, y, z); r.scale.set(8, 4.2, 13.4); r.castShadow = true; g.add(r) }
     for (const [x, y, z] of sS){ const sp = new THREE.Mesh(spireGeo, spireMat); sp.position.set(x, y, z); sp.scale.set(1.4, y * .3, 1.4); g.add(sp) }
     if (D){ const SP = detailPools(g, tier >= 1 ? { cornice: 20, shop: 60, bal: 160, ac: 40, lamp: 20, cam: 12, fe: 30 } : { cornice: 20, shop: 60, bal: 160, ac: 0, lamp: 0, cam: 0, fe: 0 });
       [...Object.values(KIT.geo), ...Object.values(KIT.mat), KIT.signMat, KIT.signTex].forEach(x => keep.add(x));
       dBegin(SP); const o = detailOpts(1 - dayness(), false); for (const [x, z, h, typ, nx, i, pitched] of sDress) dressFacade(SP, new THREE.Matrix4().makeTranslation(x, 0, z), 8, 13.4, pitched ? 0 : h, typ, nx, i + 300, o); dEnd(SP) }
     if (TREES){ TREES.forEach(t => t.traverse(o => { if (o.geometry) keep.add(o.geometry) })); keep.add(leafMat); if (leafMat.map) keep.add(leafMat.map) }
-    const park = techAt(w.year, L.pace) > .8 && !props.has("ruins") && !props.has("split");
+    const park = techAt(w.year, L.pace) > .8 && !props.has("ruins") && !props.has("split") && !props.has("fire");
     if (D) streetFurniture(g, w, props, keep, park);
     // signs on the facades
     const signFrameMat = new THREE.MeshStandardMaterial({ color: 0x23262b, metalness: .7, roughness: .35 }), SPR = streetProps();
@@ -1187,21 +1308,21 @@ export function create(el, data, opts = {}){
         const hoop = add(new THREE.Mesh(new THREE.TorusGeometry(.38, .025, 8, 20, Math.PI), rackM), -6.0, .2, z - .3); hoop.rotation.y = Math.PI / 2 } }
     if (props.has("monolith")){ add(new THREE.Mesh(new THREE.BoxGeometry(26, 190, 7), new THREE.MeshPhysicalMaterial({ color: 0x050506, metalness: .3, roughness: .06, clearcoat: 1 })), 0, 95, -190) }
     if (real && L.green > .7) for (let i = 0; i < 14; i++){ const sd = i % 2 ? 1 : -1, hg = add(prep(Mo.shrub_04, 1.1), sd * 9.6, .1, -3 - i * 9); hg.scale.multiplyScalar(1.6) }
-    if (props.has("fire")){ for (let i = 0; i < NF; i++) setFireSpot(i, 0, -1e4, 0); for (let i = 0; i < 6; i++) setFireSpot(i, g.position.x + (i % 2 ? 1 : -1) * (3 + rnd(i) * 4.5), .2, g.position.z - 14 - i * 13); fireDone() }
     if (props.has("drones")) for (let i = 0; i < 6; i++){ const dr = new THREE.Group(); dr.add(new THREE.Mesh(DRONE.body, DRONE.bodyMat), new THREE.Mesh(DRONE.rotors, DRONE.rotorMat), new THREE.Mesh(DRONE.leds, DRONE.ledMat));
       dr.children[0].castShadow = true; dr.scale.setScalar(1.25); add(dr, (rnd(i + 30) - .5) * 12, 8 + rnd(i + 31) * 9, -12 - i * 13); dr.userData.drone = i; dr.userData.home = dr.position.clone() }
-    if (props.has("ruins")) for (let i = 0; i < 110; i++){ const big = i < 6, sc = big ? 1 + rnd(i + 70) * .6 : .12 + Math.pow(rnd(i + 70), 2.4) * .8, rb = add(new THREE.Mesh(big ? slabGeo : rubbleGeo, rubbleMat), (rnd(i + 71) - .5) * (i % 3 ? 9 : 18), sc * .25, -rnd(i + 72) * 70); rb.scale.set(sc * (big ? 2.6 : 1.4), sc * (big ? .22 : .6), sc * (big ? 1.8 : 1)); if (big){ rb.position.y = .12; rb.rotation.set((rnd(i) - .5) * .25, rnd(i + 1) * 3, (rnd(i + 2) - .5) * .25); rb.castShadow = rb.receiveShadow = true; continue } rb.rotation.set(rnd(i) * 3, rnd(i + 1) * 3, rnd(i + 2) * 3); rb.castShadow = rb.receiveShadow = true }
+    if (props.has("ruins")) for (let i = 0; i < 160; i++){ const big = i < 4, sc = big ? .7 + rnd(i + 70) * .3 : .06 + Math.pow(rnd(i + 70), 3) * .42, rb = add(new THREE.Mesh(rubbleGeo, rubbleMat), (rnd(i + 71) - .5) * (i % 3 ? 9 : 18), sc * .25, -rnd(i + 72) * 70); rb.scale.set(sc * (big ? 2.0 : 1.3), sc * (big ? .7 : .8), sc * (big ? 1.5 : 1)); if (big){ rb.position.y = .12; rb.rotation.set((rnd(i) - .5) * .25, rnd(i + 1) * 3, (rnd(i + 2) - .5) * .25); rb.castShadow = rb.receiveShadow = true; continue } rb.rotation.set(rnd(i) * 3, rnd(i + 1) * 3, rnd(i + 2) * 3); rb.castShadow = rb.receiveShadow = true }
     if (props.has("sirens")){ const sl = new THREE.PointLight(0xff2020, 30, 60, 1.5); sl.position.set(0, 12, -30); g.add(sl); sl.userData.siren = 1; street.siren = sl }
     // vehicles at this world's year
     { const te = techAt(w.year, L.pace), o = { ruin: props.has("ruins") ? 1 : 0, fire: props.has("fire") ? .5 : 0, patrol: props.has("cameras") || props.has("wall") ? .7 : L.scan },
-        split = props.has("split"), park = te > .8 && !props.has("ruins"), sf = {};
+        split = props.has("split"), park = te > .8 && !props.has("ruins") && !props.has("fire"), sf = {}, wrecks = [];
       for (const k of Object.keys(KINDS)) sf[k] = fleet(k, 10, g); street.fleets = sf;
       for (let i = 0; i < 10; i++){ const side = i % 2 ? 1 : -1, j = rnd(i + 13000), tt = split && side < 0 ? te * .25 : te;
         if (props.has("empty") && j < .6) continue; if (!(split && side < 0) && park && j < .85) continue;
         let kind = vehicleKind(tt, j, o); if (kind === "car" && rnd(i + 13300) < .4) kind = "suv"; const z = -6 - i * 7 - rnd(i + 13100) * 3;
         const m = at(side * (2.6 + (kind === "wreck" ? rnd(i) : 0)), 0, z, (side > 0 ? Math.PI : 0) + (kind === "wreck" ? (j - .5) * 1.4 : 0));
+        if (kind === "wreck") wrecks.push([side * (2.6 + rnd(i)), z]);
         sf[kind].add(m, kind === "taxi" ? 0xf4f4f0 : kind === "patrol" ? 0x15171c : kind === "pod" ? POD_COLS[i % 4] : CAR_COLS[(i * 3) % 8]) }
-      Object.values(sf).forEach(f => f.end());
+      Object.values(sf).forEach(f => f.end()); street.wrecks = wrecks;
       if (park && !split){ const tx = assets.tex, rep2 = (t, u, v) => { if (!t) return null; const c = t.clone(); c.repeat.set(u, v); c.needsUpdate = true; return c };
         const grassM = new THREE.MeshStandardMaterial({ color: 0xa9c98e, roughness: .95, map: tx.grass && rep2(tx.grass.map, 1.2, 50), normalMap: tx.grass && rep2(tx.grass.normal, 1.2, 50), roughnessMap: tx.grass && tx.grass.rough && rep2(tx.grass.rough, 1.2, 50) });
         const settM = new THREE.MeshStandardMaterial({ color: 0xc9c4bb, roughness: .9, map: tx.setts && rep2(tx.setts.map, 1.4, 70), normalMap: tx.setts && rep2(tx.setts.normal, 1.4, 70) });
@@ -1223,6 +1344,7 @@ export function create(el, data, opts = {}){
         for (let k = 0; k < 18; k++) gp.push(new THREE.CylinderGeometry(.035, .035, 6.2, 8).translate(0, 3.2, -2.25 + k * .265)); for (const y of [.3, 3.2, 6.1]) gp.push(new THREE.BoxGeometry(.12, .12, 4.9).translate(0, y, 0));
         const gate = add(new THREE.Mesh(mergeGeos(gp), steel), -1.1, 0, -30); gate.castShadow = true;
         if (detailKit().cam) for (let i = 0; i < 5; i++) for (const s of [-1, 1]){ const cm = add(detailKit().cam.clone(), -1.1 + s * .3, 5.6, -12 - i * 22); cm.rotation.y = s > 0 ? 0 : Math.PI } } }
+    if (props.has("ruins") || props.has("fire")) destruction(g, props, street.wrecks || [], keep);
     // people: one says the world's line
     const crowd = 0;
     street.people = [];
@@ -1275,7 +1397,7 @@ export function create(el, data, opts = {}){
       camera.position.set(wx, 1.66 + bob, wz);
       camera.lookAt(wx - Math.sin(yw) * Math.cos(cam.pitch), 1.66 + bob + Math.sin(cam.pitch) + Math.sin(stepPhase * 2) * .004 * Math.min(1, speed), wz - Math.cos(yw) * Math.cos(cam.pitch));
       envT += dt; if (envT > .05){ envT = 0; placeEnv(wz, t) }
-      stepRain(dt, camera.position); precip.position.set(wx, 0, wz - 20); const pa = pGeo.attributes.position; for (let i = 0; i < NP; i++){ let y = pa.array[i * 3 + 1] - dt * (L.snow > L.rain ? 3 : 24); if (y < 0) y += 40; pa.array[i * 3 + 1] = y } pa.needsUpdate = true;
+      stepRain(dt, camera.position); precip.position.set(wx, 0, wz - 20); const pa = pGeo.attributes.position; for (let i = 0; i < NP; i++){ let y = pa.array[i * 3 + 1] - dt * (Math.max(L.snow, L.ruin, L.fire * .8) > L.rain ? 2.2 : 24); if (y < 0) y += 40; pa.array[i * 3 + 1] = y } pa.needsUpdate = true;
       mono.position.set(roadXAt(wz - 300), 45, wz - 320); fireLight.position.set(wx, 8, wz - 30);
       [...world.children].forEach(o => { if (o.userData.fade){ o.userData.fade -= dt * .6; o.traverse(m => { if (m.material){ if (!m.userData.ownMat){ m.material = m.material.clone(); m.userData.ownMat = 1 } m.material.transparent = true; m.material.opacity = Math.max(0, o.userData.fade) * (m.material.userData.op ?? (m.material.userData.op = m.material.opacity)) } }); if (o.userData.fade <= 0){ world.remove(o); o.traverse(m => { if (m.userData.ownMat) m.material.dispose() }) } } });
     } else {
@@ -1286,14 +1408,14 @@ export function create(el, data, opts = {}){
           o.position.set(h.x + Math.sin(a) * r, h.y + Math.sin(t * .6 + k) * .12, h.z + Math.cos(a) * r * .6); o.rotation.set(0, a + Math.PI / 2, 0); o.rotateX(.08) } });
       fireLight.position.set(p.x + 2, 3.5, p.z - 16);
       if (street.sayerRig) street.sayerRig.mixer.update(dt);
-      street.group.children.forEach(o => { if (o.userData.lamp) o.intensity = 55 * Math.min(1, (1 - dayness()) * 1.5) });
+      street.group.children.forEach(o => { if (KITP) KITP.lit.emissiveIntensity = 2.4 * Math.min(1, (1 - dayness()) * 1.4); if (o.userData.lamp) o.intensity = 55 * Math.min(1, (1 - dayness()) * 1.5); if (o.userData.fire){ const f = o.userData.fire; o.intensity = 40 * f.s * (.75 + .18 * Math.sin(t * 11 + f.k) + .12 * Math.sin(t * 23.7 + f.k * 3) + .08 * Math.sin(t * 41 + f.k)) } });
       street.people.forEach(q => { if (q.rp){ q.rp.mixer.update(dt); if (!q.walking) return; const d = q.p.rotation.y === 0 ? 1 : -1; q.p.position.z += d * 1.3 * dt; if (q.p.position.z < -80) q.p.position.z = 4; if (q.p.position.z > 4) q.p.position.z = -80; return }
         if (!q.walking){ q.p.userData.rig.head.rotation.y = Math.sin(t * .5 + q.ph) * .4; return } const d = q.p.rotation.y === 0 ? -1 : 1; q.p.position.z += d * 1.25 * dt; if (q.p.position.z < -80) q.p.position.z = 4; if (q.p.position.z > 4) q.p.position.z = -80; animHuman(q.p, t * 5 + q.ph, 1) });
       if (street.sayer && !street.sayerRig){ street.sayer.userData.rig.arms[1].rotation.x = -.6 + Math.sin(t * 2.2) * .25; street.sayer.userData.rig.head.rotation.y = Math.sin(t * .7) * .2 }
       if (street.siren) street.siren.intensity = 30 * (Math.sin(t * 6) > 0 ? 1 : .1);
       street.arrows.forEach((a, i) => a.visible = i !== street.at);
       envT += dt; if (envT > .05){ envT = 0 }
-      stepRain(dt, p); precip.position.set(p.x, 0, p.z - 10); const pa = pGeo.attributes.position; for (let i = 0; i < NP; i++){ let y = pa.array[i * 3 + 1] - dt * (L.snow > L.rain ? 3 : 24); if (y < 0) y += 40; pa.array[i * 3 + 1] = y } pa.needsUpdate = true;
+      stepRain(dt, p); precip.position.set(p.x, 0, p.z - 10); const pa = pGeo.attributes.position; for (let i = 0; i < NP; i++){ let y = pa.array[i * 3 + 1] - dt * (Math.max(L.snow, L.ruin, L.fire * .8) > L.rain ? 2.2 : 24); if (y < 0) y += 40; pa.array[i * 3 + 1] = y } pa.needsUpdate = true;
     }
     clockT += dt; if (clockT > 1){ clockT = 0; posts.forEach(p => { if (Math.abs(zOf(p.y) - wz) < 220) drawPost(p) }); if (street.group) drawPost(street.clock); emit("tick", { year: mode === "street" ? null : Math.max(2026, Math.floor(yearOf(wz))), time: hhmmss(), day: dayness() }) }
     { const cp = camera.position, gx = Math.round(cp.x / 6.07) * 6.07, gz = Math.round(cp.z / 6.07) * 6.07; ground.position.set(gx, -.02, gz);
@@ -1313,9 +1435,10 @@ export function create(el, data, opts = {}){
       return ray.intersectObjects(scene.children, true).slice(0, 4).map(h => ({ type: h.object.type, geo: h.object.geometry && h.object.geometry.type, d: Math.round(h.distance), inst: h.instanceId, vis: h.object.visible, parentVis: h.object.parent && h.object.parent.visible })) },
     look: () => L, time: hhmmss, day: dayness, fps: () => fps, pixelRatio: () => pr, tier: () => tier, assetsReady: () => ({ ...assets.ready }), progress: () => assets.progress || 0, mode: () => mode, walkerZ: () => wz,
     setTime(min){ tOff += min - simMinutes() },
+    debugKit(){ if (!street.group) return null; const out = []; street.group.children.forEach(o => { if (o.isInstancedMesh && o.material && /kit|plaster|objects|trim|glass/.test(o.material.name + (o.material === (KITP && KITP.glass) ? 'kitglass' : ''))){ o.geometry.computeBoundingBox(); const m = new THREE.Matrix4(); o.getMatrixAt(0, m); const b = o.geometry.boundingBox.clone().applyMatrix4(m); out.push([o.material.name, o.count, b.min.toArray().map(v => +v.toFixed(1)), b.max.toArray().map(v => +v.toFixed(1))]) } }); return out.slice(0, 8) },
     view(p, yaw = 0, pitch = .05){ if (mode !== "street" || !street.group) return; street.to = null; const o = street.group.position; if (p) camera.position.set(o.x + p[0], p[1], o.z + p[2]); cam.tyaw = cam.yaw = yaw; cam.tpitch = cam.pitch = pitch },
     walking: () => mode === "road" && !!target,
-    info: () => ({ geo: renderer.info.memory.geometries, tex: renderer.info.memory.textures, road: roadMat.opacity, walk: walkMat.opacity, kids: scene.children.length }),
+    info: () => ({ kit: KITP ? Object.keys(KITP.parts).length : (assets.models.modular_urban_apartments_facade ? 'loaded, not built' : 'no model'), kitB: street.kitN, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geo: renderer.info.memory.geometries, tex: renderer.info.memory.textures, road: roadMat.opacity, walk: walkMat.opacity, kids: scene.children.length }),
     stop(){ running = false; ro.disconnect(); vio.disconnect(); leaveStreet(); try { composer.dispose && composer.dispose(); pmrem.dispose() } catch (e) {} renderer.dispose(); renderer.forceContextLoss(); dom.remove() },
   };
 }
