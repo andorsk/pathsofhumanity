@@ -34,6 +34,16 @@
   "leaves": {
    "map": "tex/leaves_map.jpg",
    "normal": "tex/leaves_normal.jpg"
+  },
+  "grass": {
+   "map": "tex/grass_map.jpg",
+   "normal": "tex/grass_normal.jpg",
+   "rough": "tex/grass_rough.jpg"
+  },
+  "setts": {
+   "map": "tex/setts_map.jpg",
+   "normal": "tex/setts_normal.jpg",
+   "rough": "tex/setts_rough.jpg"
   }
  },
  "models": {

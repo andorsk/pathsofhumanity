@@ -28,6 +28,8 @@ Fetched by `fetch_city.py` (needs Pillow; textures are downscaled to keep the do
 - **Models** (`models/`): fire_hydrant, metal_trash_can, utility_box_01, exterior_aircon_unit, modular_fire_escape,
   concrete_road_barrier, security_camera_01, street_lamp_02, rollershutter_door, modular_metal_gutter
 - **Leaves** (`tex/leaves_*`): the leaf texture of island_tree_02, cut out at runtime into the procedural trees' leaf cards
+- **Grass** (`tex/grass_*`): leafy_grass, for the planted median
+- **Stone setts** (`tex/setts_*`): cobblestone_floor_08, for the tram bed
 
 ## three.js examples: Mixamo characters
 - **Files:** `people/Michelle.glb` and `people/Soldier.glb`, from https://github.com/mrdoob/three.js (r160, `examples/models/gltf`).

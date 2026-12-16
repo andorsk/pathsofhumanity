@@ -281,6 +281,23 @@ button{font:inherit;color:inherit;cursor:pointer}
 .alt h4{font-family:var(--serif);font-weight:400;font-size:26px;margin:0;line-height:1.05}
 .alt p{margin:0;color:var(--fg2);font-size:14px}
 .alt .acts{margin-top:auto;padding-top:8px}
+.aodds{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--fg2);border-top:1px solid var(--line);padding-top:8px;margin-top:2px}
+.aodds b{color:var(--fg);font-weight:600;font-variant-numeric:tabular-nums;display:inline-block;min-width:3.4em}
+.allodds{margin:28px 0 8px}
+.onote{color:var(--fg2);margin:4px 0 12px;font-size:15px}
+.olist{display:flex;flex-direction:column;gap:2px}
+.orow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) 4.2em;gap:12px;align-items:center;background:none;border:0;border-radius:8px;padding:7px 8px;color:var(--fg);font:inherit;text-align:left;cursor:pointer;width:100%}
+.orow:hover{background:var(--bg2)}
+.orow .on{font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.orow .on em{font-style:normal;font-size:9px;color:var(--fg);background:var(--line);border-radius:99px;padding:2px 7px 1px;margin-left:6px;vertical-align:2px}
+.orow .ob{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.orow .ob i{display:block;height:100%;background:var(--fg2);border-radius:99px}
+.orow.me .ob i{background:var(--fg)}
+.orow.me{background:var(--bg2)}
+.orow .op{font-family:var(--mono);font-size:12px;text-align:right;font-variant-numeric:tabular-nums;color:var(--fg2)}
+.ogap{padding:2px 8px;color:var(--fg3)}
+.omore summary{cursor:pointer;color:var(--fg2);font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:10px 8px;list-style:none}
+@media (max-width:520px){.orow{grid-template-columns:minmax(0,1fr) 4em;gap:6px}.orow .ob{grid-column:1/-1;grid-row:2}}
 .alt .btn{padding:9px 16px 7px;font-size:14px}
 .story{font-size:clamp(17px,1.6vw,20px);color:var(--fg);max-width:820px;margin:26px 0 0}
 .story b{font-weight:600}

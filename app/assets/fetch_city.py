@@ -1,7 +1,7 @@
 """Fetch the street-detail assets (all CC0 from Poly Haven) and merge them into manifest.json.
 - walls: 8 facade materials (albedo, normal, roughness) for the building shader, with their real-world size in metres
 - city models: hydrants, bins, utility boxes, AC units, fire escapes, barriers, cameras, a second lamp, shutters, gutters
-- a leaf texture for the procedural trees
+- a leaf texture for the procedural trees, grass for planted medians and stone setts for tram beds
 Model textures are downscaled (props to 512 px) so the whole set stays small. Needs Pillow (pip install pillow).
 Models are then packed as self-contained glTF JSON, like pack.py does. Rerunnable: files already present are skipped."""
 import base64, io, json, pathlib, urllib.request
@@ -16,6 +16,7 @@ MODELS = {"fire_hydrant": 512, "metal_trash_can": 512, "utility_box_01": 512, "e
           "modular_fire_escape": 1024, "concrete_road_barrier": 512, "security_camera_01": 256, "street_lamp_02": 512,
           "rollershutter_door": 512, "modular_metal_gutter": 256}
 LEAVES = "island_tree_02"
+GROUND = {"grass": "leafy_grass", "setts": "cobblestone_floor_08"}   # the planted median and the tram bed
 
 def js(url): return json.load(urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60))
 def raw(url):
@@ -53,5 +54,13 @@ for m, key in (("map", "leaves_diff"), ("normal", "leaves_nor_gl")):
     p = A / "tex" / f"leaves_{m}.jpg"
     if not p.exists(): jpg(raw(next(v["url"] for k, v in lf.items() if key in k)), 512, p)
     man["tex"]["leaves"] = man["tex"].get("leaves", {}); man["tex"]["leaves"][m] = p.relative_to(A).as_posix()
+
+for k, aid in GROUND.items():
+    f = js(API + aid); man["tex"][k] = {}
+    for m, key, size in (("map", "Diffuse", 1024), ("normal", "nor_gl", 1024), ("rough", "Rough", 512)):
+        if key not in f: continue
+        p = A / "tex" / f"{k}_{m}.jpg"
+        if not p.exists(): jpg(raw(f[key]["1k"]["jpg"]["url"]), size, p)
+        man["tex"][k][m] = p.relative_to(A).as_posix()
 
 (A / "manifest.json").write_text(json.dumps(man, indent=1)); print("manifest:", len(man["walls"]), "walls,", len(man["models"]), "models")

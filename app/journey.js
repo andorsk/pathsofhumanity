@@ -154,15 +154,17 @@ function arrive(scroll){
   const pathCards = `<div class="pc"><div class="mono">Start</div><div class="yr">2026</div><div class="ask">Today. ${ORDER.length} worlds are still possible.</div><div class="ans">Today</div></div>` + st.map(card).join("") +
     `<div class="pc end k-${w.kind}"><div class="mono chip">The end of your road</div><div class="yr">${w.year}</div><div class="ask">${esc(w.label)} &middot; ${ended.toLocaleString()} ${ended === 1 ? "person's road" : "people's roads"} ended here${Votes.live ? "" : " (sample)"}</div><div class="ans">${esc(w.end)}</div></div>`;
   const alts = [], altSeen = new Set([w.id]); J.ans.forEach(({ k, i }, idx) => { const d = decOf(k);
+    const sumP = ids => ids.reduce((m, id) => m + by[id].p, 0), nodeP = sumP(under(k));
     d.a.forEach((a, j) => { if (j === i) return; const ids = under(a.to), top = by[likeliest(ids)]; if (altSeen.has(top.id)) return; altSeen.add(top.id);
       alts.push(`<div class="alt k-${top.kind}"><div class="im" style="background-image:url(${img(top.id)})"><span>${d.y} &middot; the other way</span></div><div class="tx"><div class="mono">If instead: ${esc(a.l)}</div><h4>${esc(top.end)}</h4>
+        <div class="aodds"><span><b>${pct(sumP(ids), nodeP)}</b> of forecasters' roads take this turn</span><span><b>${top.pct}</b> forecasters give ${esc(top.end)} (1 in ${Math.max(1, Math.round(1 / top.p))})</span><span><b>${pct(people(d)[j], 1)}</b> of people chose it</span></div>
         <p>${ids.length > 1 ? `The likeliest of ${ids.length} worlds down this road.` : "The only world down this road."} ${esc(brief(top.s))}</p>
         <div class="acts"><button class="btn" data-alt="${idx}:${j}">Walk this road</button>${R3 ? `<button class="btn ghost" data-sv="${top.id}">Street view</button>` : `<button class="btn ghost" data-open="${top.id}">Read it</button>`}</div></div></div>`) }) });
   $("#ain").innerHTML = `<div class="mono chip">Your roadmap ends &middot; ${w.year} &middot; ${esc(w.label)}</div><h2>${esc(w.end)}</h2><q>${esc(w.line)}</q><p>${esc(w.s)}</p>
     <div class="score mono">${esc(scoreLine(scoreOf(J.ans)))}</div>
     <div class="acts"><button class="btn" data-share="${w.id}">${w.id === S.expect && J.ans.length ? `Share: I chose ${esc(w.end)}` : "Share this world"}</button></div>`;
   $("#apath").innerHTML = `<p class="story">${story}</p>` + rail("Your path", `${st.length} turns &middot; 2026&ndash;${w.year}`, pathCards) +
-    (alts.length ? rail("Other paths", "Take one turn the other way", alts.reverse().join("")) : "") + readingList(w, st) +
+    (alts.length ? rail("Other paths", "Take one turn the other way", alts.reverse().join("")) : "") + oddsList(w) + readingList(w, st) +
     `<div class="acts"><button class="btn" data-a="sides">Is this the world you want?</button>${R3 ? `<button class="btn ghost" data-a="street">Back to street view</button>` : ""}<button class="btn ghost" data-a="again">Start over</button></div>`;
   railsIn($("#apath"));
   renderGrid();
@@ -170,6 +172,13 @@ function arrive(scroll){
 }
 const lc = t => /^[A-Z][A-Z]/.test(t) ? t : t[0].toLowerCase() + t.slice(1);
 const yr = y => y < 0 ? `${-y} BC` : y;
+/* every ending with the forecasters' odds, likeliest first; yours is marked */
+function oddsList(w){ const ids = ORDER.slice().sort((a, b) => by[b].p - by[a].p), max = by[ids[0]].p;
+  const row = id => { const x = by[id]; return `<button class="orow${id === w.id ? " me" : ""}" ${R3 ? `data-sv="${id}"` : `data-open="${id}"`}><span class="on">${esc(x.end)}${id === w.id ? ` <em class="mono">your road</em>` : ""}</span><span class="ob"><i style="width:${(x.p / max * 100).toFixed(1)}%"></i></span><span class="op">${x.pct}</span></button>` };
+  const rank = ids.indexOf(w.id) + 1;
+  return `<div class="allodds"><div class="rhead"><div><div class="mono">Forecasters' odds for all ${ids.length} endings</div><h3>Every path, how likely</h3></div></div>
+    <p class="onote">Your road ends in the ${rank === 1 ? "likeliest" : `${rank}${["th", "st", "nd", "rd"][rank % 10 > 3 || Math.floor(rank / 10) === 1 ? 0 : rank % 10]} likeliest`} of ${ids.length} worlds.</p>
+    <div class="olist">${ids.slice(0, 10).map(row).join("")}${rank > 10 ? `<div class="ogap mono">&middot;&middot;&middot;</div>${row(w.id)}` : ""}</div>${ids.length > 10 ? `<details class="omore"><summary>Show all ${ids.length}</summary><div class="olist">${ids.slice(10).map(row).join("")}</div></details>` : ""}</div>` }
 function readingList(w, st){
   const seen = new Set(), item = (r, why) => { if (seen.has(r.title)) return ""; seen.add(r.title);
     return `<div class="pc ref"><div class="mono">${why}</div><div class="yr">${yr(r.year)}</div><div class="ask">${esc(r.who)}</div><div class="ans"><cite>${esc(r.title)}</cite></div>${r.note ? `<div class="ag">${esc(r.note)}</div>` : ""}</div>` };
